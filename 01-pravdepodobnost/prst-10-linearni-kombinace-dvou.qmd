@@ -165,6 +165,53 @@ Spokojenost na škále $1$ až $10$ má $\mu=6$ a $\sigma=2$. Převod na škálu
 V literatuře se stejný vztah píše $E(aX+b)=a\,E(X)+b$ a $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
 :::
 
+Geometricky se u $Y=aX+b$ děje toto. Odchylky pozorování od průměru tvoří vektor (každé pozorování je jedna souřadnice) a jeho délka je směrodatná odchylka, až na dělení počtem pozorování. Posun $b$ tento vektor nemění, posune se jen počátek, od kterého se hodnoty měří. Násobek $a$ vektor natáhne $|a|$-krát a při záporném $a$ ho navíc obrátí. Proto se směrodatná odchylka, tedy délka, násobí $|a|$ a rozptyl, tedy její čtverec, násobí $a^2$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Tři pozorování tvoří vektor odchylek od průměru a ten leží v rovině, kterou tu vidíte. Světlé přímky jsou směry jednotlivých pozorování: posunete-li jedno pozorování, vektor se vychýlí směrem jeho přímky. Šedá šipka je původní vektor (hodnoty $3$, $5$, $10$), modrá je vektor pro $Y=aX+b$. Změňte posun $b$: modrá šipka se ani nehne, mění se jen průměr. Změňte násobek $a$: šipka se natáhne, při záporném $a$ se obrátí přes počátek. Délka šipky je (až na dělení) směrodatná odchylka.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof ag10 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "a (násobek)"})
+viewof bg10 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const x = [3, 5, 10], y = x.map((v) => ag10 * v + bg10);
+  // směry tří pozorování promítnuté do roviny kolmé na (1, 1, 1): jednotkové osy v úhlech 30°, 150° a 270°
+  const ax = [[0.7071, 0.4082], [-0.7071, 0.4082], [0, -0.8165]];
+  const vec = (z) => { const m = d3.mean(z); const d = z.map((v) => v - m); return [d3.sum(d, (v, i) => v * ax[i][0]), d3.sum(d, (v, i) => v * ax[i][1])]; };
+  const o = vec(x), n = vec(y);
+  const lim = 11;
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const dirs = [[0.866, 0.5], [-0.866, 0.5], [0, -1]];
+  const plot = Plot.plot({
+    width, height: Math.min(380, Math.round(width * 0.8)), style: plotStyle, marginLeft: 10, marginRight: 10, marginTop: 10, marginBottom: 10, aspectRatio: 1,
+    x: {domain: [-lim, lim], axis: null}, y: {domain: [-lim, lim], axis: null},
+    marks: [
+      ...dirs.map((d) => seg([-9 * d[0], -9 * d[1]], [9 * d[0], 9 * d[1]], C.contextLight, 1)),
+      Plot.text(dirs.map((d, i) => ({x: 9.8 * d[0], y: 9.8 * d[1], t: (i + 1) + ". pozorování"})), {x: "x", y: "y", text: "t", fill: C.context, fontSize: 12}),
+      seg([0, 0], o, C.context, 5),
+      seg([0, 0], n, C.primary, 5),
+      Plot.dot([[0, 0], o, n], {r: 4, fill: C.text}),
+      Plot.dot([[0, 0]], {r: 7, stroke: C.text, fill: "none"})
+    ]
+  });
+  const len = (v) => Math.hypot(v[0], v[1]);
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.6em">Nové hodnoty Y: ${y.map((v) => f(v, 1)).join("; ")}, průměr ${f(d3.mean(y), 1)}.<br>
+    Délka šedé šipky (původní vektor) <b>${f(len(o))}</b>, délka modré šipky <b>${f(len(n))}</b> = ${f(Math.abs(ag10), 2)} · ${f(len(o))}.
+    Směrodatná odchylka (délka dělená √3): ${f(len(o) / Math.sqrt(3))} → <b>${f(len(n) / Math.sqrt(3))}</b>.</div>`;
+}
+```
+
 ## Dvě veličiny: součet, rozdíl a váhy
 
 Doba cesty do práce je součet doby jízdy tramvají a metrem. Obecně jde o kombinaci $Z=aX+bY$ (značení $a$ a $b$ je tu nové: už to nejsou násobek a posun, ale váhy dvou veličin). Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U kolísání je to složitější: rozptyly se sčítají (s čtverci vah) u **nekorelovaných** veličin, tedy bez lineární souvislosti (patří mezi ně i nezávislé veličiny). Pokud mezi veličinami lineární souvislost je, přibývá ještě člen s kovariancí, který se podrobně vysvětluje v kapitole o [dvou veličinách](prst-08-dve-veliciny.qmd).

@@ -89,6 +89,49 @@ Dvě až tři věty o tom, čím se proslavil.
 - Pro obecnou souvislost se používá **souvislost** (bez dalšího přívlastku). Míra souvislosti kategorií je $\chi^2$ a Cramérovo $V$, čísel korelace.
 - Test nezávislosti (kategorie, $\chi^2$) a test korelace ($\rho=0$) se v této části knihy nepočítají. Patří do inferenční statistiky.
 
+## Geometrický pohled a úspora vzorců
+
+Kniha se nazývá „pohledem geometra“. Není to jen název: v každé kapitole má být aspoň odstavec, který ukáže, že se téma dá **vidět** jako délky, úhly, průměty nebo vzdálenosti.
+Neobracíme tím látku, jen k obvyklému výkladu přidáváme druhou, vizuální vrstvu. Vzorové kapitoly: `_drafts/prst-10a-geometrie-nahodnych-velicin.qmd`
+(vektory, úhly, průměty) a `_drafts/prst-16a-vzdalenost-rozdeleni.qmd` (funkce jako vektory, metriky).
+
+**Slovník překladu (používat jednotně):**
+
+| Statistika | Geometrie |
+|:---|:---|
+| náhodná veličina po odečtení průměru, odchylky pozorování od průměru | vektor |
+| směrodatná odchylka | délka vektoru |
+| rozptyl | čtverec délky |
+| kovariance | skalární součin |
+| korelace | kosinus úhlu |
+| nekorelované veličiny | kolmé vektory |
+| rozptyl součtu | Pythagorova věta (nekorelované) nebo kosinová věta (korelované) |
+| regrese, podmíněný průměr $E(Y\mid X)$ | kolmý průmět do podprostoru funkcí $X$ |
+| $R^2$, rozklad rozptylu (ANOVA) | čtverec kosinu, Pythagorova věta pro dvě kolmé složky |
+| stupně volnosti | počet rozměrů podprostoru |
+| $\chi^2$, $t$, $F$ | čtverec délky, poměr délek, poměr čtverců délek |
+| kovarianční matice | metrika: Mahalanobisova vzdálenost je obyčejná po vybělení |
+| parciální korelace | kosinus úhlu mezi zbytky po průmětu na třetí veličinu |
+| nejmenší čtverce, maximální věrohodnost u normálních dat | nejkratší vzdálenost, kolmý průmět |
+| hustoty, pravděpodobnostní funkce | vektory v prostoru funkcí; vzdálenosti: celková variace, Kolmogorov, Hellinger, $L^2$, Wasserstein |
+| Fisherova informace | metrika na prostoru parametrů (stejný krok parametru je jiný krok mezi rozděleními) |
+
+**Jak psát:**
+
+- Geometrii vykládat **slovy a obrázkem** (ukázka s šipkami, průměty, rotací os), ne dalšími vzorci. Odstavec „Geometricky:“ může stát v textu,
+  podrobnější nebo pokročilou verzi dát do rozbalovacího bloku „Pro zájemce“.
+- Kolmost znamená jen **nekorelovanost** (ne nezávislost), úhel měří jen lineární souvislost; tento varovný odstavec patří vždy ke geometrii korelace.
+- Odkazy na kapitoly o geometrii jen pasivně. Každá kapitola musí obsahovat potřebný minimální slovník (co je délka a úhel), ne jen odkaz.
+- U každé nové kapitoly zvážit, kde je „kolmý průmět“, „vzdálenost“ nebo „počet rozměrů“.
+
+**Úspora vzorců.** Každý další vzorec odvádí pozornost od principu a snižuje počet čtenářů:
+
+- Zobrazený vzorec (`$$…$$`) jen pro definici a hlavní větu kapitoly. Ostatní zapsat slovy nebo uvnitř věty (`$…$`).
+- Rámeček **Zapamatujte si** má nést větu v češtině, vzorec jen pokud je to opravdu pravidlo k pamatování.
+- **Klíčové poznatky** psát slovy, symboly jen tam, kde bez nich věta nedává smysl.
+- Odvození, pokročilé tvary (hustota vícerozměrného rozdělení, exponenciální rodina, maticový zápis) patří do rozbalovacích bloků „Pro zájemce“.
+- Před přidáním vzorce zvážit, zda stačí obrázek, ukázka nebo věta.
+
 ## Kvíz „Otestujte se“
 
 - Technika: `assets/kviz.js`, zápis a rozložení v `bloky-a-tmavy-rezim.md`. Rozložení zadání | odpovědi | výsledek.

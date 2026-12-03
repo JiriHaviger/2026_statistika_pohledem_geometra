@@ -111,6 +111,47 @@ paths8 = {
 Průměr z $n$ nezávislých pozorování se stejnou konečnou střední hodnotou $\mu$ se s rostoucím $n$ blíží k $\mu$, relativní četnost jevu se blíží jeho pravděpodobnosti. Slabý zákon: pro pevné velké $n$ je průměr blízko $\mu$ s velkou pravděpodobností. Silný zákon: s pravděpodobností $1$ se k $\mu$ blíží celá posloupnost průměrů. Rychlost určuje směrodatná odchylka průměru $\sigma/\sqrt n$.
 :::
 
+Geometricky: odchylka průměru $\bar X_n$ od $\mu$ je vektor, jehož délka je $\sigma/\sqrt n$, a ta s rostoucím $n$ klesá k nule. Průměr se v prostoru náhodných veličin přibližuje konstantě $\mu$, a Čebyševova nerovnost (viz níže) převádí tuto délku na tvrzení o pravděpodobnosti.
+
+Zákon velkých čísel má i velmi názornou geometrickou podobu. Vezměme náhodný vektor, jehož $n$ souřadnic jsou nezávislé standardní normální veličiny, a podívejme se na jeho délku. Čtverec délky je součet $n$ čtverců, a podle zákona velkých čísel se průměr čtverců blíží $1$. Délka vydělená $\sqrt n$ se tedy při velkém $n$ blíží jedné: náhodný vektor ve vysoké dimenzi má téměř vždy stejnou délku, leží na tenké slupce koule.
+
+::: {.callout-note}
+## Jak číst ukázku
+Histogram ukazuje délky $3000$ náhodných vektorů s $n$ nezávislými standardními normálními souřadnicemi, každou vydělenou $\sqrt n$. Oranžová svislice je hodnota $1$, ke které se délka blíží. Pro $n=1$ je to jen absolutní hodnota jedné normální veličiny, rozdělení je široké. Zvětšujte $n$: histogram se zužuje a stahuje k jedničce. Šířka klesá jako $1/\sqrt{2n}$.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof ng12 = Inputs.range([1, 500], {step: 1, value: 2, label: "n (počet souřadnic vektoru)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const n = ng12, M = 3000;
+  // čtverec délky je chí-kvadrát s n stupni volnosti, tedy gama rozdělení s tvarem n/2 a měřítkem 2
+  const r = d3.randomLcg(121), g = d3.randomGamma.source(r)(n / 2, 2);
+  const len = d3.range(M).map(() => Math.sqrt(g() / n));
+  const bw = 0.05;
+  const bins = d3.bin().domain([0, 3]).thresholds(d3.range(0, 3 + 1e-9, bw))(len).map((b) => ({x1: b.x0, x2: b.x1, h: b.length / (M * bw)}));
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle, marginLeft: 20,
+    x: {domain: [0, 3], label: "délka vektoru dělená √n", ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3]}, y: {domain: [0, 8], axis: null},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.6, stroke: C.bg, clip: true}),
+      Plot.ruleX([1], {stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${n}: průměrná délka ${f(d3.mean(len), 3)}, směrodatná odchylka délky <b>${f(d3.deviation(len), 3)}</b>
+    (přibližně 1/√(2n) = ${f(1 / Math.sqrt(2 * n), 3)}).</div>`;
+}
+```
+
 ::: {.callout-warning}
 ## Pozor: zákon neříká, že se odchylky „vyrovnají“
 Po deseti líci za sebou není rub „na řadě“: hody jsou nezávislé a pravděpodobnost líce je pořád $\frac12$. Relativní četnost se blíží $\frac12$ proto, že dosavadní odchylka se **rozředí** mnoha dalšími hody, ne proto, že by se vyrovnala. Součet odchylek od očekávání dokonce s $n$ roste (jako $\sigma\sqrt n$), jen roste pomaleji než $n$.
@@ -122,7 +163,7 @@ Jak moc se může veličina odchýlit od svého průměru? [Čebyševova nerovno
 
 $$P(|X-\mu|\ge k\sigma)\le\frac{1}{k^2}.$$
 
-Pro $k=2$ tedy leží aspoň $75\,\%$ hodnot do vzdálenosti $2\sigma$ od průměru, pro $k=3$ aspoň $89\,\%$. Nerovnost dokázal [Pafnutij Lvovič Čebyšev (1821–1894)]{.smallcaps} a je základem důkazu zákona velkých čísel: dosadí se do ní průměr $\bar X_n$ se směrodatnou odchylkou $\sigma/\sqrt n$.
+Pro $k=2$ tedy leží aspoň $75\,\%$ hodnot do vzdálenosti $2\sigma$ od průměru, pro $k=3$ aspoň $89\,\%$. Nerovnost dokázal [Pafnutij Lvovič Čebyšev (1821–1894)]{.smallcaps} a je základem důkazu zákona velkých čísel: dosadí se do ní průměr $\bar X_n$ se směrodatnou odchylkou $\sigma/\sqrt n$. Geometricky: směrodatná odchylka je délka vektoru odchylek, a čím je kratší, tím méně prostoru zbývá na velké odchylky. Mez $1/k^2$ vyjadřuje právě to.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/cebysev.jpg)
@@ -200,7 +241,7 @@ Francouzský matematik a fyzik. V roce 1810 dokázal první verzi centrální li
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Histogram ukazuje 2000 simulovaných standardizovaných průměrů $Z_n$, oranžová křivka je normální rozdělení $N(0,1)$. Osy jsou pevné a tvar se už nezužuje, protože jsme průměry standardizovali. Zvětšujte $n$ a sledujte, jak se histogram přibližuje křivce, a to i pro mince, exponenciální rozdělení a dvě skupiny (rozdělení se dvěma vrcholy). Číslo $D$ pod grafem je největší rozdíl mezi skutečnou a normální distribuční funkcí, čím menší, tím lepší aproximace.
+Histogram ukazuje 2000 simulovaných standardizovaných průměrů $Z_n$, oranžová křivka je normální rozdělení $N(0,1)$. Osy jsou pevné a tvar se už nezužuje, protože jsme průměry standardizovali. Zvětšujte $n$ a sledujte, jak se histogram přibližuje křivce, a to i pro mince, exponenciální rozdělení a dvě skupiny (rozdělení se dvěma vrcholy). Číslo $D$ pod grafem je největší rozdíl mezi skutečnou a normální distribuční funkcí (Kolmogorovova vzdálenost obou rozdělení), čím menší, tím lepší aproximace.
 :::
 
 ```{ojs}

@@ -57,7 +57,26 @@ Rozptyl populace je průměr čtverců odchylek od $\mu$. Z výběru ale $\mu$ n
 
 $$S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2,\qquad E(S^2)=\sigma^2.$$
 
-Číslu $n-1$ se říká počet stupňů volnosti: odchylky od průměru nejsou nezávislé, protože se musejí sečíst na nulu, takže $n$ odchylek obsahuje jen $n-1$ volných informací. Geometricky: pozorování jsou souřadnice vektoru v $n$ rozměrech. Odečtením průměru se vektor kolmo promítne do podprostoru kolmého na směr $(1,\dots,1)$, který má jen $n-1$ rozměrů, a rozptyl je čtverec délky tohoto průmětu dělený počtem jeho rozměrů.
+Číslu $n-1$ se říká počet stupňů volnosti: odchylky od průměru nejsou nezávislé, protože se musejí sečíst na nulu, takže $n$ odchylek obsahuje jen $n-1$ volných informací. Proč je to právě $n-1$, ukazuje geometrie na třech pozorováních: odchylky od průměru mají jen dva rozměry volnosti.
+
+::: {.callout-note}
+## Jak číst ukázku
+Tři pozorování $3$, $5$ a $10$ jsou souřadnice jednoho bodu ve třech rozměrech. Průměr je jeho kolmý průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé na tuto přímku, proto leží v rovině. Poslední obrázek ukazuje mnoho takových výběrů z normálního rozdělení: odchylky vyplňují kruh v rovině, jejich průměrný čtverec délky je přibližně $2$, tedy $(n-1)\sigma^2$, a ne $3\sigma^2$.
+:::
+
+```{ojs}
+//| echo: false
+import {scenePlayer} from "../assets/scenes.js"
+import {dfScenes, dfDraw} from "../assets/scene-geom.js"
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+scenePlayer({scenes: dfScenes, draw: dfDraw, invalidation})
+```
+
+Součet čtverců odchylek má tedy v průměru jen $(n-1)\sigma^2$, protože odchylky leží v podprostoru o $n-1$ rozměrech. Dělení $n-1$ proto nastaví odhad přesně na $\sigma^2$. Následující simulace to potvrzuje pro různé rozsahy výběru.
 
 ::: {.callout-note}
 ## Jak číst ukázku

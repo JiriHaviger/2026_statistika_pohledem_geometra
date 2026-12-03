@@ -1,0 +1,115 @@
+---
+title: "Rozklad rozptylu: čísla a geometrie"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly o rozkladu rozptylu v části o deskriptivní statistice, vychází z původní kapitoly o analýze rozptylu).*
+
+Eshop porovnává tři dopravce a u každého zaznamenal dobu doručení šesti zásilek ve dnech. Hodnoty kolísají: část kolísání jde na vrub tomu, že dopravci jsou různě rychlí, část je běžný rozptyl zásilek u každého z nich. Dá se říct, **kolik z celkového rozptylu je rozdíl mezi dopravci a kolik rozdíl uvnitř každého z nich?** Odpověď je překvapivě přesná: celkový rozptyl je přesně součtem obou částí. Na tomto rozkladu stojí analýza rozptylu a regresní $R^2$. Kapitola ho ukáže dvakrát: nejdřív na číslech na přímce a potom geometricky, kde z rozkladu vyjde Pythagorova věta.
+
+```{ojs}
+//| echo: false
+import {scenePlayer} from "../assets/scenes.js"
+import {anovaNumbersScenes, anovaNumbersDraw, anovaVectorsScenes, anovaVectorsDraw} from "../assets/scene-anova.js"
+```
+
+## Rozklad rozptylu po číslech
+
+Označme $A$, $B$, $C$ tři dopravce. Celkový rozptyl měří, jak se všech $18$ hodnot liší od společného průměru. Uvnitř skupin se každá hodnota porovnává s průměrem **své** skupiny. A mezi skupinami se porovnávají průměry skupin se společným průměrem, každý s váhou podle počtu zásilek. Každá odchylka od společného průměru se tak skládá ze dvou částí: odchylky od průměru skupiny a odchylky průměru skupiny od společného průměru.
+
+::: {.callout-note}
+## Jak číst ukázku
+Každý bod je jedna zásilka, řádky jsou dopravci. Animace jde krok za krokem: společný průměr, potom průměry skupin a rozptyl uvnitř skupin, potom rozptyl mezi skupinami. Dolní pruh ukazuje, jak se celkový rozptyl skládá z obou částí. Poslední kroky skupiny posouvají: když mizí rozdíly mezi skupinami, zbývá jen rozptyl uvnitř, a naopak.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+scenePlayer({scenes: anovaNumbersScenes, draw: anovaNumbersDraw, invalidation})
+```
+
+Že se obě části sečtou přesně, není samozřejmé: čtverec součtu dvou čísel je obecně víc než součet čtverců. Tady se ale zbytek, takzvaný křížový člen, vynuluje, protože odchylky od průměru skupiny se uvnitř každé skupiny sčítají na nulu. Nejjednodušší zdůvodnění je geometrické, viz níže.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Celkový rozptyl je součet rozptylu **uvnitř skupin** a rozptylu **mezi skupinami**:
+$$\sigma^2_{\text{celk}}=\sigma^2_{\text{uvnitř}}+\sigma^2_{\text{mezi}}.$$
+Podíl $\eta^2=\sigma^2_{\text{mezi}}/\sigma^2_{\text{celk}}$ říká, kolik rozptylu vysvětlují skupiny.
+:::
+
+## Totéž geometricky
+
+Všech $18$ hodnot je souřadnicemi jednoho vektoru $\mathbf y$ v osmnáctirozměrném prostoru, jedna souřadnice na každou zásilku. Průměr znamená vektor $\bar x\cdot\mathbf 1$ složený z osmnácti stejných čísel. Kolmým průmětem na přímku těchto vektorů je právě společný průměr, odchylky od průměru jsou kolmé na tuto přímku (proto se jejich součet rovná nule) a rozptyl je čtverec délky vektoru odchylek dělený počtem hodnot. Rozklad na část mezi skupinami a uvnitř skupin je potom rozklad vektoru odchylek na dvě **kolmé** složky: $\mathbf b$ (průměry skupin od společného průměru) a $\mathbf w$ (hodnoty od průměrů svých skupin). Kolmé složky se sčítají Pythagorovou větou, proto žádný křížový člen nevzniká.
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo je tabulka: každý sloupec je jeden vektor ($\mathbf y$, průměr, odchylky $\mathbf d$, průměry skupin $\hat{\mathbf y}$, složky $\mathbf b$ a $\mathbf w$). Vpravo je obrázek v rovině, kterou jednotlivé vektory určují. Obrázek se v polovině animace natočí, abyste viděli, že $\mathbf b$ a $\mathbf w$ svírají pravý úhel. Potom se nad stranami trojúhelníku vykreslí čtverce a jejich plochy jsou čtverce délek, tedy součty čtverců. Úplně vpravo je poměr $F$, kterým se porovnávají obě části.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+scenePlayer({scenes: anovaVectorsScenes, draw: anovaVectorsDraw, invalidation})
+```
+
+Čtverec přepony se rovná součtu čtverců odvěsen, a to je celý rozklad rozptylu. Každá z obou odvěsen leží v podprostoru jiné dimenze. Vektor $\mathbf b$ je rozdílem průměrů tří skupin, takže má jen $k-1=2$ volné rozměry. Vektor $\mathbf w$ tvoří odchylky v každé skupině zvlášť, a těch je $N-k=15$ nezávislých. Právě tyto počty rozměrů jsou **stupně volnosti**. Rozptyl mezi skupinami se proto dělí $2$ a rozptyl uvnitř $15$ a poměr obou je statistika $F$. Když skupiny nic neznamenají, připadá na jeden rozměr v obou podprostorech stejně velký „šum“ a $F\approx1$. Zde vychází $F\approx34{,}7$, mnohem víc než jedna: rozdíly mezi dopravci jsou výrazně větší, než by odpovídalo náhodnému kolísání uvnitř skupin. Jak se z takového $F$ dělá závěr, je téma inferenční statistiky.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Adelaide*
+
+Britský statistik a genetik. V roce 1918 zavedl pojem rozptylu a jeho rozklad na části podle příčin, analýzu rozptylu rozpracoval ve dvacátých letech při práci na pokusných polích v Rothamstedu. Poměr $F$ je pojmenován podle něj.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-warning}
+## Pozor: rozklad platí pro čtverce, ne pro odchylky
+Rozptyl se rozkládá přesně, směrodatné odchylky ne: $\sigma_{\text{celk}}\ne\sigma_{\text{uvnitř}}+\sigma_{\text{mezi}}$. Je to stejné jako u pravoúhlého trojúhelníku: sčítají se čtverce stran, ne strany. Součtem délek odvěsen $3+4=7$ nedostaneme přeponu $5$.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Celkový rozptyl** všech hodnot: `=VAR.P(A1:F3)`; **rozptyl uvnitř jedné skupiny**: `=VAR.P(A1:F1)`
+* **Úplný rozklad a $F$** spočítá nástroj *Analýza dat* → *ANOVA: jeden faktor*. Tabulka obsahuje součty čtverců (mezi skupinami a uvnitř), stupně volnosti a poměr $F$.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Celkový rozptyl je 10 a rozptyl mezi skupinami je 4. Rozptyl uvnitř skupin je", "options": ["14", "6", "2,5"], "correct": 1, "why": "Celkový rozptyl je součet obou částí: 10 = 4 + 6."},
+  {"q": "Podíl rozptylu vysvětlený skupinami (η²) při těchto číslech je", "options": ["0,4", "0,6", "4"], "correct": 0, "why": "η² = rozptyl mezi skupinami / celkový rozptyl = 4 / 10 = 0,4."},
+  {"q": "Geometricky: vektory b (průměry skupin od společného průměru) a w (hodnoty od průměrů svých skupin) jsou", "options": ["rovnoběžné", "kolmé", "stejně dlouhé"], "correct": 1, "why": "Jsou kolmé, a proto se jejich čtverce délek sčítají podle Pythagorovy věty. Křížový člen je nulový."},
+  {"zadani": "Porovnáváme 4 skupiny po 5 měřeních, celkem N = 20."},
+  {"q": "Počet stupňů volnosti pro rozptyl mezi skupinami a uvnitř skupin", "options": ["3 a 16", "4 a 20", "3 a 19"], "correct": 0, "why": "Mezi skupinami k − 1 = 3, uvnitř skupin N − k = 20 − 4 = 16. Dohromady 1 + 3 + 16 = 20."},
+  {"q": "Když skupiny nic neznamenají, očekávané F je přibližně", "options": ["0", "1", "10"], "correct": 1, "why": "Pak připadá na jeden rozměr v obou podprostorech stejný šum, takže poměr je kolem jedné."},
+  {"q": "Součet délek odvěsen pravoúhlého trojúhelníku se stranami 3 a 4 je 7. Délka přepony je", "options": ["7", "5", "12"], "correct": 1, "why": "Sčítají se čtverce: 9 + 16 = 25, přepona je 5. Stejně se rozkládá rozptyl, ne směrodatná odchylka."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Celkový rozptyl je přesně součet rozptylu uvnitř skupin a rozptylu mezi skupinami; podíl mezi skupinami $\eta^2$ říká, kolik rozptylu skupiny vysvětlují
+- Geometricky je vektor odchylek od společného průměru součtem dvou kolmých vektorů, a proto je rozklad Pythagorovou větou a křížový člen je nulový
+- Délka vektoru je směrodatná odchylka, čtverec délky je rozptyl; rozptyl se rozkládá, směrodatná odchylka ne
+- Stupně volnosti jsou počty rozměrů podprostorů ($k-1$ mezi skupinami, $N-k$ uvnitř); poměr $F$ je poměr čtverců délek dělených rozměry
+:::

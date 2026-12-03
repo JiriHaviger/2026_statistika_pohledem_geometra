@@ -62,6 +62,18 @@ Starý název „Havi Notes“ se už nepoužívá.
   V grafech jen modrá, šedá a akcent. Zelené, tmavě modré a červené odstíny jsou pro bloky v textu (viz `bloky-a-tmavy-rezim.md`).
 - Kniha má světlý i tmavý režim, výchozí je **tmavý** (`hag_dark.scss`, přepínač pod logem). Změnu barev ověřit v obou.
 
+### Geometrický pohled a úspora vzorců (poznávací znamení knihy)
+
+- Kniha se jmenuje „pohledem geometra“ a to musí být vidět v **každé kapitole**: náhodné veličiny jsou vektory (směrodatná odchylka je délka,
+  korelace kosinus úhlu, nekorelované veličiny jsou kolmé), regrese a podmíněný průměr jsou kolmé průměty, počet stupňů volnosti je počet rozměrů,
+  rozdělení (hustoty) jsou vektory v prostoru funkcí s různými vzdálenostmi, kovarianční matice je metrika, Fisherova informace je metrika na parametrech.
+  Podrobný slovník, pravidla a odkazy na vzorové kapitoly (`prst-10a-…`, `prst-16a-…` v `_drafts/`) jsou v `docs_for_agents/pisani-kapitol.md`.
+- Geometrii je třeba **vidět**: vyprávěcí animace po scénách (`assets/scenes.js`, `scene-anova.js`, `scene-geom.js`, postup v `docs_for_agents/animace-konvence.md`)
+  zapojit přímo do výkladu kapitoly (zdůvodňující odstavec před, shrnutí po), posuvníkové ukázky jsou hraní navíc. Nic nevkládat uměle: animace musí dávat smysl v toku kapitoly.
+- Geometrie se vykládá **slovy a obrázkem** (ukázka, šipky, průměty), ne dalšími vzorci. Každý další vzorec odvádí pozornost od principu a zužuje okruh čtenářů.
+  Zhruba: v kapitole nejvýše několik zobrazených vzorců (definice, hlavní věta), ostatní slovy nebo v rozbalovacím bloku „Pro zájemce“;
+  v Klíčových poznatcích bez zbytečných symbolů.
+
 ### Prostředí
 
 - Windows, PowerShell. Quarto je v PATH (`quarto render`).

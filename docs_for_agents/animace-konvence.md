@@ -34,6 +34,19 @@ Platí pro všechny nové i upravované ukázky v knize. Doplňuje obecnou palet
 - **Nespojité funkce** (schodovitá CDF, hustota rovnoměrného nebo exponenciálního rozdělení) se kreslí jako samostatné úsečky bez svislých spojnic. V bodě skoku je **plné kolečko** tam, kde funkce má hodnotu, a **prázdné kolečko** tam, kde ji nemá (jen limita z druhé strany). CDF je spojitá zprava (plné vlevo na začátku schodu, prázdné vpravo na konci). U hustoty mají krajní body nosiče plnou hodnotu (rovnoměrné $a\le x\le b$, exponenciální $x \geq 0$). Vzory: `schody32` v kapitole o diskrétní veličině a `pdfPieces5` v kapitole o spojité veličině.
 - Osy histogramů pevné (měřítko se nesmí měnit s přibývajícími daty) a s hodnotami (aspoň 0 a maximum). Teorie je vždy na stejném místě.
 
+## Vyprávěcí animace po scénách (geometrický pohled)
+
+Pro výklad principu krok za krokem (vektory, úhly, průměty, Pythagorova věta) slouží přehrávač scén `assets/scenes.js`: plátno 960 × 540, každá scéna má titulek,
+jednovětý popisek a svůj čas, ovládání je **Zpět / Pauza / Další** a tečky pro přeskok. Barvy bere z palety knihy (modrá a šedá, akcent jen na jednu klíčovou veličinu),
+animace se přehrává jen tehdy, když je vidět, a po přepnutí režimu se stránka znovu načte jako u ostatních ukázek.
+
+- Scény se píšou jako funkce `draw(kit, scene, t, P)` v modulech `assets/scene-*.js` (vzory: `scene-anova.js`, `scene-geom.js`). `kit` má pomůcky `text`, `rich` (indexy `_x`, rovný text `~x`), `arrow`, `poly`, `arc`, `rightAngle`;
+  `project3` dělá 3D projekci s otáčením pohledu; `P(k, a, b)` je plynulý náběh v úseku scény.
+- V kapitole: jedna OJS buňka s importem a druhá `scenePlayer({scenes, draw, invalidation})` s třídou `rez-440`. Animace je **výklad** a patří přímo do textu: před ní odstavec, který ji zdůvodní, a callout
+  **Jak číst ukázku**, po ní věta, která shrne, co se ukázalo. Posuvníky a tlačítka (Plot ukázky) jsou **hraní** po výkladu, ne náhrada výkladu.
+- Pro ladění `el.seek(scéna, t)` nastaví scénu a čas; scény se dají zkoušet v samostatné stránce bez Quarto.
+- Texty na plátně jsou kratší než 460 px na řádek (plátno se zmenšuje), čísla s desetinnou čárkou, minus jako „−“.
+
 ## Technické zásady (prohlížečová odolnost)
 
 - Šířka přes `width = columnWidth(Generators)` (každá kapitola má jednu úvodní buňku s importy). **Nikdy** nepoužívat vestavěné `width`.

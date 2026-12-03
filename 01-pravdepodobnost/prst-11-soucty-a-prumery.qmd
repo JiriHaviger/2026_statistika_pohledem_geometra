@@ -105,6 +105,27 @@ Francouzský matematik, který žil v Londýně. V roce 1733 odvodil, že se bin
 Pojišťovna má $100$ nezávislých smluv a u každé je směrodatná odchylka škody $2\,000$ Kč. Součet škod má směrodatnou odchylku $2\,000\sqrt{100}=20\,000$ Kč, tedy jen desetkrát víc než u jedné smlouvy, ne stokrát. Na jednu smlouvu to vychází $20\,000/100=200$ Kč. Kolísání na smlouvu se tedy zmenšilo desetkrát, a to je podstata pojištění: velký soubor nezávislých rizik je předvídatelnější než jedno riziko.
 :::
 
+Proč právě odmocnina z $n$, ukazuje geometrie. Odchylky veličin od průměru jsou vektory: směrodatná odchylka je jejich délka a nekorelované veličiny jsou navzájem **kolmé**. Animace to ukazuje na třech veličinách, které tvoří hrany krychle.
+
+::: {.callout-note}
+## Jak číst ukázku
+Každá šipka je jedna veličina se směrodatnou odchylkou $\sigma$ (zde $1$). Sledujte, jak se skládá součet: nejdřív úhlopříčka podstavy, pak prostorová úhlopříčka. Poslední obrázek srovnává délku součtu kolmých šipek s délkou součtu šipek, které by mířily stejným směrem.
+:::
+
+```{ojs}
+//| echo: false
+import {scenePlayer} from "../assets/scenes.js"
+import {sumScenes, sumDraw} from "../assets/scene-geom.js"
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+scenePlayer({scenes: sumScenes.slice(0, 3), draw: (K, s, t, P) => sumDraw(K, s + 0, t, (k, x, y) => P(k - 0, x, y)), invalidation})
+```
+
+Součet je úhlopříčka a kolmé vektory se skládají podle Pythagorovy věty, proto má součet tří veličin délku $\sigma\sqrt3$ a součet $n$ veličin $\sigma\sqrt n$, nikoli $n\sigma$. Přidání dalšího kolmého vektoru prodlouží úhlopříčku čím dál méně, a kolísání součtu proto roste jen s odmocninou z $n$.
+
 ## Průměr $n$ nezávislých veličin
 
 Průměr je součet vydělený $n$, tedy lineární kombinace s vahami $\frac1n$. Z pravidel pro lineární kombinace vychází
@@ -119,6 +140,19 @@ Průměr se ustaluje na $\mu$ a kolísá s odmocninou z počtu pozorování stá
 ## Pro zájemce: odvození
 Průměr má rozptyl $n\cdot\frac{\sigma^2}{n^2}=\frac{\sigma^2}{n}$, protože každá z $n$ veličin vstupuje s vahou $\frac1n$ (umocněnou na druhou) a rozptyly nekorelovaných veličin (tedy i nezávislých) se sčítají.
 :::
+
+Geometricky je průměr **zkrácený součet**: vektor součtu vydělený $n$. Jeho délka je $\sigma\sqrt n/n=\sigma/\sqrt n$, takže průměr je kratší než každá z původních veličin a s přibývajícími veličinami se zkracuje čím dál pomaleji.
+
+::: {.callout-note}
+## Jak číst ukázku
+Oranžová šipka je průměr tří veličin: úhlopříčka krychle zkrácená na třetinu. Šedá šipka je jedna z veličin, tedy délka $\sigma$. V posledním obrázku jsou délky průměru pro různé počty veličin: čtvrtina směrodatné odchylky vyžaduje šestnáct veličin.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+scenePlayer({scenes: sumScenes.slice(3, 5), draw: (K, s, t, P) => sumDraw(K, s + 3, t, (k, x, y) => P(k - 3, x, y)), invalidation})
+```
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -181,6 +215,60 @@ Laboratoř měří koncentraci látky, jedno měření má $\sigma=2$ mg/l. Při
 ## Když veličiny souvisejí
 
 Vzorec $\sigma/\sqrt n$ platí jen pro nekorelovaná pozorování. V praxi bývají měření nebo škody často spojené společnou příčinou: stejným chybným přístrojem, stejným počasím, stejnou povodní. Nejjednodušší model je, že všech $n$ veličin má stejnou směrodatnou odchylku $\sigma$ a každé dvě mají stejnou korelaci $\rho$. Součet pak obsahuje $n$ rozptylů a $n(n-1)$ kovariancí $\rho\sigma^2$.
+
+Geometricky mají korelované veličiny mezi vektory ostrý úhel: vektory míří zhruba stejným směrem, takže jejich součet je delší než u kolmých, a při $\rho=1$, kdy jsou rovnoběžné, má délku $n\sigma$. Každý vektor lze rozložit na **složku společnou všem** (délky $\sigma\sqrt\rho$) a **vlastní složku**, která je kolmá na ostatní. Průměrováním se vlastní složky vzájemně zkrátí, ale společná složka zůstává. Proto se průměr nezpřesní pod $\sigma\sqrt\rho$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Tři šipky jsou odchylky tří veličin se stejnou směrodatnou odchylkou (délka $1$) a stejnou korelací $\rho$ dvojic, tedy mezi každými dvěma je stejný úhel. Oranžová šipka je jejich součet. Pro $\rho=0$ jsou šipky navzájem kolmé a součet je úhlopříčka krychle o délce $\sqrt3$. Zvětšujte $\rho$: šipky se k sobě přibližují, součet se prodlužuje a při $\rho=1$ by splynuly a součet měl délku $3$. Posuvníkem pohledu otáčíte celou scénu, abyste viděli prostorové uspořádání.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof rg11 = Inputs.range([0, 0.95], {step: 0.05, value: 0, label: "ρ (korelace dvojic)"})
+viewof fg11 = Inputs.range([0, 360], {step: 5, value: 35, label: "natočení pohledu (°)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const r = rg11;
+  // souřadnice tří jednotkových vektorů se stejným skalárním součinem r (Choleského rozklad Gramovy matice)
+  const s2 = Math.sqrt(1 - r * r), l32 = r * (1 - r) / s2, l33 = Math.sqrt(Math.max(0, 1 - r * r - l32 * l32));
+  const V = [[1, 0, 0], [r, s2, 0], [r, l32, l33]];
+  const S = [0, 1, 2].map((k) => d3.sum(V, (v) => v[k]));
+  // ortografická projekce po otočení kolem svislé osy a sklopení pohledu
+  const a = fg11 * Math.PI / 180, el = 0.55;
+  const proj = (p) => {
+    const x = p[0] * Math.cos(a) - p[1] * Math.sin(a), y = p[0] * Math.sin(a) + p[1] * Math.cos(a);
+    return [x, p[2] * Math.cos(el) + y * Math.sin(el)];
+  };
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const P = V.map(proj), Ps = proj(S);
+  const lim = 3.3;
+  const plot = Plot.plot({
+    width, height: Math.min(380, Math.round(width * 0.8)), style: plotStyle, marginLeft: 10, marginRight: 10, marginTop: 10, marginBottom: 10, aspectRatio: 1,
+    x: {domain: [-lim, lim], axis: null}, y: {domain: [-lim, lim], axis: null},
+    marks: [
+      // čárkovaně postupné skládání: druhá šipka na konec první, třetí na konec druhé
+      seg(P[0], [P[0][0] + P[1][0], P[0][1] + P[1][1]], C.contextLight, 1.5, "4,4"),
+      seg([P[0][0] + P[1][0], P[0][1] + P[1][1]], Ps, C.contextLight, 1.5, "4,4"),
+      ...P.map((p) => seg([0, 0], p, C.primary, 4)),
+      seg([0, 0], Ps, C.accent, 5),
+      Plot.dot([[0, 0], ...P, Ps], {r: 4, fill: C.text}),
+      Plot.text(P.map((p, i) => ({x: p[0] * 1.12, y: p[1] * 1.12, t: ["X₁", "X₂", "X₃"][i]})), {x: "x", y: "y", text: "t", fill: C.primary, fontSize: 14}),
+      Plot.text([{x: Ps[0] * 1.06, y: Ps[1] * 1.06, t: "součet"}], {x: "x", y: "y", text: "t", fill: C.accent, fontSize: 14, fontWeight: "bold"})
+    ]
+  });
+  const len = Math.hypot(S[0], S[1], S[2]);
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.6em">ρ = ${f(r)}: délka součtu <b>${f(len)}</b> (kolmé šipky by dávaly ${f(Math.sqrt(3))}, rovnoběžné 3).
+    Délka průměru, tedy součtu děleného třemi, je <b>${f(len / 3)}</b>: kolísání průměru nikdy neklesne pod √ρ = ${f(Math.sqrt(r))}.</div>`;
+}
+```
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si

@@ -72,7 +72,26 @@ Německý matematik. Zobecnil geometrii s vektory, délkami a úhly na prostory 
 
 ## Kolmý průmět je nejlepší předpověď
 
-Chceme předpovědět veličinu $Y$ z veličiny $X$ pomocí přímky. Jedna možnost je zeptat se geometricky: která šipka ve směru $X$ je nejblíž šipce $Y$? Odpověď zná každý, kdo kdy promítal bod na přímku: **kolmý průmět**. Šipka $Y$ se rozpadne na dvě kolmé složky: průmět do směru $X$ (to je předpověď, kterou můžeme z $X$ vyčíst) a zbytek kolmý na $X$ (to je chyba předpovědi, kterou z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ se rozloží na rozptyl předpovědi a rozptyl chyby. Podíl, který zabere předpověď, je čtverec kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
+Zeptejme se geometricky: chceme předpovědět veličinu $Y$ z veličiny $X$ pomocí přímky. Která šipka ve směru $X$ je nejblíž šipce $Y$? Animace ukazuje celé uvažování krok za krokem na jedné dvojici veličin, se směrodatnými odchylkami $3$ a $4$ a korelací $0{,}6$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Nejdřív se z odchylek stanou šipky, potom se šipka $Y$ otáčí a ukazuje se, jak se mění korelace. Sledujte hlavně poslední tři kroky: kolmý průmět $Y$ na $X$ (to je nejlepší lineární předpověď), kolmou chybu a čtverce nad stranami pravoúhlého trojúhelníku.
+:::
+
+```{ojs}
+//| echo: false
+import {scenePlayer} from "../assets/scenes.js"
+import {corrScenes, corrDraw} from "../assets/scene-geom.js"
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+scenePlayer({scenes: corrScenes, draw: corrDraw, invalidation})
+```
+
+Šipka $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a zbytek kolmý na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je čtverec kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
 
 Že je nejlepší předpověď právě kolmý průmět, plyne z toho, že nejkratší cesta z bodu k přímce je kolmá. Metoda nejmenších čtverců, kterou v roce 1805 poprvé publikoval [Adrien-Marie Legendre (1752–1833)]{.smallcaps}, hledá právě takovou přímku, aby **délka chyby byla co nejmenší**.
 
@@ -88,7 +107,7 @@ Francouzský matematik. V roce 1805 publikoval metodu nejmenších čtverců pro
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrá šipka je veličina $X$, šedá veličina $Y$ a oranžová šipka je průmět $Y$ do směru $X$, tedy nejlepší lineární předpověď $Y$ z $X$. Čárkovaná úsečka je chyba předpovědi a je kolmá na $X$. Úhel mezi šipkami určuje korelaci. Zmenšujte úhel: průmět se prodlužuje a chyba zkracuje, $R^2$ roste. Při pravém úhlu je průmět nulový, $X$ o $Y$ nic neříká. Změňte délku $Y$: úhel zůstane, ale všechny délky se přepočtou.
+Teď si hrajte sami. Modrá šipka je veličina $X$, šedá veličina $Y$ a oranžová šipka je průmět $Y$ do směru $X$, tedy nejlepší lineární předpověď $Y$ z $X$. Čárkovaná úsečka je chyba předpovědi a je kolmá na $X$. Úhel mezi šipkami určuje korelaci. Zmenšujte úhel: průmět se prodlužuje a chyba zkracuje, $R^2$ roste. Při pravém úhlu je průmět nulový, $X$ o $Y$ nic neříká. Změňte délku $Y$: úhel zůstane, ale všechny délky se přepočtou.
 :::
 
 ```{ojs}
