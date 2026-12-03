@@ -38,6 +38,9 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Necommitovat bez pokynu. Před větší změnou doporučit commit nebo větev.
 - Po změně SCSS, `_quarto.yml` nebo OJS ověřit `quarto render` (bez nových chyb a varování).
 - Nové soubory pojmenovávat ASCII `kebab-case` bez diakritiky a mezer (starší soubory zatím mají smíšené názvy).
+- **Kapitoly mají prefix podle části** (v knize i v `_drafts/`): `prst-NN-…` pravděpodobnost, `dskr-NN-…` deskriptivní statistika,
+  `tst-NN-…` testování hypotéz a inference, `mod-NN-…` modely (regrese, GLM, path analysis). `NN` je pořadí v části,
+  při vložení kapitoly se přečíslují následující (odkazy mezi kapitolami je třeba přepsat).
 
 ### OJS buňky (Observable JS v Quarto)
 

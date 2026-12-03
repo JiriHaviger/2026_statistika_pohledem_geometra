@@ -1,0 +1,245 @@
+---
+title: "Pohledem geometra: náhodné veličiny jako vektory, korelace jako úhel"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly o geometrii náhodných veličin, bude se řadit za lineární kombinace).*
+
+Geodet měří délky a úhly, promítá body na přímky a ví, že odchylky se skládají podle Pythagorovy věty. Překvapivě se statistika chová stejně. Náhodné veličiny lze brát jako **vektory**, směrodatná odchylka je jejich **délka**, korelace je **kosinus úhlu** mezi nimi a regrese je **kolmý průmět**. Většina vzorců ze statistiky pak přestane být souborem pravidel k zapamatování a stane se zjevnou geometrickou pravdou. Tato kapitola je krátký slovník překladu a dvě ukázky, ostatní kapitoly knihy na něm staví.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz10 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Veličina jako vektor
+
+Máme-li třicet pozorování nějaké veličiny, například výšky třiceti studentů, můžeme je brát jako souřadnice jednoho bodu ve třicetirozměrném prostoru, nebo jako šipku z počátku do tohoto bodu. Když od každého pozorování odečteme průměr, dostaneme šipku **odchylek**. Její délka je tím větší, čím víc se pozorování od průměru liší, a délka umocněná na druhou je (až na dělení počtem pozorování) rozptyl. Směrodatná odchylka je tedy **délka vektoru odchylek**. Dvě veličiny, například výška a váha, jsou dvě takové šipky. Jejich skalární součin je kovariance a úhel mezi nimi určuje korelaci: stejný směr znamená korelaci $+1$, kolmé šipky nulovou, opačný směr $-1$.
+
+Stejné pojmy fungují i pro náhodné veličiny jako celek, nejen pro konkrétní data, jen místo součtu přes pozorování se bere střední hodnota. Slovník překladu je pak úplný a je to **celý obsah tohoto pohledu**:
+
+| Statistika | Geometrie |
+|:---|:---|
+| náhodná veličina po odečtení průměru | vektor |
+| směrodatná odchylka | délka vektoru |
+| rozptyl | čtverec délky |
+| kovariance | skalární součin |
+| korelace | kosinus úhlu |
+| nekorelované veličiny | kolmé vektory |
+| rozptyl součtu nekorelovaných veličin | Pythagorova věta |
+| regrese, nejlepší lineární předpověď | kolmý průmět |
+| podíl vysvětleného rozptylu $R^2$ | čtverec kosinu úhlu |
+
+: Slovník mezi statistikou a geometrií {#tbl-slovnik}
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Délka vektoru je směrodatná odchylka, kosinus úhlu je korelace a kolmost znamená nekorelovanost. Z toho vyplývá všechno ostatní: například rozptyl součtu dvou nekorelovaných veličin je Pythagorova věta a rozptyl součtu korelovaných veličin je kosinová věta.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/hilbert.jpg)
+
+**David Hilbert**
+*1862 – 1943, Göttingen*
+
+Německý matematik. Zobecnil geometrii s vektory, délkami a úhly na prostory funkcí a nekonečných posloupností, kterým se dnes říká Hilbertovy prostory. Prostor náhodných veličin s konečným rozptylem je právě takový.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Kolmý průmět je nejlepší předpověď
+
+Chceme předpovědět veličinu $Y$ z veličiny $X$ pomocí přímky. Jedna možnost je zeptat se geometricky: která šipka ve směru $X$ je nejblíž šipce $Y$? Odpověď zná každý, kdo kdy promítal bod na přímku: **kolmý průmět**. Šipka $Y$ se rozpadne na dvě kolmé složky: průmět do směru $X$ (to je předpověď, kterou můžeme z $X$ vyčíst) a zbytek kolmý na $X$ (to je chyba předpovědi, kterou z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ se rozloží na rozptyl předpovědi a rozptyl chyby. Podíl, který zabere předpověď, je čtverec kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
+
+Že je nejlepší předpověď právě kolmý průmět, plyne z toho, že nejkratší cesta z bodu k přímce je kolmá. Metoda nejmenších čtverců, kterou v roce 1805 poprvé publikoval [Adrien-Marie Legendre (1752–1833)]{.smallcaps}, hledá právě takovou přímku, aby **délka chyby byla co nejmenší**.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/legendre.jpg)
+
+**Adrien-Marie Legendre**
+*1752 – 1833, Paříž*
+
+Francouzský matematik. V roce 1805 publikoval metodu nejmenších čtverců pro určování drah komet: hledá takové parametry, aby součet čtverců chyb, tedy čtverec délky vektoru chyb, byl nejmenší. O prioritu se s ním přel Gauss.
+<small>Portrét: Wikimedia Commons, volné dílo (karikatura)</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá šipka je veličina $X$, šedá veličina $Y$ a oranžová šipka je průmět $Y$ do směru $X$, tedy nejlepší lineární předpověď $Y$ z $X$. Čárkovaná úsečka je chyba předpovědi a je kolmá na $X$. Úhel mezi šipkami určuje korelaci. Zmenšujte úhel: průmět se prodlužuje a chyba zkracuje, $R^2$ roste. Při pravém úhlu je průmět nulový, $X$ o $Y$ nic neříká. Změňte délku $Y$: úhel zůstane, ale všechny délky se přepočtou.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof rho10 = Inputs.range([-1, 1], {step: 0.05, value: 0.6, label: "korelace ρ (kosinus úhlu)"})
+viewof sy10 = Inputs.range([0.5, 3], {step: 0.1, value: 2, label: html`σ<sub>Y</sub> (délka Y)`})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const sx = 2, sy = sy10, rho = rho10;
+  const th = Math.acos(rho);
+  const y = [sy * Math.cos(th), sy * Math.sin(th)];
+  const proj = [y[0], 0];                          // průmět Y do směru X (X leží na ose x)
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const mx = 10, h = Math.min(330, Math.round((width - 2 * mx) * 0.5) + 20);
+  const arc = d3.range(0, 91).map((i) => { const t = th * i / 90; return [0.7 * Math.cos(t), 0.7 * Math.sin(t)]; });
+  const plot = Plot.plot({
+    width, height: h, style: plotStyle, marginLeft: mx, marginRight: mx, marginTop: 10, marginBottom: 10,
+    x: {domain: [-3.2, 3.2], axis: null}, y: {domain: [-0.4, 3.2], axis: null},
+    marks: [
+      seg([-3, 0], [3, 0], C.contextLight, 1),
+      seg([0, 0], [sx, 0], C.primary, 5),
+      seg(y, proj, C.context, 1.5, "5,4"),
+      seg([0, 0], y, C.context, 5),
+      seg([0, 0], proj, C.accent, 5),
+      Plot.line(arc, {stroke: C.text, strokeWidth: 1.5}),
+      Plot.dot([[0, 0], [sx, 0], y, proj], {r: 4, fill: C.text})
+    ]
+  });
+  // popisky s indexy (Plot je neumí): ruční SVG text
+  const px = (x) => mx + (x + 3.2) / 6.4 * (width - 2 * mx), py = (v) => 10 + (3.2 - v) / 3.6 * (h - 20);
+  const lab = (x, v, dx, dy, fill, main, sub) => {
+    const tx = d3.select(plot).append("text").attr("x", px(x) + dx).attr("y", py(v) + dy).attr("fill", fill).attr("font-size", 14).attr("text-anchor", "middle");
+    tx.append("tspan").text(main);
+    if (sub) tx.append("tspan").text(sub).attr("dy", 4).attr("font-size", 11);
+  };
+  lab(sx, 0, 12, 22, C.primary, "X", "");
+  lab(y[0], y[1], 0, -12, C.context, "Y", "");
+  lab(proj[0] / 2, 0, 0, 20, C.accent, "průmět", "");
+  const b = rho * sy / sx;
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.4em">Úhel ${cz10(th * 180 / Math.PI, 0)} °, ρ = cos θ = <b>${cz10(rho)}</b>.
+    Délka průmětu (rozptyl předpovědi je její čtverec): <b>${cz10(Math.abs(rho) * sy)}</b>, délka chyby <b>${cz10(sy * Math.sqrt(1 - rho * rho))}</b>.<br>
+    Pythagorova věta: ${cz10(sy * sy)} = ${cz10(rho * rho * sy * sy)} + ${cz10((1 - rho * rho) * sy * sy)}, vysvětlený podíl R² = ρ² = <b>${cz10(rho * rho)}</b>.
+    Sklon regresní přímky ρσ<sub>Y</sub>/σ<sub>X</sub> = ${cz10(b)}.</div>`;
+}
+```
+
+## Podmíněný průměr je projekce na větší podprostor
+
+Přímky jsou jen jedna možnost. Předpovědět $Y$ můžeme libovolnou funkcí veličiny $X$: přímkou, parabolou, jinou křivkou nebo zvlášť pro každou hodnotu $x$. Všechny takové předpovědi tvoří větší podprostor, ve kterém je přímka jen jedním směrem. Kolmý průmět $Y$ do tohoto celého podprostoru je podmíněná střední hodnota $E(Y\mid X)$: **ze všech funkcí $X$ je nejblíž k $Y$**. Proto je podmíněný průměr nejlepší možná předpověď a rozklad $\operatorname{Var}(Y)=\operatorname{Var}(E(Y\mid X))+E(\operatorname{Var}(Y\mid X))$ je opět jen Pythagorova věta, tentokrát pro průmět do většího podprostoru. Podprostory do sebe zapadají: nejmenší tvoří jen konstanty (průměr), větší jsou přímky a největší všechny funkce $X$. Čím větší podprostor, tím kratší chyba, a to nikdy nemůže být naopak.
+
+::: {.callout-note}
+## Jak číst ukázku
+Dvacet studentů má výkon v testu po spánku $4$, $6$, $8$ a $10$ hodin (po pěti studentech). Šedé body jsou pozorování, oranžová čára je předpověď zvoleného modelu. Model **průměr** je průmět do konstant, **přímka** do přímek a **průměr skupiny** do všech funkcí spánku. Pod grafem je čtverec délky chyby (součet čtverců odchylek), který se s větším podprostorem zmenšuje, a počet rozměrů podprostoru. Všimněte si, že přímka tu skoro nepomůže: výkon po $10$ hodinách spánku klesá a přímka to nezachytí.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof model10 = Inputs.radio(["průměr (konstanta)", "přímka", "průměr každé skupiny"], {label: "Model", value: "průměr (konstanta)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const data = [
+    [4, [4, 5, 6, 5, 5]], [6, [7, 8, 9, 8, 8]], [8, [8, 9, 10, 9, 9]], [10, [5, 6, 7, 6, 6]]
+  ].flatMap(([x, ys]) => ys.map((y) => ({x, y})));
+  const n = data.length, my = d3.mean(data, (d) => d.y), mx = d3.mean(data, (d) => d.x);
+  const sxx = d3.sum(data, (d) => (d.x - mx) ** 2), sxy = d3.sum(data, (d) => (d.x - mx) * (d.y - my));
+  const slope = sxy / sxx;
+  const groupMean = (x) => d3.mean(data.filter((d) => d.x === x), (d) => d.y);
+  const fit = model10.startsWith("průměr (") ? () => my : model10 === "přímka" ? (x) => my + slope * (x - mx) : groupMean;
+  const dim = model10.startsWith("průměr (") ? 1 : model10 === "přímka" ? 2 : 4;
+  const ss = d3.sum(data, (d) => (d.y - fit(d.x)) ** 2), sst = d3.sum(data, (d) => (d.y - my) ** 2);
+  const xs = model10 === "průměr každé skupiny" ? [4, 6, 8, 10] : d3.range(3.5, 10.51, 0.25);
+  const jitter = (i) => ((i % 5) - 2) * 0.12;
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {domain: [3, 11], ticks: [4, 6, 8, 10], label: "hodin spánku"}, y: {domain: [2, 12], grid: true, label: "výkon v testu"},
+    marks: [
+      Plot.dot(data, {x: (d, i) => d.x + jitter(i), y: "y", r: 4, fill: C.context, fillOpacity: 0.8}),
+      model10 === "průměr každé skupiny"
+        ? Plot.ruleY([4, 6, 8, 10].map((x) => ({x, y: groupMean(x)})), {x1: (d) => d.x - 0.5, x2: (d) => d.x + 0.5, y: "y", stroke: C.accent, strokeWidth: 4})
+        : Plot.line(xs, {x: (x) => x, y: fit, stroke: C.accent, strokeWidth: 3})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při přepínání
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">Podprostor má <b>${dim}</b> ${dim === 1 ? "rozměr" : dim < 5 ? "rozměry" : "rozměrů"}.
+    Čtverec délky chyby (součet čtverců): <b>${cz10(ss, 1)}</b> z celkových ${cz10(sst, 1)}, vysvětleno <b>${cz10(100 * (1 - ss / sst), 1)} %</b>.
+    Zbývá ${n - dim} ${n - dim === 1 ? "rozměr" : "rozměrů"} pro chybu (stupně volnosti).</div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: spánek a výkon
+Celkový čtverec délky odchylek od průměru je $58$. Konstanta nevysvětluje nic ($0\,\%$), přímka jen $4$ z $58$ ($7\,\%$), průměry skupin $50$ z $58$ ($86\,\%$). Zbytek, $8$, je rozdíl mezi studenty se stejným spánkem. Přímka selhala proto, že skutečná závislost není lineární: výkon nejdřív roste a pak klesá. Geometricky: vektor $Y$ je skoro kolmý na všechny přímky, ale leží blízko většího podprostoru funkcí spánku.
+:::
+
+## Rozměr podprostoru: stupně volnosti
+
+Rozklad vektoru na kolmé složky má praktický důsledek. Každému podprostoru patří **počet rozměrů**: konstanty jeden, přímky dva, funkce se čtyřmi hodnotami spánku čtyři. Zbytek, tedy $20$ minus počet rozměrů, je počet rozměrů pro chybu. Tomuto počtu se říká **stupně volnosti**. Právě proto se při odhadu rozptylu dělí počtem pozorování minus počet odhadnutých parametrů (průměr: $n-1$, přímka: $n-2$) a proto má podíl dvou čtverců délek rozdělení $F$ (jak z geometrie vznikají rozdělení $\chi^2$, $t$ a $F$, ukazuje kapitola o odvozených rozděleních).
+
+::: {.callout-warning}
+## Pozor: kolmé neznamená nezávislé
+Kolmost vektorů říká jen to, že veličiny jsou **nekorelované**, tedy bez lineární souvislosti. Veličina $X$ rovnoměrná na $-1,0,1$ a $Y=X^2$ jsou kolmé, protože kovariance je nulová, ale $Y$ je $X$ zcela určeno. Úhel měří jen směr podél přímky, ne jakoukoli souvislost.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Korelace jako kosinus úhlu:** `=CORREL(x; y)`; úhel ve stupních `=ACOS(CORREL(x; y))*180/PI()`
+* **Přímka jako průmět:** sklon `=SKLON(y; x)`, podíl vysvětlený přímkou `=RKQ(y; x)`
+* **Čtverec délky chyby:** `=SUMA.ČTVERCŮ(chyby)`, nebo `=SUMXMY2(y; předpověď)`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Co v geometrickém pohledu odpovídá směrodatné odchylce?", "options": ["Kosinus úhlu", "Délka vektoru", "Skalární součin"], "correct": 1, "why": "Délka vektoru odchylek je směrodatná odchylka, její čtverec je rozptyl. Skalární součin je kovariance a kosinus úhlu korelace."},
+  {"q": "Dvě veličiny jsou nekorelované. Jak to vypadá geometricky?", "options": ["Vektory jsou kolmé", "Vektory jsou rovnoběžné", "Vektory mají stejnou délku"], "correct": 0, "why": "Korelace je kosinus úhlu, a ten je nulový pro pravý úhel."},
+  {"zadani": "Dvě veličiny mají korelaci 0,8."},
+  {"q": "Jaký podíl rozptylu jedné vysvětluje druhá (R²)?", "options": ["0,8", "0,64", "0,36"], "correct": 1, "why": "R² je čtverec kosinu úhlu, tedy 0,8² = 0,64. Zbylých 0,36 je kolmá složka, chyba."},
+  {"q": "Předpověď Y je kolmý průmět na směr X. Jak je chyba předpovědi umístěna vůči X?", "options": ["Rovnoběžně s X", "Kolmo na X", "Opačně než X"], "correct": 1, "why": "Kolmý průmět dává nejkratší vzdálenost, tedy chyba je kolmá na X. Proto jsou předpověď a chyba nekorelované."},
+  {"q": "Průměr každé skupiny je projekce Y na větší podprostor než přímka. Co se stane s délkou chyby?", "options": ["Zvětší se", "Nezmění se", "Nezvětší se (zmenší se nebo zůstane stejná)"], "correct": 2, "why": "Větší podprostor obsahuje i menší, takže nejbližší bod je stejný nebo blíž."},
+  {"q": "Veličina X je rovnoměrná na −1, 0, 1 a Y = X². Jsou kolmé?", "options": ["Ano, ale nejsou nezávislé", "Ne", "Ano a jsou nezávislé"], "correct": 0, "why": "Kovariance je nulová, tedy vektory jsou kolmé. Y je ale X plně určeno, takže nezávislé nejsou. Úhel měří jen lineární souvislost."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Náhodná veličina po odečtení průměru je vektor: směrodatná odchylka je jeho délka, korelace kosinus úhlu, nekorelované veličiny jsou kolmé vektory
+- Rozptyl součtu nekorelovaných veličin je Pythagorova věta, u korelovaných kosinová věta
+- Nejlepší lineární předpověď je kolmý průmět; chyba je kolmá na předpověď a $R^2$ je čtverec kosinu úhlu
+- Podmíněný průměr je průmět do podprostoru všech funkcí $X$; čím větší podprostor, tím kratší chyba
+- Rozměr podprostoru jsou stupně volnosti, a proto se rozptyl dělí $n-1$ a nikoli $n$
+- Kolmost znamená jen nekorelovanost, ne nezávislost
+:::

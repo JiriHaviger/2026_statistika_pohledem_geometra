@@ -1,0 +1,253 @@
+---
+title: "Když znám jednu veličinu: podmíněné rozdělení a regresní funkce"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly 9 části Pravděpodobnost).*
+
+Víte, kolik dní se student na zkoušku připravoval. Co z toho plyne pro jeho výsledek? Nevíte, jak dopadne, ale rozdělení jeho možných výsledků už je jiné než u náhodně vybraného studenta: kdo se připravoval tři dny, získá spíš víc bodů než ten, kdo nezačal. Znalost jedné veličiny mění rozdělení druhé. Tuto změnu popisuje podmíněné rozdělení a jeho průměr, takzvaná regresní funkce, na které stojí regrese i analýza rozptylu.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz9 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Podmíněné rozdělení
+
+Ve skupině $200$ studentů zaznamenáme počet dní přípravy $X$ (0 až 3) a počet bodů z krátkého testu $Y$ (0 až 3). Počty studentů v jednotlivých kombinacích ukazuje tabulka. Z ní se dá spočítat společné rozdělení $p(x,y)$, tedy podíl studentů v každém políčku.
+
+| počet dní přípravy $X$ | $Y=0$ | $Y=1$ | $Y=2$ | $Y=3$ | celkem |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| $0$ | 20 | 12 | 6 | 2 | 40 |
+| $1$ | 12 | 24 | 18 | 6 | 60 |
+| $2$ | 6 | 18 | 24 | 12 | 60 |
+| $3$ | 2 | 6 | 12 | 20 | 40 |
+| celkem | 40 | 60 | 60 | 40 | 200 |
+
+: Počty studentů podle přípravy a bodů z testu {#tbl-priprava-body}
+
+Zajímá nás teď jen skupina, která se připravovala $x$ dní. [Podmíněné rozdělení]{.highlight-term} veličiny $Y$ za podmínky $X=x$ vznikne tak, že se příslušný řádek tabulky přepočítá na podíly, tedy vydělí se součtem řádku:
+
+$$p(y\mid x)=P(Y=y\mid X=x)=\frac{p(x,y)}{P(X=x)}.$$
+
+Je to podmíněná pravděpodobnost z kapitoly o pravidlech, jen pro každou hodnotu $y$ zvlášť. Například pro $x=0$ je $p(0\mid 0)=\frac{20}{40}=0{,}5$, ale pro $x=3$ jen $p(0\mid 3)=\frac{2}{40}=0{,}05$. Řádky se po přepočtu sčítají na $1$, takže každý je opět rozdělení pravděpodobnosti.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré sloupce jsou podmíněné rozdělení bodů $Y$ pro vybraný počet dní přípravy, šedé úsečky jsou rozdělení $Y$ u všech studentů dohromady (okrajové). Oranžová svislice je průměr podmíněného rozdělení. Přepínejte počet dní: s rostoucí přípravou se rozdělení posouvá doprava a průměr roste. Při volbě „všichni“ splývají modré sloupce se šedými.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof xs9 = Inputs.radio(["všichni", "0 dní", "1 den", "2 dny", "3 dny"], {label: "Příprava", value: "2 dny"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-300
+{
+  // počty studentů: řádky X = 0..3, sloupce Y = 0..3
+  const counts = [[20, 12, 6, 2], [12, 24, 18, 6], [6, 18, 24, 12], [2, 6, 12, 20]];
+  const rowSum = counts.map((r) => d3.sum(r));
+  const total = d3.sum(rowSum);
+  const marg = [0, 1, 2, 3].map((y) => d3.sum(counts, (r) => r[y]) / total);
+  const idx = ["všichni", "0 dní", "1 den", "2 dny", "3 dny"].indexOf(xs9) - 1;
+  const cond = idx < 0 ? marg : counts[idx].map((c) => c / rowSum[idx]);
+  const mean = d3.sum(cond, (p, y) => p * y);
+  const sd = Math.sqrt(d3.sum(cond, (p, y) => p * (y - mean) ** 2));
+  const bars = cond.map((p, y) => ({y, p}));
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle, marginLeft: 44,
+    x: {domain: [-0.6, 3.6], ticks: [0, 1, 2, 3], label: "body z testu Y"},
+    y: {domain: [0, 0.6], grid: true, label: null, ticks: [0, 0.2, 0.4, 0.6]},
+    marks: [
+      Plot.rectY(bars, {x1: (d) => d.y - 0.35, x2: (d) => d.y + 0.35, y: "p", fill: C.primary, fillOpacity: 0.65}),
+      Plot.ruleX(marg.map((p, y) => ({y, p})), {x: "y", y1: 0, y2: "p", stroke: C.context, strokeWidth: 3}),
+      Plot.ruleX([mean], {stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při přepínání
+  return html`${plot}<div style="font-size:14px;min-height:3.6em">${idx < 0 ? "Všichni studenti" : "Příprava " + xs9}:
+    podíly ${cond.map((p) => cz9(p, 2)).join("; ")} pro Y = 0 až 3,
+    průměr <b>${cz9(mean)}</b>, směrodatná odchylka ${cz9(sd)}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Podmíněné rozdělení $Y$ za podmínky $X=x$ je $p(y\mid x)=\dfrac{p(x,y)}{P(X=x)}$. Veličiny jsou **nezávislé** právě tehdy, když podmíněné rozdělení $Y$ **nezávisí na** $x$, tedy $p(y\mid x)=P(Y=y)$ pro všechna $x$: znalost $X$ o $Y$ nic nového neřekne.
+:::
+
+## Podmíněná střední hodnota a regresní funkce
+
+Podmíněné rozdělení má svůj průměr, rozptyl i všechny další charakteristiky. [Podmíněná střední hodnota]{.highlight-term} je střední hodnota $Y$ v podmíněném rozdělení, tedy průměr hodnot $y$ vážený podmíněnými pravděpodobnostmi $p(y\mid x)$. Zapisuje se $E(Y\mid X=x)$.
+
+Pro nulu dní přípravy je $E(Y\mid X=0)=\frac{0\cdot20+1\cdot12+2\cdot6+3\cdot2}{40}=0{,}75$ bodu, pro tři dny $E(Y\mid X=3)=\frac{0\cdot2+1\cdot6+2\cdot12+3\cdot20}{40}=2{,}25$ bodu. Pro všechny čtyři hodnoty $x$ vyjde $0{,}75;\;1{,}3;\;1{,}7;\;2{,}25$. Tato závislost průměru $Y$ na $x$ se nazývá [regresní funkce]{.highlight-term} $m(x)=E(Y\mid X=x)$. Je to nejlepší předpověď $Y$ při znalosti $X$ v tom smyslu, že minimalizuje střední kvadratickou chybu. Regresní funkce nemusí být přímka, v tabulce roste kolem středu pomaleji než na okrajích. Regresní modely pak hledají jejich tvar z dat.
+
+::: {.callout-warning}
+## Pozor: $E(Y\mid X)$ je veličina, $E(Y\mid X=x)$ číslo
+Zápis $E(Y\mid X=x)$ je pro dané $x$ číslo (například $1{,}3$). Zápis $E(Y\mid X)$ znamená totéž, ale s dosazeným **náhodným** $X$: je to náhodná veličina $m(X)$, která s pravděpodobnostmi $P(X=x)$ nabývá hodnot $0{,}75;\;1{,}3;\;1{,}7;\;2{,}25$. Tento rozdíl se hodí v následujícím odstavci.
+:::
+
+## Zákon úplné střední hodnoty a úplného rozptylu
+
+Průměr podmíněných průměrů, vážený velikostmi skupin, dává celkový průměr. Podobně se rozptyl $Y$ rozkládá na část **mezi** skupinami a část **uvnitř** skupin.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Celkový průměr je vážený průměr podmíněných průměrů (váhami jsou velikosti skupin). Celkový rozptyl je součet **průměrného rozptylu uvnitř skupin** a **rozptylu podmíněných průměrů mezi skupinami**. Podíl druhé části na celkovém rozptylu je $R^2$, tedy kolik rozptylu $Y$ vysvětluje $X$.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: příprava a body
+V tabulce je $E(Y)=1{,}5$ a $\operatorname{Var}(Y)=1{,}05$. Průměr podmíněných průměrů je $\frac{40\cdot0{,}75+60\cdot1{,}3+60\cdot1{,}7+40\cdot2{,}25}{200}=1{,}5$, souhlasí. Rozptyl podmíněných průměrů (mezi skupinami) je $\operatorname{Var}(E(Y\mid X))=0{,}249$, takže průměrný rozptyl uvnitř skupin je $1{,}05-0{,}249=0{,}801$. Počet dní přípravy tedy vysvětluje $R^2=\frac{0{,}249}{1{,}05}\approx24\,\%$ rozptylu bodů. Zbylých $76\,\%$ je rozdíl mezi studenty se stejnou přípravou.
+:::
+
+Tento rozklad je jádro analýzy rozptylu (rozptyl **mezi** skupinami proti rozptylu **uvnitř** skupin) i koeficientu determinace v regresi. Že se rozptyl rozkládá právě tímto způsobem, plyne ze zákona o podmíněných středních hodnotách; stačí do rozptylu $E[(Y-\mu)^2]$ přičíst a odečíst $E(Y\mid X)$.
+
+## Geometricky: podmíněný průměr jako průmět
+
+Náhodné veličiny lze brát jako vektory: směrodatná odchylka je délka vektoru a korelace je kosinus úhlu mezi nimi. Funkce veličiny $X$ tvoří podprostor všech předpovědí, které z $X$ umíme vyčíst. Podmíněný průměr $E(Y\mid X)$ je **kolmý průmět** vektoru $Y$ do tohoto podprostoru: ze všech funkcí $X$ je k $Y$ nejblíž. Zbytek, tedy odchylka od podmíněného průměru, je na podprostor kolmý. Rozklad rozptylu na část mezi skupinami a uvnitř skupin je proto **Pythagorova věta** pro dvě kolmé složky a podíl $R^2$ je čtverec kosinu úhlu mezi $Y$ a jeho průmětem. Přímka je podprostor menší než všechny funkce $X$, takže její průmět je vždy stejně daleko od $Y$ nebo dál: podmíněný průměr nelze lineární předpovědí překonat. Tento pohled rozpracovává kapitola o geometrii náhodných veličin.
+
+## Dvourozměrné normální rozdělení a regrese k průměru
+
+Pro dvojici veličin s dvourozměrným normálním rozdělením (spojitá obdoba tabulky, tvar ukazuje následující ukázka) je podmíněné rozdělení $Y$ za podmínky $X=x$ opět normální a regresní funkce je **přímka**:
+
+$$E(Y\mid X=x)=\mu_Y+\rho\,\frac{\sigma_Y}{\sigma_X}\,(x-\mu_X),\qquad \operatorname{Var}(Y\mid X=x)=\sigma_Y^2\,(1-\rho^2).$$
+
+Podmíněný rozptyl nezávisí na $x$ a je tím menší, čím silnější je korelace. Sklon přímky je $\rho\sigma_Y/\sigma_X$. Při $\rho<1$ je přímka **plošší** než přímka rovnosti: kdo je v $X$ nadprůměrný, bývá v $Y$ také nadprůměrný, ale průměrně o méně. Tomuto jevu se říká [regrese k průměru]{.highlight-term}. Poprvé ho popsal [Francis Galton (1822–1911)]{.smallcaps} při studiu výšky rodičů a dětí.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/galton.jpg)
+
+**Francis Galton**
+*1822 – 1911, Londýn*
+
+Britský vědec. V roce 1886 popsal, že děti vysokých rodičů jsou průměrně nižší než rodiče a děti nízkých průměrně vyšší, a nazval to „návratem k průměru“ (*regression*). Odtud název regrese.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Body jsou simulované dvojice výšek otce $X$ a syna $Y$ (obě rozdělení mají průměr $175$ cm a směrodatnou odchylku $7$ cm). Šedá čárkovaná přímka je rovnost $y=x$, oranžová přímka je regresní funkce $E(Y\mid X=x)$ a tmavé body jsou otcové s výškou blízko vybrané hodnoty $x$. Zvyšujte korelaci: přímka se přibližuje diagonále a mrak se zužuje. Při $\rho=0$ je přímka vodorovná, výška otce o synovi nic neříká. Posuvníkem výšky otce vidíte, že vysocí otcové mají syny průměrně nižší, než jsou sami.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof rho9 = Inputs.range([0, 0.95], {step: 0.05, value: 0.5, label: "ρ (korelace)"})
+viewof x9 = Inputs.range([155, 195], {step: 1, value: 189, label: "výška otce (cm)"})
+```
+
+```{ojs}
+//| echo: false
+// 300 pevných dvojic standardních normálních čísel, ať se body při změně ρ plynule přesouvají
+z9 = {
+  const r = d3.randomLcg(21), nrm = d3.randomNormal.source(r)(0, 1);
+  return d3.range(300).map(() => [nrm(), nrm()]);
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const mu = 175, s = 7, rho = rho9;
+  const pts = z9.map(([a, b]) => ({x: mu + s * a, y: mu + s * (rho * a + Math.sqrt(1 - rho * rho) * b)}));
+  const near = (d) => Math.abs(d.x - x9) <= 2;
+  const m = mu + rho * (x9 - mu), sdc = s * Math.sqrt(1 - rho * rho);
+  const dom = [150, 200];
+  const plot = Plot.plot({
+    width, height: 360, style: plotStyle, marginLeft: 50,
+    x: {domain: dom, label: "výška otce (cm)"}, y: {domain: dom, label: "výška syna (cm)", grid: true},
+    marks: [
+      Plot.link([{x1: dom[0], y1: dom[0], x2: dom[1], y2: dom[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.context, strokeDasharray: "5,4"}),
+      Plot.dot(pts.filter((d) => !near(d)), {x: "x", y: "y", r: 3, fill: C.contextLight}),
+      Plot.dot(pts.filter(near), {x: "x", y: "y", r: 4, fill: C.primary}),
+      Plot.link([{x1: dom[0], y1: mu + rho * (dom[0] - mu), x2: dom[1], y2: mu + rho * (dom[1] - mu)}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.accent, strokeWidth: 2.5}),
+      Plot.ruleX([x9], {stroke: C.contextLight}),
+      Plot.dot([{x: x9, y: m}], {x: "x", y: "y", r: 6, fill: C.accent})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.4em">Otec <b>${x9} cm</b>: syn je průměrně <b>${cz9(m, 1)} cm</b>
+    (${m > x9 ? "o " + cz9(m - x9, 1) + " cm víc" : "o " + cz9(x9 - m, 1) + " cm méně"} než otec), směrodatná odchylka podmíněného rozdělení je
+    ${cz9(sdc, 1)} cm (u všech synů 7,0 cm).<br>Sklon regresní přímky ρσ<sub>Y</sub>/σ<sub>X</sub> = ${cz9(rho)}, vysvětlený rozptyl R² = ρ² = ${cz9(rho * rho)}.</div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: výška otce a syna
+Otcové i synové mají průměr $175$ cm a směrodatnou odchylku $7$ cm, korelace je $\rho=0{,}5$. Otec s výškou $189$ cm (dvě směrodatné odchylky nad průměrem) má syna průměrně vysokého $175+0{,}5\cdot(189-175)=182$ cm, tedy jen jednu směrodatnou odchylku nad průměrem. Směrodatná odchylka podmíněného rozdělení je $7\sqrt{1-0{,}25}\approx6{,}1$ cm: výška otce zmenšila nejistotu o syna jen o málo. Z pohledu syna to platí symetricky: syn vysoký $189$ cm má otce průměrně vysokého jen $182$ cm. Nejde o to, že by se lidé „vyrovnávali“, jde o důsledek $\rho<1$.
+:::
+
+::: {.callout-warning}
+## Pozor: regrese k průměru není žádný zákon vyrovnávání
+Rozdělení výšek v populaci se v další generaci nezužuje, směrodatná odchylka synů je pořád $7$ cm. Regrese k průměru platí pro **podmíněné průměry**: skupina otců vybraná podle extrémní hodnoty $X$ má průměrně méně extrémní $Y$, protože $Y$ není $X$ úplně určeno. Stejný efekt vzniká všude, kde se vybírá podle extrémní hodnoty nespolehlivé veličiny, například po mimořádně dobrém nebo špatném výsledku v testu, sezoně nebo měření.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Podmíněný průměr z tabulky počtů** (řádek s hodnotami $x$ v $A2{:}E2$, hodnoty $y$ v záhlaví $B1{:}E1$): `=SOUČIN.SKALÁRNÍ(B2:E2; B1:E1) / SUMA(B2:E2)`
+* **Regresní přímka z dat** (sklon a průsečík): `=SKLON(y; x)`, `=ABSOLUTNÍ.ČLEN(y; x)`; podíl vysvětleného rozptylu `=RKQ(y; x)`
+* **Korelace:** `=CORREL(x; y)`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"zadani": "Ve skupině 200 studentů se tři dny připravovalo 40 studentů. Z nich 2 získali 0 bodů, 6 jeden bod, 12 dva body a 20 tři body."},
+  {"q": "Podmíněná pravděpodobnost 3 bodů za podmínky tří dnů přípravy", "options": ["0,10", "0,50", "0,20"], "correct": 1, "why": "20 / 40 = 0,5. Dělíme počtem studentů s třemi dny přípravy (40), ne všech (200)."},
+  {"q": "Podmíněný průměr bodů za podmínky tří dnů přípravy", "options": ["2,25", "1,5", "3"], "correct": 0, "why": "(0 · 2 + 1 · 6 + 2 · 12 + 3 · 20) / 40 = 90 / 40 = 2,25."},
+  {"q": "Jestliže X a Y jsou nezávislé, co platí o E(Y | X = x)?", "options": ["Roste s x", "Nezávisí na x a rovná se E(Y)", "Je rovna nule"], "correct": 1, "why": "U nezávislých veličin je podmíněné rozdělení Y pro každé x stejné jako okrajové, tedy i průměr."},
+  {"zadani": "Výška otce a syna má dvourozměrné normální rozdělení, oba průměry jsou 175 cm, obě směrodatné odchylky 7 cm, korelace 0,5."},
+  {"q": "Průměrná výška syna otce vysokého 189 cm", "options": ["189 cm", "182 cm", "175 cm"], "correct": 1, "why": "175 + 0,5 · (189 − 175) = 182 cm. Syn je průměrně vyšší než populace, ale nižší než otec."},
+  {"q": "Směrodatná odchylka výšky synů otců vysokých 189 cm je", "options": ["7 · √0,75 ≈ 6,1 cm", "7 cm", "3,5 cm"], "correct": 0, "why": "σ_Y · √(1 − ρ²) = 7 · √0,75 ≈ 6,1 cm. Podmíněná odchylka nezávisí na x."},
+  {"q": "Jaký podíl rozptylu výšky synů vysvětluje výška otce?", "options": ["50 %", "25 %", "75 %"], "correct": 1, "why": "R² = ρ² = 0,25. U dvourozměrného normálního rozdělení se vysvětlený podíl rovná druhé mocnině korelace."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Podmíněné rozdělení je rozdělení $Y$ ve skupině s danou hodnotou $X$; veličiny jsou nezávislé, právě když na $x$ nezávisí
+- Podmíněný průměr $E(Y\mid X=x)$ jako funkce $x$ je regresní funkce, nejlepší předpověď $Y$ při znalosti $X$
+- Rozptyl se rozkládá na část uvnitř skupin a mezi skupinami; podíl mezi skupinami je $R^2$. Geometricky jde o Pythagorovu větu pro kolmý průmět
+- U dvourozměrného normálního rozdělení je regresní funkce přímka a $R^2=\rho^2$
+- Regrese k průměru: podle extrémní hodnoty vybraná skupina má průměrně méně extrémní druhou veličinu, rozdělení se tím ale nezužuje
+:::

@@ -121,9 +121,9 @@ Plot.plot({
 
 
 
-Funkce, kterou jsme takto zavedli, se nazývá pravděpodobnostní funkce (*probability mass function*, PMF); její obecný popis najdete v [kapitole o rozdělení diskrétní veličiny](032-rozdeleni-diskretni-veliciny.qmd). Matematické podrobnosti o binomickém rozdělení viz @wikipedia-binomial.  
+Funkce, kterou jsme takto zavedli, se nazývá pravděpodobnostní funkce (*probability mass function*, PMF); její obecný popis najdete v [kapitole o rozdělení diskrétní veličiny](prst-04-rozdeleni-diskretni-veliciny.qmd). Matematické podrobnosti o binomickém rozdělení viz @wikipedia-binomial.  
 
-Jak se z binomického rozdělení při velkém počtu pokusů stává zvonovitá křivka, názorně předvedl britský vědec [Francis Galton (1822–1911)]{.smallcaps} svou deskou s hřebíky.
+Jak se binomické rozdělení při velkém počtu pokusů blíží křivce normálního rozdělení, názorně předvedl britský vědec [Francis Galton (1822–1911)]{.smallcaps} svou deskou s hřebíky.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/galton.jpg)
@@ -131,7 +131,7 @@ Jak se z binomického rozdělení při velkém počtu pokusů stává zvonovitá
 **Francis Galton**  
 *1822 – 1911, Londýn*
 
-Britský vědec. Kolem roku 1873 sestrojil „kvinkunx“, desku s hřebíky, kterou dnes nazýváme Galtonova deska a která ukazuje, jak se binomické rozdělení blíží zvonovité křivce.
+Britský vědec. Kolem roku 1873 sestrojil „kvinkunx“, desku s hřebíky, kterou dnes nazýváme Galtonova deska a která ukazuje, jak se binomické rozdělení blíží normálnímu rozdělení.
 <small>Portrét: Wikimedia Commons, volné dílo</small>
 :::
 

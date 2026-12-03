@@ -341,7 +341,7 @@ U spojitých proměnných se oba grafy nahradí histogramem a křivkou hustoty (
 
 ## Typ proměnné a pravděpodobnostní rozdělení
 
-Typ proměnné říká, jakého druhu hodnoty veličina nabývá. Otázku, **s jakou pravděpodobností** je nabývá, a jak tu informaci zapsat přehledně a úplně, řeší pravděpodobnostní rozdělení (viz [kapitola o rozdělení pravděpodobnosti diskrétní veličiny](032-rozdeleni-diskretni-veliciny.qmd)).
+Typ proměnné říká, jakého druhu hodnoty veličina nabývá. Otázku, **s jakou pravděpodobností** je nabývá, a jak tu informaci zapsat přehledně a úplně, řeší pravděpodobnostní rozdělení (viz [kapitola o rozdělení pravděpodobnosti diskrétní veličiny](prst-04-rozdeleni-diskretni-veliciny.qmd)).
 
 ::: {.callout-note .otestujte}
 ## Otestujte se

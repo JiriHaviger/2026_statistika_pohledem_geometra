@@ -1,6 +1,6 @@
 # Aritmetika dat – posun a roztažení
 
-*Draft k posouzení. Cílová kapitola: `02-statistika/03-aritmetika-dat.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, bod 7.*
+*Draft k posouzení. Cílová kapitola: `02-statistika/dskr-03-aritmetika-dat.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, bod 7.*
 
 Transformace $y = a \cdot x + b$. Horní řada jsou původní hodnoty, dolní nové, tenké čáry spojují stejné pozorování.
 Přičtení $b$ jen posune (vzdálenosti se nemění), násobení $a$ vzdálenosti roztáhne. Tlačítka nastaví

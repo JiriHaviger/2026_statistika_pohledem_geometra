@@ -42,7 +42,7 @@ Takto pojatá definice pravděpodobnosti byla prokazatelně používána již od
 
 
 :::{.callout-caution}
-Uvedený příklad vychází z tradičního pojetí. O tom, jak bylo toto pojetí Laplacem a dalšími upřesněno a zobecněno, viz [kapitola o základních pojmech a pravidlech pravděpodobnosti](02-prst-pravidla.qmd).
+Uvedený příklad vychází z tradičního pojetí. O tom, jak bylo toto pojetí Laplacem a dalšími upřesněno a zobecněno, viz [kapitola o základních pojmech a pravidlech pravděpodobnosti](prst-02-pravidla.qmd).
 :::
 
 

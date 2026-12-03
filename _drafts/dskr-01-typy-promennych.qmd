@@ -4,7 +4,7 @@ Představte si, že máte seznam studentů a u každého z nich výsledek testu 
 
 
 ## Proměnná 
-Proměnná je jakákoli **měřená** (zaznamenávaná) **veličina**, která **může nabývat různých hodnot**. Například čas průjezdu kola v motocyklové soutěži, počet nehod v kraji za měsíc, výdaje domácností na stravu, spokojenost s výukou, barva očí, pohlaví pacienta, ... Podle toho, jakých hodnot proměnná nabývá, s ní můžeme různě pracovat. Rozlišujeme proměnné **nominální** (jen pojmenování), **ordinální** (kategorie s pořadím) a **kardinální** (čísla s rozestupy), které se dále dělí na **diskrétní** a **spojité** a také na **intervalové** (bez pevné nuly) a **poměrové** (s věcnou nulou). Tomu se říká **úroveň měření**. Podrobný výklad včetně toho, co které úrovni dovoluje, je v kapitole [Typy proměnných](../01-pravdepodobnost/031-typy-promennych.qmd), kde jsou stejné typy popsané z pohledu pravděpodobnosti, tedy jako hodnoty náhodné veličiny.
+Proměnná je jakákoli **měřená** (zaznamenávaná) **veličina**, která **může nabývat různých hodnot**. Například čas průjezdu kola v motocyklové soutěži, počet nehod v kraji za měsíc, výdaje domácností na stravu, spokojenost s výukou, barva očí, pohlaví pacienta, ... Podle toho, jakých hodnot proměnná nabývá, s ní můžeme různě pracovat. Rozlišujeme proměnné **nominální** (jen pojmenování), **ordinální** (kategorie s pořadím) a **kardinální** (čísla s rozestupy), které se dále dělí na **diskrétní** a **spojité** a také na **intervalové** (bez pevné nuly) a **poměrové** (s věcnou nulou). Tomu se říká **úroveň měření**. Podrobný výklad včetně toho, co které úrovni dovoluje, je v kapitole [Typy proměnných](../01-pravdepodobnost/prst-03-typy-promennych.qmd), kde jsou stejné typy popsané z pohledu pravděpodobnosti, tedy jako hodnoty náhodné veličiny.
 
 ## Deskriptivní statistiky obecně
 
@@ -111,7 +111,7 @@ Abychom nemluvili jen teoreticky, pojďme si ukázat několik základních deskr
 První otázkou je, kolik aut má "normální" domácnost, kolik je minimum, maximum, případně jaký počet aut má dolních 25% domácností. Jinými slovy kde v našich datech leží střed, kde leží minimum, kde čtvrtina. Protože se ptáme otázkou **kde**, na jakém místě osy, nazývají se takovéto hodnoty **míry polohy**.
 :::
 
-Nejznámější mírou polohy je aritmetický **průměr $\bar{x}$**. Spočítáme ho tak, že sečteme všechny hodnoty a vydělíme je jejich počtem.  Protože však souvisí s dalšími momentovými charakteristikami, podrobněji viz [kapitola o momentových charakteristikách](02-deskriptivni-statistiky-momenty.qmd).
+Nejznámější mírou polohy je aritmetický **průměr $\bar{x}$**. Spočítáme ho tak, že sečteme všechny hodnoty a vydělíme je jejich počtem.  Protože však souvisí s dalšími momentovými charakteristikami, podrobněji viz [kapitola o momentových charakteristikách](dskr-02-deskriptivni-statistiky-momenty.qmd).
 **Průměr (aritmetický průměr)**:
    $$
    m = \bar{x}= \frac{1 + 2 + 2 + 2 + 3 + 3 + 4 + 5 + 8 + 11}{10} = \frac{41}{10} = 4.1

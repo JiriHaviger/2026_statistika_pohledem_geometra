@@ -346,7 +346,7 @@ Směrodatná odchylka $\sigma$ je odmocnina z rozptylu.
 Autobus s intervalem $10$ minut má střední dobu čekání $5$ minut a rozptyl $\frac{100}{12}\doteq 8{,}33$, tedy $\sigma\doteq 2{,}89$ minuty. Medián je $Q(0{,}5)=5$ minut, tedy stejný jako střední hodnota, protože rozdělení je symetrické.
 :::
 
-Autobus je příkladem rovnoměrného rozdělení. Další dvě důležitá rozdělení, exponenciální a normální, popisuje kapitola o [typických spojitých rozděleních](055-prst-spojita-typicka.qmd).
+Autobus je příkladem rovnoměrného rozdělení. Další dvě důležitá rozdělení, exponenciální a normální, popisuje kapitola o [typických spojitých rozděleních](prst-07-spojita-typicka.qmd).
 
 ::: {.callout-note .otestujte}
 ## Otestujte se

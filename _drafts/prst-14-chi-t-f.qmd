@@ -1,0 +1,337 @@
+---
+title: "Rozdělení odvozená z normálního: chí-kvadrát, t a F"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly 14 části Pravděpodobnost).*
+
+Průměr z výběru kolísá, to už víte. Ale jak moc má kolísat průměr dělený odhadnutou směrodatnou odchylkou, když směrodatnou odchylku neznáme a musíme ji odhadnout z týchž dat? A jak se chová poměr dvou rozptylů? Odpovědi dávají tři rozdělení, která vznikají z normálních veličin sčítáním čtverců a dělením: chí-kvadrát, Studentovo $t$ a Fisherovo $F$. Najdeme je v intervalech spolehlivosti, $t$-testech, analýze rozptylu i regresi, takže tato kapitola je pro statistiku klíčová.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+import {Phi, phi, chi2Pdf, tPdf, fPdf, tCdf, tQuantile} from "../assets/rozdeleni.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz14 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Chí-kvadrát
+
+Vezměme $k$ nezávislých veličin $Z_1,\dots,Z_k$ se standardním normálním rozdělením $N(0,1)$ a sečtěme jejich druhé mocniny. Součet $Q=Z_1^2+\dots+Z_k^2$ má [rozdělení chí-kvadrát]{.highlight-term} $\chi^2_k$ s $k$ **stupni volnosti**. Je to vždy nezáporné rozdělení, pravostranně šikmé, s průměrem $k$ a rozptylem $2k$. Při $k=1$ jde o druhou mocninu jedné normální veličiny, s rostoucím $k$ se tvar přibližuje normálnímu (podle centrální limitní věty jde o součet). Součet nezávislých $\chi^2_a$ a $\chi^2_b$ je opět chí-kvadrát, $\chi^2_{a+b}$. Jako první ho použil v roce 1900 [Karl Pearson (1857–1936)]{.smallcaps} při testu, zda data odpovídají rozdělení.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/pearson.jpg)
+
+**Karl Pearson**
+*1857 – 1936, Londýn*
+
+Britský statistik. V roce 1900 použil rozdělení $\chi^2$ v testu dobré shody, tedy zda četnosti v tabulce odpovídají očekávání. Je jedním ze zakladatelů matematické statistiky.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Histogram ukazuje 3000 simulovaných součtů čtverců $k$ nezávislých standardních normálních veličin, oranžová křivka je hustota $\chi^2_k$. Zvětšujte $k$: rozdělení se posouvá doprava (průměr je $k$), rozšiřuje se (rozptyl $2k$) a stává se symetričtějším. Při $k=1$ je hustota u nuly neomezená, protože čtverec malého čísla je ještě menší.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof k14 = Inputs.range([1, 20], {step: 1, value: 3, label: "k (stupně volnosti)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-300
+{
+  const r = d3.randomLcg(14), nrm = d3.randomNormal.source(r)(0, 1);
+  const M = 3000, k = k14;
+  const q = d3.range(M).map(() => d3.sum(d3.range(k), () => nrm() ** 2));
+  const hi = 40, bw = 1;
+  const bins = d3.bin().domain([0, hi]).thresholds(d3.range(0, hi + 1e-9, bw))(q)
+    .map((b) => ({x1: b.x0, x2: b.x1, h: b.length / (M * bw)}));
+  const curve = d3.range(0.05, hi, 0.1).map((x) => ({x, y: Math.min(chi2Pdf(x, k), 1.5)}));
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle,
+    x: {domain: [0, hi], label: "Q"}, y: {domain: [0, 0.5], axis: null},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.6, stroke: C.bg, clip: true}),
+      Plot.line(curve, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">k = ${k}: teoretický průměr ${k}, rozptyl ${2 * k};
+    simulovaný průměr ${cz14(d3.mean(q), 2)}, rozptyl ${cz14(d3.variance(q), 2)}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Rozdělení $\chi^2_k$ je čtverec délky náhodného vektoru s $k$ nezávislými standardními normálními složkami. Má průměr $k$ a rozptyl $2k$. V Excelu `=CHISQ.DIST.RT(x; k)` dává pravostranný ocas a `=CHISQ.INV.RT(alfa; k)` kritickou hodnotu.
+:::
+
+## Studentovo $t$
+
+Když chceme standardizovat výběrový průměr, dělíme směrodatnou odchylkou. Pokud ji neznáme a nahradíme odhadem $S$ z týchž dat, přibude v jmenovateli náhodnost a rozdělení už není normální. Vznikne [Studentovo $t$-rozdělení]{.highlight-term}: je to podíl $T=Z/\sqrt{V/\nu}$, kde $Z\sim N(0,1)$ a nezávislé $V\sim\chi^2_\nu$. Je to symetrické rozdělení se středem v nule, podobné normálnímu, ale s **těžšími ocasy**: velké hodnoty jsou pravděpodobnější. S rostoucím počtem stupňů volnosti $\nu$ se blíží $N(0,1)$, při $\nu=1$ jde o Cauchyho rozdělení. Rozdělení odvodil v roce 1908 [William Sealy Gosset (1876–1937)]{.smallcaps}, který pracoval v pivovaru Guinness a publikoval pod pseudonymem Student.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/gosset.jpg)
+
+**William Sealy Gosset**
+*1876 – 1937, Beaconsfield*
+
+Britský chemik a statistik. Při kontrole kvality piva v pivovaru Guinness pracoval s malými výběry a v roce 1908 odvodil rozdělení, které dnes nese jméno Studentovo. Pod pseudonymem Student publikoval, protože zaměstnavatel zaměstnancům publikace pod vlastním jménem nedovoloval.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá křivka je hustota $t_\nu$, šedá křivka je standardní normální rozdělení. Při malém $\nu$ má $t$ nižší vrchol a tlustší ocasy. Čísla pod grafem ukazují, kolik pravděpodobnosti je za hranicí $\pm2$ a jaká je hranice $t_{0{,}975}$, pro kterou je mimo interval $(-t,t)$ celkem $5\,\%$ pravděpodobnosti. U normálního rozdělení je ta hranice $1{,}96$. Zvětšujte $\nu$ a sledujte, jak se křivky stále více překrývají.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof nu14 = Inputs.range([1, 50], {step: 1, value: 4, label: "ν (stupně volnosti)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const nu = nu14;
+  const xs = d3.range(-5, 5.001, 0.05);
+  const tail = 2 * (1 - tCdf(2, nu)), tailN = 2 * (1 - Phi(2));
+  const q = tQuantile(0.975, nu);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 20,
+    x: {domain: [-5, 5], label: "t"}, y: {domain: [0, 0.45], axis: null},
+    marks: [
+      Plot.line(xs, {x: (x) => x, y: phi, stroke: C.context, strokeWidth: 2}),
+      Plot.line(xs, {x: (x) => x, y: (x) => tPdf(x, nu), stroke: C.primary, strokeWidth: 3}),
+      Plot.ruleX([-q, q], {stroke: C.accent, strokeWidth: 2, strokeDasharray: "5,4"}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">ν = ${nu}: P(|T| > 2) = <b>${cz14(100 * tail, 1)} %</b> (u normálního rozdělení ${cz14(100 * tailN, 1)} %).<br>
+    Hranice t<sub>0,975</sub> = <b>${cz14(q, 3)}</b> (oranžové čárky), u normálního rozdělení 1,960.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Studentovo $t$ je symetrické, s těžšími ocasy než normální rozdělení, a s rostoucím počtem stupňů volnosti se mu blíží. V Excelu `=T.DIST.2T(x; nu)` je oboustranný ocas a `=T.INV.2T(alfa; nu)` kritická hodnota.
+:::
+
+## Fisherovo $F$
+
+Poměr dvou nezávislých chí-kvadrátů $V_1\sim\chi^2_{d_1}$ a $V_2\sim\chi^2_{d_2}$, každého vydělenného svými stupni volnosti, $F=\frac{V_1/d_1}{V_2/d_2}$, má [Fisherovo $F$-rozdělení]{.highlight-term}. Je to nezáporné, pravostranně šikmé rozdělení s dvěma parametry, stupni volnosti **čitatele** $d_1$ a **jmenovatele** $d_2$. Používá se pro poměr dvou rozptylů: v analýze rozptylu je to poměr rozptylu mezi skupinami k rozptylu uvnitř skupin. Pro $d_1=1$ platí $F_{1,\nu}=t_\nu^2$. Rozdělení je spojeno se jménem [Ronalda Aylmera Fishera (1890–1962)]{.smallcaps}, který odvodil jeho předchůdce; označení $F$ navrhl později George Snedecor na Fisherovu počest.
+
+::: {.callout-note}
+## Jak číst ukázku
+Křivka je hustota $F_{d_1,d_2}$ pro zvolené stupně volnosti. Střed rozdělení je přibližně kolem $1$, protože při stejném rozptylu čitatele i jmenovatele je jejich poměr kolem jedničky. Zvětšujte $d_2$: průměr $d_2/(d_2-2)$ se blíží jedné a rozdělení se zužuje. Zvětšujte $d_1$ i $d_2$ současně: rozdělení se zužuje kolem jedničky a stává se symetričtějším.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof d1_14 = Inputs.range([1, 30], {step: 1, value: 4, label: "d₁ (čitatel)"})
+viewof d2_14 = Inputs.range([1, 60], {step: 1, value: 20, label: "d₂ (jmenovatel)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-300
+{
+  const a = d1_14, b = d2_14;
+  const xs = d3.range(0.02, 5.001, 0.02);
+  const mean = b > 2 ? b / (b - 2) : null;
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle, marginLeft: 20,
+    x: {domain: [0, 5], label: "F"}, y: {domain: [0, 1.2], axis: null},
+    marks: [
+      Plot.line(xs, {x: (x) => x, y: (x) => Math.min(fPdf(x, a, b), 5), stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.ruleX([1], {stroke: C.contextLight, strokeDasharray: "4,3"}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">F<sub>${a}, ${b}</sub>:
+    ${mean == null ? "střední hodnota neexistuje (d₂ ≤ 2)" : "střední hodnota d₂/(d₂ − 2) = <b>" + cz14(mean, 3) + "</b>"}.
+    Při d₁ = 1 je hustota u nuly neomezená (F<sub>1,ν</sub> = t<sub>ν</sub>²).</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Rozdělení $F$ je poměr dvou čtverců délek, každého vydělenného počtem rozměrů. Platí $F_{1,\nu}=t_\nu^2$. V Excelu `=F.DIST.RT(x; d1; d2)` je pravostranný ocas a `=F.INV.RT(alfa; d1; d2)` kritická hodnota.
+:::
+
+## Geometricky: délky a rotace
+
+Všechna tři rozdělení mají geometrický původ. Vektor $k$ nezávislých standardních normálních veličin je náhodný bod v $k$ rozměrech, jehož rozdělení je **stejné ve všech směrech** (je to koule, ne elipsoid). Rozdělení $\chi^2_k$ je čtverec jeho délky. Studentovo $t$ je délka složky v jednom směru porovnaná s typickou délkou složek ve zbývajících směrech, a $F$ je poměr čtverců délek v dvou kolmých podprostorech, každého vydělenného jeho rozměrem. Počet stupňů volnosti je tedy opravdu **počet rozměrů**. Důležitý je i důsledek rotační symetrie: otočíme-li osy souřadnic, zůstane rozdělení stejné a složky zůstávají nezávislé. Proto jsou délka průmětu na jeden směr a délka zbytku (kolmého na něj) nezávislé, což je jádro věty o výběru z normálního rozdělení níže.
+
+::: {.callout-note}
+## Jak číst ukázku
+Body jsou dvojice $(X_1,X_2)$ nezávislých standardních normálních veličin (výběr o dvou pozorováních). Oranžová osa je osa otočená o úhel $\varphi$ a šedá k ní kolmá. Pod grafem jsou rozptyl a korelace souřadnic v otočených osách. Úhel nemění nic: rozptyly zůstávají jedna a korelace nula. Při $\varphi=45^\circ$ jsou otočené osy směrem průměru ($X_1+X_2$) a směrem odchylky ($X_1-X_2$): proto jsou výběrový průměr a výběrový rozptyl nezávislé.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof phi14 = Inputs.range([0, 180], {step: 5, value: 45, label: "úhel os φ (°)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const r = d3.randomLcg(142), nrm = d3.randomNormal.source(r)(0, 1);
+  const pts = d3.range(500).map(() => ({x: nrm(), y: nrm()}));
+  const a = phi14 * Math.PI / 180;
+  const u = pts.map((p) => p.x * Math.cos(a) + p.y * Math.sin(a)), v = pts.map((p) => -p.x * Math.sin(a) + p.y * Math.cos(a));
+  const corr = (() => { const mu = d3.mean(u), mv = d3.mean(v); return d3.sum(u, (_, i) => (u[i] - mu) * (v[i] - mv)) / Math.sqrt(d3.sum(u, (x) => (x - mu) ** 2) * d3.sum(v, (x) => (x - mv) ** 2)); })();
+  const L = 4;
+  const seg = (p, q, stroke, w) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w});
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, marginLeft: 44, aspectRatio: 1,
+    x: {domain: [-L, L], grid: true, label: "X₁"}, y: {domain: [-L, L], grid: true, label: "X₂"},
+    marks: [
+      Plot.dot(pts, {x: "x", y: "y", r: 2.5, fill: C.contextLight}),
+      seg([-L * Math.cos(a), -L * Math.sin(a)], [L * Math.cos(a), L * Math.sin(a)], C.accent, 2.5),
+      seg([L * Math.sin(a), -L * Math.cos(a)], [-L * Math.sin(a), L * Math.cos(a)], C.context, 2.5)
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.6em">Osy otočené o ${phi14} °: rozptyl souřadnice na oranžové ose ${cz14(d3.variance(u), 2)}, na šedé ose ${cz14(d3.variance(v), 2)}, korelace ${cz14(corr, 3)}.
+    ${phi14 === 45 || phi14 === 135 ? "Osy leží ve směru průměru a odchylky." : ""}</div>`;
+}
+```
+
+## Výběr z normálního rozdělení
+
+Proč právě tato tři rozdělení? Protože vznikají ze základních statistik výběru z normálního rozdělení. Mějme $X_1,\dots,X_n$ nezávislé z $N(\mu,\sigma^2)$, výběrový průměr $\bar X$ a výběrový rozptyl $S^2=\frac{1}{n-1}\sum(X_i-\bar X)^2$. Potom:
+
+- $\bar X\sim N\!\left(\mu,\frac{\sigma^2}{n}\right)$,
+- $\dfrac{(n-1)S^2}{\sigma^2}\sim\chi^2_{n-1}$,
+- $\bar X$ a $S^2$ jsou **nezávislé** (jen pro normální rozdělení),
+- $T=\dfrac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1}$,
+- pro dva nezávislé výběry z normálních rozdělení se stejným rozptylem je $\dfrac{S_1^2}{S_2^2}\sim F_{n_1-1,\,n_2-1}$.
+
+Čtvrtá vlastnost plyne z prvních tří: čitatel $\frac{\bar X-\mu}{\sigma/\sqrt n}$ je $N(0,1)$, v jmenovateli je $\sqrt{\frac{(n-1)S^2/\sigma^2}{n-1}}$, tedy odmocnina z $\chi^2_{n-1}$ vydělené stupni volnosti, a obě části jsou nezávislé.
+
+::: {.callout-note}
+## Jak číst ukázku
+Z normálního rozdělení se opakovaně vybere výběr o $n$ pozorováních a pokaždé se spočítá statistika $T=\frac{\bar X-\mu}{S/\sqrt n}$. Histogram ukazuje $4000$ takových hodnot. Oranžová křivka je rozdělení $t_{n-1}$ a šedá je standardní normální. Pro malé $n$ sedí histogram na oranžovou křivku, ne na šedou: ocasy jsou těžší. Zvětšujte $n$: obě křivky splývají.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof n14 = Inputs.range([2, 40], {step: 1, value: 5, label: "n (rozsah výběru)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const r = d3.randomLcg(41), nrm = d3.randomNormal.source(r)(0, 1);
+  const M = 4000, n = n14;
+  const t = d3.range(M).map(() => {
+    const x = d3.range(n).map(() => nrm());
+    return d3.mean(x) / (d3.deviation(x) / Math.sqrt(n));
+  });
+  const bw = 0.25;
+  const bins = d3.bin().domain([-6, 6]).thresholds(d3.range(-6, 6 + 1e-9, bw))(t)
+    .map((b) => ({x1: b.x0, x2: b.x1, h: b.length / (M * bw)}));
+  const xs = d3.range(-6, 6.001, 0.05);
+  const beyond = t.filter((v) => Math.abs(v) > 1.96).length / M;
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 20,
+    x: {domain: [-6, 6], label: "T = (X̄ − μ) / (S/√n)"}, y: {domain: [0, 0.45], axis: null},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.55, stroke: C.bg, clip: true}),
+      Plot.line(xs, {x: (x) => x, y: phi, stroke: C.context, strokeWidth: 2}),
+      Plot.line(xs, {x: (x) => x, y: (x) => tPdf(x, n - 1), stroke: C.accent, strokeWidth: 2.5}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${n} (t<sub>${n - 1}</sub>): mimo ±1,96 leží <b>${cz14(100 * beyond, 1)} %</b> simulovaných hodnot
+    (normální rozdělení by dalo 5,0 %, rozdělení t<sub>${n - 1}</sub> dává ${cz14(200 * (1 - tCdf(1.96, n - 1)), 1)} %).</div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: kolik je „dost“
+Výběr o $n=10$ pozorováních z normálního rozdělení má $T\sim t_9$ a pro 95% oboustranné pokrytí potřebujeme hranici $t_{0{,}975}(9)=2{,}262$, ne $1{,}96$. Při $n=5$ je to $t_{0{,}975}(4)=2{,}776$, při $n=30$ jen $t_{0{,}975}(29)=2{,}045$. Čím menší výběr, tím větší hranice: nejistota odhadu směrodatné odchylky musí být zaplacena širším intervalem. Od zhruba $30$ pozorování je rozdíl proti normálnímu rozdělení malý.
+:::
+
+::: {.callout-warning}
+## Pozor: platí pro normální data
+Vlastnosti s $\chi^2$, $t$ a nezávislostí $\bar X$ a $S^2$ vyžadují, aby pozorování měla **normální** rozdělení. U jiných rozdělení platí aproximativně pro velké $n$ díky centrální limitní větě (pro $T$), ale rozdělení $\frac{(n-1)S^2}{\sigma^2}$ je citlivé na tvar rozdělení, hlavně na špičatost. Normalitu je proto dobré ověřit.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Chí-kvadrát:** `=CHISQ.DIST.RT(x; k)`, kritická hodnota `=CHISQ.INV.RT(alfa; k)`
+* **Studentovo t:** `=T.DIST.2T(x; nu)`, kritická hodnota `=T.INV.2T(alfa; nu)` (pro $95\,\%$ je `alfa = 0,05`)
+* **F rozdělení:** `=F.DIST.RT(x; d1; d2)`, kritická hodnota `=F.INV.RT(alfa; d1; d2)`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Součet čtverců pěti nezávislých standardních normálních veličin má rozdělení", "options": ["χ² s 5 stupni volnosti", "t s 5 stupni volnosti", "N(0, 5)"], "correct": 0, "why": "Z_1² + … + Z_5² ~ χ²_5, průměr 5, rozptyl 10."},
+  {"q": "Rozdělení χ² s 8 stupni volnosti má průměr a rozptyl", "options": ["8 a 8", "8 a 16", "16 a 8"], "correct": 1, "why": "E(Q) = k = 8, Var(Q) = 2k = 16."},
+  {"q": "Ve srovnání s normálním rozdělením má Studentovo t s malým počtem stupňů volnosti", "options": ["těžší ocasy", "lehčí ocasy", "stejné ocasy, jen užší vrchol"], "correct": 0, "why": "Odhad směrodatné odchylky přidává nejistotu: velké hodnoty jsou pravděpodobnější. Při ν → ∞ rozdělení splyne s N(0, 1)."},
+  {"zadani": "Z normálního rozdělení se vybere 10 pozorování, neznáme σ a počítáme statistiku T = (průměr − μ) / (S/√n)."},
+  {"q": "Rozdělení statistiky T je", "options": ["N(0, 1)", "t s 9 stupni volnosti", "χ² s 9 stupni volnosti"], "correct": 1, "why": "Při neznámém σ, nahrazeném odhadem S, má T Studentovo rozdělení s n − 1 = 9 stupni volnosti."},
+  {"q": "Hranice, mezi kterou leží 95 % hodnot T, je (t_0,975(9) = 2,262)", "options": ["1,96", "2,262", "1,645"], "correct": 1, "why": "Pro menší výběr je hranice větší než u normálního rozdělení (1,96), to je cena za odhad σ z dat."},
+  {"q": "F rozdělení vzniká jako", "options": ["součet dvou χ²", "poměr dvou χ², každého vydělenného svými stupni volnosti", "druhá mocnina normální veličiny"], "correct": 1, "why": "F = (V₁/d₁) / (V₂/d₂). Součet χ² je opět χ², druhá mocnina normální veličiny je χ² s jedním stupněm volnosti."},
+  {"q": "Pro které rozdělení platí F(1, ν) = t(ν)²?", "options": ["Vždy, pro každé ν", "Jen pro ν = 1", "Nikdy"], "correct": 0, "why": "Druhá mocnina t je Z² / (V/ν), tedy poměr χ²₁ / 1 a χ²_ν / ν, což je F(1, ν)."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- $\chi^2_k$ je čtverec délky vektoru $k$ nezávislých standardních normálních veličin (průměr $k$, rozptyl $2k$); počet stupňů volnosti je počet rozměrů
+- Studentovo $t$ je symetrické s těžšími ocasy než normální rozdělení; s rostoucím počtem stupňů volnosti se mu blíží
+- $F$ je poměr dvou čtverců délek (vydělených rozměry); $F_{1,\nu}=t_\nu^2$; používá se pro poměr rozptylů
+- Rotační symetrie normálního rozdělení: průmět na směr průměru a zbytek jsou nezávislé, proto jsou $\bar X$ a $S^2$ nezávislé a $\frac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1}$
+- Pro menší výběry je kritická hodnota $t$ větší než $1{,}96$: nejistota odhadu $\sigma$ se platí širším intervalem
+:::

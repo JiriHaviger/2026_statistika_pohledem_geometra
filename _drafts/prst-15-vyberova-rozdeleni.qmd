@@ -1,0 +1,269 @@
+---
+title: "Od výběru k populaci: výběrová rozdělení a vlastnosti odhadů"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly 15 části Pravděpodobnost).*
+
+Průzkum mezi dvaceti studenty ukáže průměrné výdaje na bydlení $9\,200$ Kč. Kdybyste vybrali jiných dvacet studentů, vyšlo by například $8\,700$ Kč. Výsledek průzkumu je tedy sám **náhodná veličina**: závisí na tom, koho jsme vybrali. Chceme-li z výběru usuzovat na všechny studenty, musíme vědět, jak moc výsledek kolísá, a to je otázka pro výběrová rozdělení. Tato kapitola propojuje pravděpodobnost se statistikou: od teorie rozdělení přechází k tomu, co lze říci o populaci z dat.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+import {Phi, phi} from "../assets/rozdeleni.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz15 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Populace, výběr a statistika
+
+[Populace]{.highlight-term} je celý soubor, o kterém chceme něco vědět (všichni studenti, všechny vyrobené kusy). Její vlastnosti, například průměr $\mu$ a směrodatnou odchylku $\sigma$, obvykle neznáme. Vybereme proto [náhodný výběr]{.highlight-term}: $n$ nezávislých pozorování $X_1,\dots,X_n$ ze stejného rozdělení jako populace. Z výběru se spočítá [statistika]{.highlight-term}, tedy jakákoli funkce pozorování, například výběrový průměr $\bar X=\frac1n\sum X_i$ nebo výběrový rozptyl. Protože $X_i$ jsou náhodné, je náhodná i statistika. Její rozdělení, tedy co by vycházelo při opakování výběru, se nazývá [výběrové rozdělení]{.highlight-term}.
+
+Statistika použitá k odhadu neznámého parametru se nazývá [odhad]{.highlight-term}. Průměr $\bar X$ odhaduje $\mu$, výběrový rozptyl $S^2$ odhaduje $\sigma^2$. Jak dobrý odhad je, určují vlastnosti jeho výběrového rozdělení.
+
+## Výběrový průměr
+
+Výběrový průměr je lineární kombinace s vahami $\frac1n$, takže podle pravidel z kapitoly o součtech a průměrech platí $E(\bar X)=\mu$ a $\operatorname{Var}(\bar X)=\sigma^2/n$. Směrodatná odchylka odhadu, v tomto případě $\sigma/\sqrt n$, se nazývá [standardní chyba]{.highlight-term}: říká, o kolik se odhad typicky liší od skutečné hodnoty. Standardní chyba klesá s odmocninou rozsahu, čtyřikrát přesnější odhad potřebuje šestnáctkrát víc dat. Pro velké $n$ je $\bar X$ přibližně normální (centrální limitní věta) a pro normální populaci přesně.
+
+::: {.callout-warning}
+## Pozor: výběr bez vracení z konečné populace
+Vzorec $\sigma/\sqrt n$ předpokládá nezávislá pozorování. Při výběru $n$ z konečné populace o $N$ prvcích **bez vracení** nejsou pozorování nezávislá a standardní chyba se zmenšuje o korekci na konečnost: $\frac{\sigma}{\sqrt n}\sqrt{\frac{N-n}{N-1}}$. Z populace $N=1000$ studentů a výběru $n=100$ je korekce $\sqrt{900/999}\approx0{,}95$: standardní chyba je o $5\,\%$ menší. Je-li výběr menší než přibližně $5\,\%$ populace, dá se korekce zanedbat.
+:::
+
+## Výběrový rozptyl: proč dělíme $n-1$
+
+Rozptyl populace je průměr čtverců odchylek od $\mu$. Z výběru ale $\mu$ neznáme a odchylky se počítají od $\bar X$. To je trik: výběrový průměr leží ve středu pozorování, takže odchylky od něj jsou **v průměru menší** než odchylky od skutečného $\mu$. Součet čtverců odchylek od $\bar X$ proto systematicky podhodnocuje, a když se vydělí $n$, vychází rozptyl příliš malý, v průměru o faktor $\frac{n-1}{n}$. Dělení $n-1$ to přesně vyrovná:
+
+$$S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2,\qquad E(S^2)=\sigma^2.$$
+
+Číslu $n-1$ se říká počet stupňů volnosti: odchylky od průměru nejsou nezávislé, protože se musejí sečíst na nulu, takže $n$ odchylek obsahuje jen $n-1$ volných informací. Geometricky: pozorování jsou souřadnice vektoru v $n$ rozměrech. Odečtením průměru se vektor kolmo promítne do podprostoru kolmého na směr $(1,\dots,1)$, který má jen $n-1$ rozměrů, a rozptyl je čtverec délky tohoto průmětu dělený počtem jeho rozměrů.
+
+::: {.callout-note}
+## Jak číst ukázku
+Pro každé $n$ od $2$ do $30$ bylo $1000$krát vybráno $n$ pozorování z normálního rozdělení se skutečným rozptylem $\sigma^2=1$ a spočítán průměr výběrových rozptylů. Modrá křivka je dělení $n-1$, šedá dělení $n$ a oranžová přímka je skutečná hodnota $\sigma^2=1$. Dělení $n-1$ se drží u jedničky, dělení $n$ je pod ní, hlavně u malých výběrů. Posuvníkem $n$ vyberete bod, jehož hodnoty jsou pod grafem.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof n15 = Inputs.range([2, 30], {step: 1, value: 5, label: "n (rozsah výběru)"})
+```
+
+```{ojs}
+//| echo: false
+// simulace se počítá jen jednou (nezávisí na posuvníku): pro každé n průměr výběrových rozptylů
+bias15 = {
+  const r = d3.randomLcg(15), nrm = d3.randomNormal.source(r)(0, 1);
+  return d3.range(2, 31).map((n) => {
+    let a = 0, b = 0;
+    const M = 1000;
+    for (let m = 0; m < M; m++) {
+      const x = d3.range(n).map(() => nrm());
+      const mean = d3.mean(x), ss = d3.sum(x, (v) => (v - mean) ** 2);
+      a += ss / (n - 1); b += ss / n;
+    }
+    return {n, unb: a / M, biased: b / M};
+  });
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const cur = bias15.find((d) => d.n === n15);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {domain: [2, 30], label: "rozsah výběru n"}, y: {domain: [0.4, 1.2], grid: true, label: "průměr výběrových rozptylů (σ² = 1)"},
+    marks: [
+      Plot.ruleY([1], {stroke: C.accent, strokeWidth: 2}),
+      Plot.line(bias15, {x: "n", y: "biased", stroke: C.context, strokeWidth: 2.5}),
+      Plot.line(bias15, {x: "n", y: "unb", stroke: C.primary, strokeWidth: 2.5}),
+      Plot.ruleX([n15], {stroke: C.contextLight}),
+      Plot.dot([{n: n15, y: cur.unb}], {x: "n", y: "y", r: 5, fill: C.primary}),
+      Plot.dot([{n: n15, y: cur.biased}], {x: "n", y: "y", r: 5, fill: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.6em">n = ${n15}: dělení n−1 dává v průměru <b>${cz15(cur.unb, 3)}</b> σ²,
+    dělení n dává <b>${cz15(cur.biased, 3)}</b> σ² (teoreticky (n−1)/n = ${cz15((n15 - 1) / n15, 3)}).</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Výběrový rozptyl $S^2=\frac1{n-1}\sum(X_i-\bar X)^2$ je **nevychýleným** odhadem $\sigma^2$: $E(S^2)=\sigma^2$. Dělení $n$ dává odhad s průměrnou hodnotou $\frac{n-1}{n}\sigma^2$, tedy podhodnocený. V Excelu je `=VAR.S` (dělení $n-1$) a `=VAR.P` (dělení $n$, pro celou populaci).
+:::
+
+## Vlastnosti dobrého odhadu
+
+Odhad $\hat\theta$ parametru $\theta$ se posuzuje podle výběrového rozdělení. [Vychýlení]{.highlight-term} (bias) je $E(\hat\theta)-\theta$: odhad je **nevychýlený**, když je nulové. Průměr $\bar X$ a rozptyl $S^2$ jsou nevychýlené. [Konzistentní]{.highlight-term} odhad se s rostoucím $n$ blíží $\theta$ (zákon velkých čísel); konzistentní je $\bar X$ i obě verze rozptylu. Z dvou nevychýlených odhadů je lepší ten s menším rozptylem, říkáme, že je [efektivnější]{.highlight-term}. Celkovou kvalitu měří **střední kvadratická chyba**, průměr čtverce vzdálenosti odhadu od pravdy. Rozkládá se na rozptyl a čtverec vychýlení, a je to opět Pythagorova věta: odhad se od pravdy vzdaluje ve dvou kolmých směrech, náhodným kolísáním a systematickou odchylkou.
+
+Mírně vychýlený odhad s malým rozptylem může být lepší než nevychýlený s velkým rozptylem. Například rozptyl s dělením $n$ je vychýlený, ale pro normální data má menší MSE než $S^2$. Základní vlastnosti odhadů (nevychýlenost, konzistence, efektivnost) zavedl v roce 1922 [Ronald Aylmer Fisher (1890–1962)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Adelaide*
+
+Britský statistik a genetik. V práci z roku 1922 zformuloval, jaké vlastnosti má mít odhad (konzistence, nevychýlenost, efektivnost). Pojem rozptylu zavedl v roce 1918. Je jedním ze zakladatelů moderní statistiky.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Empirická distribuční funkce
+
+Celé rozdělení populace se z výběru odhaduje [empirickou distribuční funkcí]{.highlight-term} $F_n(x)$: podílem pozorování, která jsou menší nebo rovna $x$. Je to schodovitá funkce, která po každém pozorování vyskočí o $\frac1n$. Je to nevychýlený odhad skutečné distribuční funkce $F(x)$ (pro pevné $x$ je $nF_n(x)$ binomická veličina), a podle zákona velkých čísel se k ní blíží. Silnější tvrzení říká věta Glivenkova a Cantelliho z roku 1933: největší rozdíl obou funkcí, nazývaný Kolmogorovova vzdálenost, se blíží nule s pravděpodobností $1$. Rychlost popisuje Dvoretzkyho–Kieferova–Wolfowitzova nerovnost: pravděpodobnost, že vzdálenost přesáhne zvolenou mez, klesá s $n$ exponenciálně (hranice pro $95\,\%$ je uvedena v ukázce).
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá schodovitá čára je empirická distribuční funkce výběru z normálního rozdělení $N(0,1)$, oranžová křivka je skutečná distribuční funkce $\Phi$. Zvětšujte rozsah výběru: schody se zmenšují a čára se přimyká ke křivce. Číslo $D$ pod grafem je největší vzdálenost obou funkcí, klesá přibližně jako $1/\sqrt n$.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof ne15 = Inputs.range([5, 500], {step: 1, value: 20, label: "n (rozsah výběru)"})
+```
+
+```{ojs}
+//| echo: false
+// 500 pevných pozorování N(0,1); výběr o rozsahu n je prvních n hodnot
+norm15 = {
+  const r = d3.randomLcg(151), nrm = d3.randomNormal.source(r)(0, 1);
+  return d3.range(500).map(() => nrm());
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const n = ne15, xs = [...norm15.slice(0, n)].sort(d3.ascending);
+  const steps = [{x: -4, y: 0}, ...xs.flatMap((v, i) => [{x: v, y: i / n}, {x: v, y: (i + 1) / n}]), {x: 4, y: 1}];
+  const curve = d3.range(-4, 4.001, 0.05).map((x) => ({x, y: Phi(x)}));
+  const D = d3.max(xs, (v, i) => Math.max(Math.abs((i + 1) / n - Phi(v)), Math.abs(i / n - Phi(v))));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 40,
+    x: {domain: [-4, 4], label: "x"}, y: {domain: [0, 1], grid: true, label: null},
+    marks: [
+      Plot.line(curve, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2.5}),
+      Plot.line(steps, {x: "x", y: "y", stroke: C.primary, strokeWidth: 2})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${n}: největší rozdíl D = <b>${cz15(D, 3)}</b>
+    (1/√n = ${cz15(1 / Math.sqrt(n), 3)}); hranice z Dvoretzkyho–Kieferovy–Wolfowitzovy nerovnosti pro 95 %: ${cz15(Math.sqrt(Math.log(2 / 0.05) / (2 * n)), 3)}.</div>`;
+}
+```
+
+## Bootstrap: výběrové rozdělení z jednoho výběru
+
+Standardní chybu průměru známe vzorcem. Ale pro jiné statistiky (medián, rozptyl, poměr, kvantil) vzorec často chybí nebo je složitý. Pomáhá [bootstrap]{.highlight-term}, který zavedl v roce 1979 [Bradley Efron]{.smallcaps}: z jednoho pozorovaného výběru se **vybírá s vracením** nový výběr stejného rozsahu (jako by pozorovaný výběr byl populace, empirická distribuční funkce $F_n$ nahrazuje $F$), spočítá se statistika a vše se mnohokrát opakuje. Rozdělení takto získaných hodnot aproximuje výběrové rozdělení statistiky.
+
+::: {.callout-note}
+## Jak číst ukázku
+Výběr o $n$ pozorováních pochází z exponenciálního rozdělení s průměrem $5$ (silně šikmé), skutečná standardní chyba průměru je $5/\sqrt n$. Histogram ukazuje $2000$ bootstrapových průměrů, oranžová svislice je skutečný průměr populace $5$ a šedá svislice průměr výběru. Šířka histogramu odpovídá standardní chybě. Tlačítkem získáte nový výběr: bootstrapový odhad kolísá, ale drží se blízko skutečné standardní chyby.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof seed15 = Inputs.button("Nový výběr", {value: 1, reduce: (v) => v + 1})
+viewof nb15 = Inputs.range([5, 100], {step: 1, value: 20, label: "n (rozsah výběru)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const n = nb15, B = 2000;
+  const r = d3.randomLcg(1000 + seed15), rb = d3.randomLcg(5000 + seed15);
+  const x = d3.range(n).map(() => -5 * Math.log(1 - r()));
+  const boot = d3.range(B).map(() => d3.mean(d3.range(n), () => x[Math.floor(rb() * n)]));
+  const mean = d3.mean(x), seBoot = d3.deviation(boot), seFormula = d3.deviation(x) / Math.sqrt(n), seTrue = 5 / Math.sqrt(n);
+  const lo = 0, hi = 12, bw = 0.2;
+  const bins = d3.bin().domain([lo, hi]).thresholds(d3.range(lo, hi + 1e-9, bw))(boot)
+    .map((b) => ({x1: b.x0, x2: b.x1, h: b.length / (B * bw)}));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 20,
+    x: {domain: [lo, hi], label: "bootstrapový průměr"}, y: {axis: null},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.6, stroke: C.bg}),
+      Plot.ruleX([mean], {stroke: C.context, strokeWidth: 2}),
+      Plot.ruleX([5], {stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při dalším výběru
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">Průměr výběru ${cz15(mean)} (šedá svislice), skutečný průměr populace 5 (oranžová).<br>
+    Standardní chyba: bootstrap <b>${cz15(seBoot, 3)}</b>, vzorec S/√n ${cz15(seFormula, 3)}, skutečná σ/√n = ${cz15(seTrue, 3)}.</div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: výdaje studentů na bydlení
+Ve výběru $n=25$ studentů vyšel průměr výdajů na bydlení $9\,200$ Kč a výběrová směrodatná odchylka $S=2\,500$ Kč. Odhad standardní chyby průměru je $S/\sqrt n=2\,500/5=500$ Kč. Kdybychom průzkum opakovali, průměr by typicky kolísal o $500$ Kč. Čtyřikrát přesnější odhad ($125$ Kč) by vyžadoval výběr o $n=400$ studentech.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Výběrový a populační rozptyl:** `=VAR.S(A1:A100)` (dělení $n-1$), `=VAR.P(A1:A100)` (dělení $n$); `=SMODCH.VÝBĚR.S(...)` a `=SMODCH.VÝBĚR.P(...)` jsou odpovídající směrodatné odchylky
+* **Standardní chyba průměru:** `=SMODCH.VÝBĚR.S(A1:A100)/ODMOCNINA(POČET(A1:A100))`
+* **Bootstrap vzorek:** `=INDEX($A$1:$A$100; NÁHČÍSLO.MEZI(1; 100))` vloží jedno náhodné pozorování, 100 takových buněk je jeden bootstrapový výběr
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"zadani": "Z populace se směrodatnou odchylkou σ = 10 se vybere 25 nezávislých pozorování."},
+  {"q": "Standardní chyba výběrového průměru je", "options": ["10", "2", "0,4"], "correct": 1, "why": "σ / √n = 10 / 5 = 2."},
+  {"q": "Kolik pozorování je třeba pro poloviční standardní chybu?", "options": ["50", "100", "75"], "correct": 1, "why": "σ / √n = 1 vyžaduje √n = 10, tedy n = 100: čtyřikrát víc pozorování."},
+  {"q": "Proč se výběrový rozptyl dělí n − 1 a ne n?", "options": ["Aby byl odhad nevychýlený: odchylky od výběrového průměru podhodnocují odchylky od skutečného průměru", "Aby vyšel větší výsledek", "Protože jedno pozorování se zahodí"], "correct": 0, "why": "E(S²) = σ² právě při dělení n − 1. Dělení n dává v průměru jen (n − 1)/n · σ²."},
+  {"zadani": "Z populace N = 1000 studentů vybereme bez vracení n = 100."},
+  {"q": "Korekce standardní chyby na konečnost populace je přibližně", "options": ["0,95", "0,5", "1,10"], "correct": 0, "why": "√((N − n) / (N − 1)) = √(900 / 999) ≈ 0,95, takže standardní chyba je o 5 % menší."},
+  {"q": "Empirická distribuční funkce F_n(x) je", "options": ["podíl pozorování menších nebo rovných x", "pravděpodobnost P(X ≤ x) v populaci", "průměr pozorování větších než x"], "correct": 0, "why": "F_n(x) odhaduje F(x) = P(X ≤ x). S rostoucím n se k ní blíží (Glivenkova–Cantelliho věta)."},
+  {"q": "Bootstrap vytváří nový výběr tak, že", "options": ["vybírá z pozorovaných hodnot s vracením, stejného rozsahu jako původní výběr", "vybírá bez vracení polovinu hodnot", "generuje data z normálního rozdělení"], "correct": 0, "why": "Pozorovaný výběr se bere jako model populace (empirická distribuční funkce) a vybírá se z něj s vracením, n pozorování."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Statistika je funkce náhodného výběru, a proto je sama náhodná; její rozdělení je výběrové rozdělení
+- Průměr z $n$ pozorování má standardní chybu $\sigma/\sqrt n$; při výběru bez vracení z konečné populace se zmenšuje korekcí na konečnost
+- Dělení $n-1$ dělá z $S^2$ nevychýlený odhad: vektor odchylek od průměru leží v podprostoru o $n-1$ rozměrech
+- Odhad hodnotíme vychýlením, konzistencí a rozptylem; střední kvadratická chyba je čtverec vzdálenosti od pravdy a rozkládá se Pythagorovou větou na rozptyl a čtverec vychýlení
+- Empirická distribuční funkce se s rostoucím $n$ blíží $F$ (Glivenko–Cantelli); bootstrap z jednoho výběru aproximuje výběrové rozdělení libovolné statistiky
+:::

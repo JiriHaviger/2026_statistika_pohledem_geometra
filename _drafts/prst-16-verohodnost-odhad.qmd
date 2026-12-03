@@ -1,0 +1,222 @@
+---
+title: "Která hodnota parametru odpovídá datům nejlépe: věrohodnost a odhad"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly 16 části Pravděpodobnost).*
+
+Mincí jste hodili desetkrát a líc padl sedmkrát. Je mince férová? Jaká je její pravděpodobnost líce? Pravděpodobnostní výpočty v této knize postupovaly od parametru k datům: je-li $\pi=0{,}5$, jaká je pravděpodobnost sedmi líců z deseti? Statistika se ptá obráceně: **data máme, který parametr je s nimi nejlépe slučitelný?** Odpověď dává věrohodnost, ze které se rodí nejpoužívanější metoda odhadu, metoda maximální věrohodnosti. Stojí na ní regrese, logistické modely i testy.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+import {lgamma} from "../assets/rozdeleni.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz16 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Věrohodnostní funkce
+
+Pro $n=10$ hodů mincí s neznámou pravděpodobností líce $\pi$ je pravděpodobnost, že padne přesně $k=7$ líců, $P(X=7)=\binom{10}{7}\pi^7(1-\pi)^3$. Je to výraz v $\pi$: pro $\pi=0{,}5$ je $0{,}117$, pro $\pi=0{,}7$ je $0{,}267$, pro $\pi=0{,}9$ je $0{,}057$. Když **data zafixujeme** (sedm líců z deseti) a vzorec čteme jako funkci parametru, dostaneme [věrohodnostní funkci]{.highlight-term} (věrohodnost, anglicky *likelihood*):
+
+$$L(\pi)=\binom{10}{7}\pi^7(1-\pi)^3.$$
+
+Obecně pro nezávislá pozorování $x_1,\dots,x_n$ z rozdělení s hustotou nebo pravděpodobnostní funkcí $f(x;\theta)$ je věrohodnost $L(\theta)=\prod_{i=1}^n f(x_i;\theta)$. Součin se kvůli výpočtům nahrazuje logaritmem, [log-věrohodností]{.highlight-term} $\ell(\theta)=\ln L(\theta)=\sum_i\ln f(x_i;\theta)$: součet se derivuje snáz než součin a maximum je na stejném místě.
+
+::: {.callout-warning}
+## Pozor: věrohodnost není pravděpodobnost parametru
+$L(\pi)$ neříká, jak je pravděpodobné, že skutečné $\pi$ je rovno dané hodnotě. Je to pravděpodobnost **dat** při dané hodnotě parametru. Plocha pod křivkou $L(\pi)$ obecně není $1$. Věrohodnost slouží k **porovnání** hodnot parametru: poměr $L(0{,}7)/L(0{,}5)\approx2{,}3$ říká, že data jsou při $\pi=0{,}7$ asi 2,3krát pravděpodobnější než při $\pi=0{,}5$.
+:::
+
+## Metoda maximální věrohodnosti
+
+Za odhad parametru se vezme hodnota, při které jsou pozorovaná data **nejpravděpodobnější**, tedy maximum věrohodnosti. Nazývá se [odhad maximální věrohodnosti]{.highlight-term} (MLE, *maximum likelihood estimate*). Pro hody mincí je $\ell(\pi)=\text{konst}+k\ln\pi+(n-k)\ln(1-\pi)$. Derivace $\ell'(\pi)=\frac{k}{\pi}-\frac{n-k}{1-\pi}$ je nulová pro $\hat\pi=\frac kn$: odhadem je relativní četnost, v našem případě $0{,}7$. Podobně vychází odhady pro další rozdělení.
+
+| Rozdělení | Parametr | Odhad maximální věrohodnosti |
+|:---|:---:|:---|
+| Bernoulliho / binomické | $\pi$ | $\hat\pi=\dfrac{k}{n}$ (relativní četnost) |
+| Poissonovo | $\lambda$ | $\hat\lambda=\bar x$ (průměr) |
+| exponenciální (intenzita) | $\lambda$ | $\hat\lambda=\dfrac1{\bar x}$ |
+| normální | $\mu$ | $\hat\mu=\bar x$ |
+| normální | $\sigma^2$ | $\hat\sigma^2=\dfrac1n\sum(x_i-\bar x)^2$ (dělení $n$) |
+
+: Odhady maximální věrohodnosti pro běžná rozdělení {#tbl-mle}
+
+Poslední řádek ukazuje, že MLE nemusí být nevychýlený: odhad rozptylu s dělením $n$ je vychýlený (viz kapitola o výběrových rozděleních). Vychýlení klesá s rostoucím $n$, takže odhad je konzistentní.
+
+Geometricky: u normálních dat je záporná log-věrohodnost úměrná čtverci vzdálenosti dat od modelu. Nejvěrohodnější průměr je proto bod, který je datům nejblíž, tedy jejich kolmý průmět na konstanty, a metoda maximální věrohodnosti splývá s metodou nejmenších čtverců. Fisherova informace pak určuje měřítko vzdálenosti na ose parametru: stejný krok parametru je tím větší krok mezi rozděleními, čím ostřejší je maximum (viz kapitola o vzdálenosti mezi rozděleními).
+
+::: {.callout-note}
+## Jak číst ukázku
+Křivka je věrohodnostní funkce $L(\pi)$ pro $k$ líců z $n$ hodů. Oranžová svislice je odhad maximální věrohodnosti $\hat\pi=k/n$. Světle modrý pás je množina hodnot $\pi$, pro které je věrohodnost aspoň $15\,\%$ maxima, tedy hodnoty, které data nevylučují. Zvětšujte $n$ při stejném podílu líců: křivka se zužuje, data se stávají přesvědčivějšími. Nastavte $k=0$: maximum je v $\pi=0$ na okraji.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof n16 = Inputs.range([1, 100], {step: 1, value: 10, label: "n (počet hodů)"})
+viewof k16 = Inputs.range([0, 100], {step: 1, value: 7, label: "k (počet líců)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const n = n16, k = Math.min(k16, n);
+  const lbin = lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1);
+  // věrohodnost na mřížce π; pro ukázku normalizovaná maximem při π̂ = k/n (jen měřítko osy y)
+  const logL = (p) => (k === 0 ? 0 : k * Math.log(p)) + (n - k === 0 ? 0 : (n - k) * Math.log(1 - p)) + lbin;
+  const ph = k / n, Lmax = Math.exp(logL(Math.min(Math.max(ph, 1e-9), 1 - 1e-9)));
+  const grid = d3.range(0.002, 1, 0.002).map((p) => ({p, L: Math.exp(logL(p))}));
+  const inside = grid.filter((d) => d.L >= 0.15 * Lmax).map((d) => d.p);
+  const lo = d3.min(inside), hi = d3.max(inside);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {domain: [0, 1], label: "π (pravděpodobnost líce)"}, y: {domain: [0, Math.max(0.3, 1.1 * Lmax)], grid: true, label: "L(π)"},
+    marks: [
+      Plot.rectY([{x1: lo, x2: hi, y: Math.max(0.3, 1.1 * Lmax)}], {x1: "x1", x2: "x2", y: "y", fill: C.primaryLight, fillOpacity: 0.45}),
+      Plot.line(grid, {x: "p", y: "L", stroke: C.primary, strokeWidth: 3}),
+      Plot.ruleX([ph], {stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">${k} líců z ${n} hodů: odhad <b>π̂ = ${cz16(ph, 3)}</b>, maximum věrohodnosti ${cz16(Lmax, 4)}.<br>
+    Hodnoty π s věrohodností aspoň 15 % maxima: od <b>${cz16(lo, 2)}</b> do <b>${cz16(hi, 2)}</b>.
+    Standardní chyba odhadu √(π̂(1 − π̂)/n) = ${cz16(Math.sqrt(ph * (1 - ph) / n), 3)}.</div>`;
+}
+```
+
+## Přesnost odhadu: křivost věrohodnosti
+
+Úzké maximum znamená, že už malá změna parametru data znatelně zhorší: parametr je odhadnutý přesně. Široké maximum znamená, že data odpovídají mnoha hodnotám parametru. Přesnost se proto měří **křivostí** log-věrohodnosti v maximu. Záporná druhá derivace $-\ell''(\hat\theta)$ je tím větší, čím je maximum ostřejší, a její střední hodnota se nazývá [Fisherova informace]{.highlight-term} $I(\theta)$. Pro velké $n$ má MLE přibližně normální rozdělení s rozptylem $1/I(\theta)$. Pro průměr normálního rozdělení se známým $\sigma$ je $I=n/\sigma^2$, takže standardní chyba je $\sigma/\sqrt n$, známý vzorec. Pro podíl je $I=\dfrac{n}{\pi(1-\pi)}$ a standardní chyba je $\sqrt{\pi(1-\pi)/n}$. Právě z křivosti se dá odvodit interval kolem $\hat\theta$: hodnoty, u kterých log-věrohodnost klesne oproti maximu nejvýše o $1{,}92$ (což je polovina kritické hodnoty $\chi^2_1$ pro $95\,\%$, $3{,}84/2$), tvoří přibližný $95\,\%$ interval. Pro normální průměr je to přesně $\bar x\pm1{,}96\,\sigma/\sqrt n$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Z normálního rozdělení se směrodatnou odchylkou $\sigma=2$ a skutečným průměrem $5$ se vybere $n$ pozorování. Křivka je log-věrohodnost průměru $\mu$ (vztažená k maximu, takže její vrchol je v nule) a je to parabola. Oranžová svislice je odhad $\bar x$, čárkovaná vodorovná čára je pokles o $1{,}92$ a její průsečíky s křivkou vymezují interval $\bar x\pm1{,}96\sigma/\sqrt n$. Zvětšujte $n$: parabola se zužuje (křivost roste jako $n/\sigma^2$) a interval zkracuje. Tlačítkem získáte nový výběr.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof seed16 = Inputs.button("Nový výběr", {value: 1, reduce: (v) => v + 1})
+viewof m16 = Inputs.range([3, 200], {step: 1, value: 10, label: "n (rozsah výběru)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const n = m16, sigma = 2, mu0 = 5;
+  const r = d3.randomLcg(160 + seed16), nrm = d3.randomNormal.source(r)(mu0, sigma);
+  const x = d3.range(n).map(() => nrm());
+  const xbar = d3.mean(x);
+  // ℓ(μ) − ℓ(x̄) = −n (μ − x̄)² / (2σ²)
+  const ll = (mu) => -n * (mu - xbar) ** 2 / (2 * sigma * sigma);
+  const half = 1.96 * sigma / Math.sqrt(n);
+  const grid = d3.range(1, 9.001, 0.02).map((m) => ({m, l: ll(m)}));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 50,
+    x: {domain: [1, 9], label: "μ"}, y: {domain: [-6, 0.3], grid: true, label: "ℓ(μ) − ℓ(x̄)"},
+    marks: [
+      Plot.line(grid, {x: "m", y: "l", stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.ruleY([-1.92], {stroke: C.context, strokeDasharray: "5,4"}),
+      Plot.ruleX([xbar - half, xbar + half], {stroke: C.contextLight}),
+      Plot.ruleX([xbar], {stroke: C.accent, strokeWidth: 2})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">n = ${n}: odhad μ̂ = x̄ = <b>${cz16(xbar, 3)}</b>, standardní chyba σ/√n = ${cz16(sigma / Math.sqrt(n), 3)},
+    křivost −ℓ'' = n/σ² = <b>${cz16(n / (sigma * sigma), 2)}</b>.<br>Interval z poklesu 1,92: od ${cz16(xbar - half, 2)} do ${cz16(xbar + half, 2)} (skutečné μ = 5).</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Odhad maximální věrohodnosti $\hat\theta$ maximalizuje $L(\theta)=\prod f(x_i;\theta)$ (nebo $\ell=\ln L$). Za běžných podmínek je **konzistentní**, pro velké $n$ **přibližně normální** s rozptylem $1/I(\theta)$ a **nejefektivnější** (nejmenší rozptyl mezi konzistentními odhady). Nemusí být nevychýlený.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: reklamace za den
+Eshop zaznamenal počet reklamací za $10$ po sobě jdoucích dní: $2,0,1,3,1,0,2,1,4,1$. Počty modelujeme Poissonovým rozdělením. Maximálně věrohodný odhad intenzity je $\hat\lambda=\bar x=\frac{15}{10}=1{,}5$ reklamace za den. Fisherova informace je $I=n/\lambda$, standardní chyba odhadu je $\sqrt{\hat\lambda/n}=\sqrt{0{,}15}\approx0{,}39$. Přibližný $95\,\%$ interval pro $\lambda$ je $1{,}5\pm1{,}96\cdot0{,}39$, tedy zhruba od $0{,}7$ do $2{,}3$ reklamace za den.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: metoda momentů a Bayesův přístup
+**Metoda momentů** (Karl Pearson) srovnává teoretické momenty s výběrovými: u exponenciálního rozdělení $E(X)=1/\lambda$ vede na $\hat\lambda=1/\bar x$, tedy na stejný odhad jako maximální věrohodnost. Pro složitější rozdělení se obě metody liší.
+
+**Bayesův přístup** nahlíží parametr jako náhodnou veličinu. Podle Bayesovy věty je rozdělení parametru po pozorování dat úměrné součinu věrohodnosti a rozdělení před pozorováním: $\text{posterior}\propto L(\theta)\cdot\text{prior}$. Věrohodnost je tedy tou částí, kterou přispívají data v obou přístupech.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/gauss.jpg)
+
+**Carl Friedrich Gauss**
+*1777 – 1855, Göttingen*
+
+Německý matematik a astronom. V roce 1809 ukázal, že pokud je aritmetický průměr nejlepším odhadem skutečné hodnoty při opakovaném měření, musejí mít chyby měření normální rozdělení. Tím předjímal princip maximální věrohodnosti, který formalizoval Fisher.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Věrohodnost binomická:** `=BINOM.DIST(k; n; p; NE)` je $L(\pi)$ pro pevné $k$, $n$ jako funkce buňky `p`; log-věrohodnost `=LN(BINOM.DIST(k; n; p; NE))`
+* **Maximum hledá doplněk Řešitel (Solver):** v buňce s log-věrohodností zvolit maximalizaci změnou buňky s parametrem
+* **Odhad Poissonova $\lambda$ a normálního $\mu$:** `=PRŮMĚR(A1:A100)`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"zadani": "Při 40 hodech mincí padlo 22 líců."},
+  {"q": "Odhad maximální věrohodnosti pravděpodobnosti líce", "options": ["0,5", "0,55", "0,45"], "correct": 1, "why": "π̂ = k / n = 22 / 40 = 0,55."},
+  {"q": "Standardní chyba tohoto odhadu je přibližně", "options": ["0,079", "0,55", "0,25"], "correct": 0, "why": "√(π̂(1 − π̂) / n) = √(0,55 · 0,45 / 40) = √0,0062 ≈ 0,079."},
+  {"zadani": "Servis zaznamenal počty zakázek za 8 dní: 3, 5, 4, 2, 6, 4, 5, 3. Počty modelujeme Poissonovým rozdělením."},
+  {"q": "Maximálně věrohodný odhad λ", "options": ["4", "5", "3,5"], "correct": 0, "why": "λ̂ je průměr: 32 / 8 = 4 zakázky za den."},
+  {"q": "Věrohodnostní funkce je", "options": ["pravděpodobnost dat jako funkce parametru při pevných datech", "pravděpodobnost parametru při daných datech", "hustota pozorování"], "correct": 0, "why": "L(θ) je pravděpodobnost (hustota) dat, čtená jako funkce parametru. Neříká, jak je parametr pravděpodobný, a její plocha obecně není 1."},
+  {"q": "Proč se místo věrohodnosti často maximalizuje log-věrohodnost?", "options": ["Součet se derivuje snáz než součin a maximum je na stejném místě", "Logaritmus změní polohu maxima", "Protože věrohodnost může být záporná"], "correct": 0, "why": "Logaritmus je rostoucí, takže maximum je stejné. Součin n činitelů se změní na součet n členů."},
+  {"q": "Odhad rozptylu maximální věrohodností u normálního rozdělení (dělení n) je", "options": ["nevychýlený", "vychýlený, ale konzistentní", "nekonzistentní"], "correct": 1, "why": "E(σ̂²) = (n − 1)/n · σ². Vychýlení mizí pro velké n, takže odhad je konzistentní."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Věrohodnost je pravděpodobnost dat jako funkce parametru; není to pravděpodobnost parametru
+- Odhad maximální věrohodnosti hledá parametr, při kterém jsou data nejpravděpodobnější: pro podíl relativní četnost, pro průměr normálního a Poissonova rozdělení aritmetický průměr
+- U normálních dat je maximální věrohodnost totéž co nejmenší čtverce, tedy kolmý průmět
+- Ostrost maxima (Fisherova informace) určuje přesnost odhadu; pro průměr vychází standardní chyba $\sigma/\sqrt n$
+- MLE je konzistentní, asymptoticky normální a nejefektivnější, ale nemusí být nevychýlený (rozptyl s dělením $n$)
+- Pokles log-věrohodnosti o $1{,}92$ od maxima vymezuje přibližný $95\,\%$ interval
+:::

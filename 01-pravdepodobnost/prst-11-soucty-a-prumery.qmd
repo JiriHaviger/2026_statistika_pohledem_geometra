@@ -40,7 +40,7 @@ Pro nekorelované veličiny poslední člen odpadá. Součet ($c_i=1$) a průmě
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: maticový zápis
-Všechny kovariance se shrnou do kovarianční matice $\boldsymbol\Sigma$ (na diagonále rozptyly, mimo ni kovariance). Rozptyl kombinace s vektorem vah $\mathbf c$ je pak kvadratická forma $\sigma_Y^2=\mathbf c^\top\boldsymbol\Sigma\,\mathbf c$. Pro dvě veličiny z toho vychází vzorec s korelací z [kapitoly o lineární kombinaci dvou veličin](057-prst-linearni-kombinace-dvou.qmd).
+Všechny kovariance se shrnou do kovarianční matice $\boldsymbol\Sigma$ (na diagonále rozptyly, mimo ni kovariance). Rozptyl kombinace s vektorem vah $\mathbf c$ je pak kvadratická forma $\sigma_Y^2=\mathbf c^\top\boldsymbol\Sigma\,\mathbf c$. Pro dvě veličiny z toho vychází vzorec s korelací z [kapitoly o lineární kombinaci dvou veličin](prst-10-linearni-kombinace-dvou.qmd).
 :::
 
 ## Součet $n$ nezávislých veličin
@@ -88,7 +88,7 @@ viewof nd7 = Inputs.range([1, 20], {step: 1, value: 1, label: "n (počet kostek)
 }
 ```
 
-Že se součet mnoha nezávislých veličin blíží normálnímu rozdělení i tehdy, když jednotlivé veličiny normální nejsou (kostka je rovnoměrná), říká centrální limitní věta, které je věnována [kapitola o limitních větách](059-prst-limitni-vety.qmd). První výsledek tohoto druhu, pro součet pokusů s mincí (tedy pro binomické rozdělení), odvodil v roce 1733 [Abraham de Moivre (1667–1754)]{.smallcaps}. Právě proto je normální rozdělení tak časté: mnoho veličin vzniká jako součet mnoha malých nezávislých vlivů.
+Že se součet mnoha nezávislých veličin blíží normálnímu rozdělení i tehdy, když jednotlivé veličiny normální nejsou (kostka je rovnoměrná), říká centrální limitní věta, které je věnována [kapitola o limitních větách](prst-12-limitni-vety.qmd). První výsledek tohoto druhu, pro součet pokusů s mincí (tedy pro binomické rozdělení), odvodil v roce 1733 [Abraham de Moivre (1667–1754)]{.smallcaps}. Právě proto je normální rozdělení tak časté: mnoho veličin vzniká jako součet mnoha malých nezávislých vlivů.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/demoivre.jpg)

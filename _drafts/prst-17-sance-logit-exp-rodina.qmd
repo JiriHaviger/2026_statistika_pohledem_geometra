@@ -1,0 +1,244 @@
+---
+title: "Šance, logit a exponenciální rodina: pravděpodobnostní základ zobecněných lineárních modelů"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly 17 části Pravděpodobnost).*
+
+Lineární regrese předpokládá, že průměr výsledku se mění s vysvětlující veličinou po přímce a že kolísání kolem ní je stále stejné. Pro řadu dat to nesedí. Pravděpodobnost úspěchu u zkoušky nemůže jít po přímce pod nulu ani nad jedničku. Počty (nehod, reklamací) jsou nezáporná celá čísla a jejich kolísání roste s průměrem. Řešením jsou zobecněné lineární modely: na přímku se nenapojuje průměr přímo, ale jeho **transformace**, a použije se vhodné rozdělení z takzvané exponenciální rodiny. Tato kapitola ukazuje pravděpodobnostní základ: šance, logit a rodinu rozdělení, ze které se zobecněné modely staví.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz17 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Šance a poměr šancí
+
+Sázkaři mluví o šanci „čtyři ku jedné“, ne o pravděpodobnosti $0{,}8$. Je to týž údaj jiným jazykem. [Šance]{.highlight-term} (anglicky *odds*) jevu s pravděpodobností $p$ je poměr pravděpodobnosti, že jev nastane, a pravděpodobnosti, že nenastane, tedy $p/(1-p)$. Z šance se pravděpodobnost vrátí jako $p=\text{šance}/(1+\text{šance})$. Pro $p=0{,}8$ je šance $\frac{0{,}8}{0{,}2}=4$, pro $p=0{,}5$ je $1$ (stejná šance pro a proti), pro $p=0{,}2$ je $0{,}25$. Šance nabývá hodnot od $0$ do $\infty$. Dvě skupiny se porovnávají [poměrem šancí]{.highlight-term} (*odds ratio*): má-li skupina s přípravou úspěšnost $0{,}8$ (šance $4$) a skupina bez přípravy $0{,}5$ (šance $1$), je poměr šancí $4$. Pozor, **poměr pravděpodobností** je jiné číslo, $0{,}8/0{,}5=1{,}6$. Poměr šancí je vždy dál od jedničky než poměr pravděpodobností, kromě vzácných jevů, kdy se obě čísla téměř shodují.
+
+## Logit a logistická funkce
+
+Když šanci zlogaritmujeme, dostaneme [logit]{.highlight-term}, $\ln\frac{p}{1-p}$. Logit je symetrický kolem nuly (pro $p=0{,}5$ je nula, pro $p$ a $1-p$ jsou hodnoty opačné) a nabývá všech reálných hodnot, od $-\infty$ do $+\infty$. Proto se hodí jako napojení na přímku: $\operatorname{logit}(p)=\beta_0+\beta_1x$ nemůže dát pravděpodobnost mimo $\langle0,1\rangle$. Inverzní funkce, [logistická funkce]{.highlight-term}, převádí přímku na S-křivku v intervalu $(0,1)$:
+
+$$p(x)=\frac{1}{1+e^{-(\beta_0+\beta_1x)}}.$$
+
+Logistickou křivku jako model růstu populace zavedl v roce 1838 [Pierre-François Verhulst (1804–1849)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/verhulst.jpg)
+
+**Pierre-François Verhulst**
+*1804 – 1849, Brusel*
+
+Belgický matematik. V roce 1838 navrhl logistickou rovnici pro růst populace, který se postupně zpomaluje a blíží se stropu. Ze stejné S-křivky vychází logistická regrese.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Křivka ukazuje pravděpodobnost úspěchu u zkoušky v závislosti na počtu hodin přípravy $x$. Parametry $\beta_0$ (úroveň) a $\beta_1$ (strmost) lze měnit. Přepínačem **měřítka** zobrazíte tentýž model třemi způsoby: jako pravděpodobnost (S-křivka), jako šanci (rychle rostoucí křivka) a jako logit (přímka). Oranžová tečka je bod, kde je pravděpodobnost $0{,}5$ (šance $1$, logit $0$), tedy $x=-\beta_0/\beta_1$. Zvětšete $\beta_1$: S-křivka se zestrmí. Změňte $\beta_0$: křivka se posune.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 cols-2
+viewof b0_17 = Inputs.range([-8, 4], {step: 0.1, value: -4, label: "β₀ (úroveň)"})
+viewof b1_17 = Inputs.range([0, 2], {step: 0.05, value: 0.8, label: "β₁ (strmost)"})
+viewof sc17 = Inputs.radio(["pravděpodobnost", "šance", "logit"], {label: "Měřítko", value: "pravděpodobnost"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const b0 = b0_17, b1 = b1_17;
+  const xs = d3.range(0, 10.001, 0.1);
+  const eta = (x) => b0 + b1 * x;
+  const p = (x) => 1 / (1 + Math.exp(-eta(x)));
+  const odds = (x) => Math.exp(eta(x));
+  const f = sc17 === "pravděpodobnost" ? p : sc17 === "šance" ? odds : eta;
+  const dom = sc17 === "pravděpodobnost" ? [0, 1] : sc17 === "šance" ? [0, 10] : [-8, 8];
+  const label = sc17 === "pravděpodobnost" ? "pravděpodobnost úspěchu p" : sc17 === "šance" ? "šance p / (1 − p)" : "logit ln(p / (1 − p))";
+  const x50 = b1 > 0 ? -b0 / b1 : null;
+  const marks = [
+    Plot.line(xs, {x: (x) => x, y: f, stroke: C.primary, strokeWidth: 3, clip: true}),
+    Plot.ruleY([0], {stroke: C.context})
+  ];
+  if (x50 !== null && x50 >= 0 && x50 <= 10) {
+    const y50 = sc17 === "pravděpodobnost" ? 0.5 : sc17 === "šance" ? 1 : 0;
+    marks.push(Plot.dot([{x: x50, y: y50}], {x: "x", y: "y", r: 6, fill: C.accent}));
+  }
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 50,
+    x: {domain: [0, 10], label: "hodiny přípravy x"}, y: {domain: dom, grid: true, label},
+    marks
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.4em">logit p = ${cz17(b0, 1)} + ${cz17(b1, 2)} x.
+    Poměr šancí při zvýšení x o 1 hodinu: e<sup>β₁</sup> = <b>${cz17(Math.exp(b1), 2)}</b> (šance se násobí ${cz17(Math.exp(b1), 2)}krát).<br>
+    p(2 h) = ${cz17(p(2))}, p(5 h) = ${cz17(p(5))}, p(8 h) = ${cz17(p(8))}.
+    ${x50 !== null && x50 >= 0 && x50 <= 10 ? `Pravděpodobnost 0,5 při x = ${cz17(x50, 1)} h.` : ""}</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$\operatorname{logit}(p)=\ln\frac{p}{1-p}$ převádí pravděpodobnost z $(0,1)$ na celou osu. Je-li $\operatorname{logit}(p)=\beta_0+\beta_1x$, zvýšení $x$ o jednotku **vynásobí šanci** číslem $e^{\beta_1}$ (poměr šancí), ale pravděpodobnost se mění různě podle $x$: nejrychleji kolem $p=0{,}5$.
+:::
+
+::: {.callout-warning}
+## Pozor: poměr šancí není poměr pravděpodobností
+Úspěšnost $0{,}8$ proti $0{,}5$ je poměr pravděpodobností $1{,}6$, ale poměr šancí $4$. Ve zprávách se často šance čtou jako pravděpodobnosti („čtyřikrát pravděpodobnější“), což je chyba. U vzácných jevů ($p$ blízko nuly) jsou obě čísla téměř stejná, u běžných jevů ne.
+:::
+
+## Exponenciální rodina rozdělení
+
+Binomické, Poissonovo, normální i exponenciální rozdělení mají společnou stavbu. Pravděpodobnostní funkci nebo hustotu lze zapsat ve společném tvaru s [přirozeným parametrem]{.highlight-term} $\theta$ (přesný zápis je v rozbalovacím bloku pod tabulkou). Rozdělením s tímto tvarem se říká [exponenciální rodina]{.highlight-term}. Důležité je, že rozptyl je v každém členu určen průměrem: $\operatorname{Var}(Y)=\phi\,V(\mu)$, kde $V$ je [variační funkce]{.highlight-term}, vztah mezi rozptylem a průměrem. Tabulka ukazuje nejdůležitější členy.
+
+| Rozdělení | Přirozený parametr $\theta$ | Variační funkce $V(\mu)$ | Kanonická vazba $g(\mu)$ |
+|:---|:---:|:---:|:---:|
+| normální $N(\mu,\sigma^2)$ | $\mu$ | $1$ (rozptyl $\sigma^2$ konstantní) | identita, $g(\mu)=\mu$ |
+| Bernoulliho / binomické | $\ln\frac{\pi}{1-\pi}$ | $\mu(1-\mu)$ | logit |
+| Poissonovo | $\ln\lambda$ | $\mu$ | logaritmus |
+| exponenciální / gama | $-1/\mu$ | $\mu^2$ | převrácená hodnota |
+
+: Rozdělení z exponenciální rodiny {#tbl-exp-rodina}
+
+Čtvrtý sloupec je důležitý: **kanonická vazba** je funkce $g$, která převádí střední hodnotu na přirozený parametr. Pro Bernoulliho rozdělení je to logit, pro Poissonovo logaritmus. Zobecněný lineární model volí rozdělení z rodiny, lineární prediktor $\eta=\beta_0+\beta_1x_1+\dots$ a vazbu $g$, a modeluje $g(\mu)=\eta$.
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: přesný tvar exponenciální rodiny
+Pravděpodobnostní funkce nebo hustota má tvar $f(y;\theta)=\exp\bigl(\frac{y\theta-b(\theta)}{a(\phi)}+c(y,\phi)\bigr)$, kde $\phi$ je disperzní parametr. Střední hodnota je $\mu=b'(\theta)$ a rozptyl $a(\phi)\,b''(\theta)=a(\phi)\,V(\mu)$.
+:::
+
+Geometricky: lineární model je kolmý průmět do podprostoru všech lineárních prediktorů. Zobecněný model řeší tutéž úlohu v prostoru s jiným měřítkem vzdálenosti, kde se každé pozorování váží podle svého rozptylu, a počítá se postupnou řadou vážených kolmých průmětů (metoda iterativně vážených nejmenších čtverců).
+
+::: {.callout-note}
+## Jak číst ukázku
+Zvolte rozdělení závislé veličiny. Modrá čára je střední hodnota $\mu(x)$ z modelu s příslušnou kanonickou vazbou, světle modrý pás je $\mu\pm1$ směrodatná odchylka a šedé body jsou simulovaná data. U **normálního** rozdělení je pás stále stejně široký, u **Poissonova** se rozšiřuje s rostoucím průměrem (rozptyl je roven průměru) a u **Bernoulliho** je největší kolem $\mu=0{,}5$ a u okrajů mizí. To jsou rozdíly, které jednoduchá lineární regrese nevidí.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 cols-2
+viewof fam17 = Inputs.radio(["normální", "Bernoulliho", "Poissonovo"], {label: "Rozdělení", value: "Poissonovo"})
+viewof c0_17 = Inputs.range([-3, 3], {step: 0.1, value: 0.5, label: "β₀"})
+viewof c1_17 = Inputs.range([-0.5, 0.8], {step: 0.05, value: 0.25, label: "β₁"})
+```
+
+```{ojs}
+//| echo: false
+// 80 pevných pozic x a pevných náhodných čísel, ať se data při změně parametrů plynule přesouvají
+u17 = {
+  const r = d3.randomLcg(171), nrm = d3.randomNormal.source(r)(0, 1);
+  return d3.range(80).map((i) => ({x: 10 * (i + 0.5) / 80, u: r(), z: nrm()}));
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const b0 = c0_17, b1 = c1_17;
+  const eta = (x) => b0 + b1 * x;
+  // střední hodnota podle kanonické vazby a směrodatná odchylka z variační funkce
+  const mu = fam17 === "normální" ? eta : fam17 === "Bernoulliho" ? (x) => 1 / (1 + Math.exp(-eta(x))) : (x) => Math.exp(eta(x));
+  const sd = fam17 === "normální" ? () => 1 : fam17 === "Bernoulliho" ? (x) => Math.sqrt(mu(x) * (1 - mu(x))) : (x) => Math.sqrt(mu(x));
+  // simulovaná data z pevných náhodných čísel
+  const poisInv = (m, u) => { let k = 0, p = Math.exp(-m), c = p; while (u > c && k < 200) { k++; p *= m / k; c += p; } return k; };
+  const pts = u17.map((d) => ({x: d.x, y: fam17 === "normální" ? mu(d.x) + d.z : fam17 === "Bernoulliho" ? (d.u < mu(d.x) ? 1 : 0) : poisInv(mu(d.x), d.u)}));
+  const xs = d3.range(0, 10.001, 0.1);
+  const band = xs.map((x) => ({x, lo: mu(x) - sd(x), hi: mu(x) + sd(x)}));
+  const dom = fam17 === "normální" ? [-6, 14] : fam17 === "Bernoulliho" ? [-0.3, 1.3] : [-1, 25];
+  const plot = Plot.plot({
+    width, height: 330, style: plotStyle, marginLeft: 44,
+    x: {domain: [0, 10], label: "vysvětlující veličina x"}, y: {domain: dom, grid: true, label: "závislá veličina"},
+    marks: [
+      Plot.areaY(band, {x: "x", y1: "lo", y2: "hi", fill: C.primaryLight, fillOpacity: 0.5, clip: true}),
+      Plot.dot(pts, {x: "x", y: "y", r: 3, fill: C.context, fillOpacity: 0.7, clip: true}),
+      Plot.line(xs, {x: (x) => x, y: mu, stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  const vf = fam17 === "normální" ? "V(μ) = 1 (rozptyl nezávisí na průměru)" : fam17 === "Bernoulliho" ? "V(μ) = μ(1 − μ)" : "V(μ) = μ";
+  const link = fam17 === "normální" ? "g(μ) = μ" : fam17 === "Bernoulliho" ? "g(μ) = logit μ" : "g(μ) = ln μ";
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.4em">${fam17}: ${link}, ${vf}.<br>
+    Při x = 2 je μ = <b>${cz17(mu(2))}</b> a směrodatná odchylka ${cz17(sd(2))}, při x = 8 je μ = <b>${cz17(mu(8))}</b> a směrodatná odchylka ${cz17(sd(8))}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Zobecněný lineární model má tři části: rozdělení závislé veličiny z exponenciální rodiny, lineární prediktor $\eta=\beta_0+\beta_1x_1+\dots$ a vazbu $g(\mu)=\eta$. Pro normální rozdělení s identitou vzniká lineární regrese, pro Bernoulliho s logitem logistická regrese, pro Poissonovo s logaritmem Poissonova regrese. Takovou třídu modelů zavedli v roce 1972 John Nelder a Robert Wedderburn.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: úspěch u zkoušky
+Logistický model $\operatorname{logit}(p)=-4+0{,}8x$ pro $x$ hodin přípravy dává pro $x=5$ logit $0$, tedy $p=0{,}5$. Pro $x=8$ je logit $2{,}4$, šance $e^{2{,}4}\approx11$, tedy $p=\frac{11}{12}\approx0{,}92$. Každá další hodina vynásobí šanci číslem $e^{0{,}8}\approx2{,}2$. U počtů nehod s Poissonovým modelem $\ln\mu=0{,}5+0{,}25x$ vynásobí každé zvýšení $x$ o jedničku průměr číslem $e^{0{,}25}\approx1{,}28$, tedy o $28\,\%$ víc.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Šance a logit:** `=p/(1-p)`, `=LN(p/(1-p))`
+* **Zpět na pravděpodobnost z logitu:** `=1/(1+EXP(-logit))`
+* **Poissonův model:** průměr z lineárního prediktoru `=EXP(eta)`
+* Samotné odhady zobecněných lineárních modelů Excel nepočítá, jsou v kapitolách o modelech (v Rku, Pythonu a statistických programech).
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Pravděpodobnost úspěchu je 0,75. Šance úspěchu je", "options": ["0,75", "3", "0,25"], "correct": 1, "why": "p / (1 − p) = 0,75 / 0,25 = 3, tedy „tři ku jedné“."},
+  {"q": "Šance jevu je 1,5. Pravděpodobnost jevu je", "options": ["0,6", "1,5", "0,4"], "correct": 0, "why": "p = šance / (1 + šance) = 1,5 / 2,5 = 0,6."},
+  {"zadani": "Úspěšnost u zkoušky je 0,8 u studentů s přípravou a 0,5 u studentů bez přípravy."},
+  {"q": "Poměr šancí (s přípravou proti bez přípravy)", "options": ["1,6", "4", "0,6"], "correct": 1, "why": "Šance 0,8/0,2 = 4 proti 0,5/0,5 = 1, poměr šancí je 4. Poměr pravděpodobností 0,8 / 0,5 = 1,6 je jiné číslo."},
+  {"zadani": "V logistickém modelu logit(p) = −3 + 0,7 x je x počet hodin přípravy."},
+  {"q": "Zvýšení x o jednu hodinu vynásobí šanci přibližně číslem", "options": ["0,7", "2,0", "1,7"], "correct": 1, "why": "e^0,7 ≈ 2,01. Koeficient logitu je logaritmus poměru šancí."},
+  {"q": "Rozdělení, u kterého je rozptyl roven průměru, je", "options": ["normální", "Poissonovo", "Bernoulliho"], "correct": 1, "why": "Poissonovo: V(μ) = μ. Bernoulliho má μ(1 − μ), normální nezávisí na μ."},
+  {"q": "Kanonická vazba pro Bernoulliho rozdělení je", "options": ["identita", "logaritmus", "logit"], "correct": 2, "why": "g(μ) = ln(μ / (1 − μ)). Logaritmus je kanonická vazba Poissonova rozdělení, identita normálního."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Šance a logit převádějí pravděpodobnost z intervalu $(0,1)$ na celou osu; poměr šancí není poměr pravděpodobností
+- V logistickém modelu zvýšení $x$ o jednotku vynásobí šanci číslem $e^{\beta_1}$; pravděpodobnost popisuje S-křivka
+- Exponenciální rodina (normální, Bernoulliho, binomické, Poissonovo, exponenciální, gama) má rozptyl určený průměrem přes variační funkci
+- Zobecněný lineární model volí rozdělení z rodiny, lineární prediktor a vazbu; kanonické vazby jsou identita, logit a logaritmus
+- Geometricky jde o váženou verzi kolmého průmětu: lineární model je průmět, zobecněný model řada vážených průmětů
+:::

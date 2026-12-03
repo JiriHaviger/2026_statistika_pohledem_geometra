@@ -1,6 +1,6 @@
 # Rozklad rozptylu geometricky – prototyp kroků 1 až 5
 
-*Draft k posouzení. Cílová kapitola: `02-statistika/05-analyza-rozptylu-geometricky.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, sekce „Geometrická řada“.*
+*Draft k posouzení. Cílová kapitola: `02-statistika/dskr-05-analyza-rozptylu-geometricky.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, sekce „Geometrická řada“.*
 
 Dvě pozorování $y_1, y_2$ jsou jeden bod (vektor $\mathbf{y}$) v rovině. Statistiky jsou délky a projekce.
 Tlačítky **Zpět / Přehrát / Další** (nebo tečkami) se prochází pět kroků, tabulka vedle obrázku se mění spolu s ním.

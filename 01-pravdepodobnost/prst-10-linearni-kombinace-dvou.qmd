@@ -167,7 +167,7 @@ V literatuře se stejný vztah píše $E(aX+b)=a\,E(X)+b$ a $\operatorname{Var}(
 
 ## Dvě veličiny: součet, rozdíl a váhy
 
-Doba cesty do práce je součet doby jízdy tramvají a metrem. Obecně jde o kombinaci $Z=aX+bY$ (značení $a$ a $b$ je tu nové: už to nejsou násobek a posun, ale váhy dvou veličin). Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U kolísání je to složitější: rozptyly se sčítají (s čtverci vah) u **nekorelovaných** veličin, tedy bez lineární souvislosti (patří mezi ně i nezávislé veličiny). Pokud mezi veličinami lineární souvislost je, přibývá ještě člen s kovariancí, který se podrobně vysvětluje v kapitole o [dvou veličinách](056-prst-dve-veliciny.qmd).
+Doba cesty do práce je součet doby jízdy tramvají a metrem. Obecně jde o kombinaci $Z=aX+bY$ (značení $a$ a $b$ je tu nové: už to nejsou násobek a posun, ale váhy dvou veličin). Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U kolísání je to složitější: rozptyly se sčítají (s čtverci vah) u **nekorelovaných** veličin, tedy bez lineární souvislosti (patří mezi ně i nezávislé veličiny). Pokud mezi veličinami lineární souvislost je, přibývá ještě člen s kovariancí, který se podrobně vysvětluje v kapitole o [dvou veličinách](prst-08-dve-veliciny.qmd).
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
@@ -287,7 +287,7 @@ Rozptyly se sčítají, kdykoli je kovariance nulová. Veličiny přitom nemusí
 
 ## Vážený průměr dvou měření
 
-Dvěma přístroji měříme stejnou veličinu: první měří s chybou $\sigma_X$ (výsledek $X$), druhý s chybou $\sigma_Y$ (výsledek $Y$). Který výsledek použít, nebo jak je zkombinovat? Vážený průměr $Z=a\,X+(1-a)\,Y$ je lineární kombinace s vahami $a$ a $b=1-a$ a dává větší váhu jednomu z nich. Chyby obou přístrojů spolu mohou souviset, což vyjadřuje korelace $\rho$ (viz kapitola o [dvou veličinách](056-prst-dve-veliciny.qmd)); u nekorelovaných (například nezávislých) chyb je $\rho=0$.
+Dvěma přístroji měříme stejnou veličinu: první měří s chybou $\sigma_X$ (výsledek $X$), druhý s chybou $\sigma_Y$ (výsledek $Y$). Který výsledek použít, nebo jak je zkombinovat? Vážený průměr $Z=a\,X+(1-a)\,Y$ je lineární kombinace s vahami $a$ a $b=1-a$ a dává větší váhu jednomu z nich. Chyby obou přístrojů spolu mohou souviset, což vyjadřuje korelace $\rho$ (viz kapitola o [dvou veličinách](prst-08-dve-veliciny.qmd)); u nekorelovaných (například nezávislých) chyb je $\rho=0$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -337,7 +337,7 @@ $$\sigma_Z^2=a^2\sigma_X^2+(1-a)^2\sigma_Y^2+2a(1-a)\,\rho\,\sigma_X\sigma_Y.$$
 Průměr zůstává stejný. Pro $\rho=0$ jsou nejlepší váhy úměrné $1/\sigma^2$ obou přístrojů, přesnější přístroj má větší váhu.
 :::
 
-Zobecnění na více než dvě veličiny a průměr z mnoha pozorování patří do kapitoly o [součtech a průměrech z mnoha pozorování](058-prst-soucty-a-prumery.qmd).
+Zobecnění na více než dvě veličiny a průměr z mnoha pozorování patří do kapitoly o [součtech a průměrech z mnoha pozorování](prst-11-soucty-a-prumery.qmd).
 
 ::: {.callout-tip}
 ## 💡 Jak na to v Excelu?

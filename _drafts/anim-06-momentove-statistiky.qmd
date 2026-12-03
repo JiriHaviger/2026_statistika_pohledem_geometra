@@ -1,6 +1,6 @@
 # Momentové statistiky – páka, čtverce odchylek, tvar rozdělení
 
-*Draft k posouzení. Cílová kapitola: `02-statistika/02-deskriptivni-statistiky-momenty.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, bod 6.*
+*Draft k posouzení. Cílová kapitola: `02-statistika/dskr-02-deskriptivni-statistiky-momenty.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, bod 6.*
 
 ## Páka a těžiště, čtverce odchylek
 

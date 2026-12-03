@@ -99,7 +99,7 @@ viewof ud5 = Inputs.range([0.5, 10], {step: 0.5, value: 6, label: "b − a (dél
 
 ## Exponenciální rozdělení
 
-[Exponenciální rozdělení]{.highlight-term} $Exp(\lambda)$ popisuje **dobu čekání na událost**, která přichází náhodně a nezávisle (v průměru $\lambda$ za jednotku času). Má jediný parametr $\lambda$. Je to „spojitá sestra“ Poissonova rozdělení (viz [typická diskrétní rozdělení](04-prst-diskretni.qmd)): Poisson počítá **počet** událostí v intervalu, exponenciální měří **čas mezi nimi**.
+[Exponenciální rozdělení]{.highlight-term} $Exp(\lambda)$ popisuje **dobu čekání na událost**, která přichází náhodně a nezávisle (v průměru $\lambda$ za jednotku času). Má jediný parametr $\lambda$. Je to „spojitá sestra“ Poissonova rozdělení (viz [typická diskrétní rozdělení](prst-05-diskretni.qmd)): Poisson počítá **počet** událostí v intervalu, exponenciální měří **čas mezi nimi**.
 
 $$f(x)=\lambda e^{-\lambda x},\qquad F(x)=1-e^{-\lambda x},\qquad x\geq 0,\qquad \mu=\frac{1}{\lambda},\qquad \sigma^2=\frac{1}{\lambda^2}.$$
 
@@ -160,11 +160,11 @@ viewof t5e = Inputs.range([0, 25], {step: 0.25, value: 5, label: "čas t (min)"}
 
 ## Normální rozdělení
 
-[Normální rozdělení]{.highlight-term} $N(\mu,\sigma^2)$ má dva parametry, střední hodnotu $\mu$ a směrodatnou odchylku $\sigma$. Je to zvonovitá křivka symetrická kolem $\mu$ s hustotou
+[Normální rozdělení]{.highlight-term} $N(\mu,\sigma^2)$ má dva parametry, střední hodnotu $\mu$ a směrodatnou odchylku $\sigma$. Jeho křivka (Gaussova křivka) je symetrická kolem $\mu$ a má hustotu
 
 $$f(x)=\frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}}.$$
 
-Zvonovitou křivku poprvé odvodil v roce 1733 jako aproximaci binomického rozdělení [Abraham de Moivre (1667–1754)]{.smallcaps}. K popisu chyb měření ji v roce 1809 použil [Carl Friedrich Gauss (1777–1855)]{.smallcaps}, proto se normálnímu rozdělení říká také Gaussovo. Proč se objevuje tak často, ukázal [Pierre-Simon Laplace (1749–1827)]{.smallcaps}: sčítá-li se mnoho malých nezávislých vlivů, výsledek se zvonu blíží.
+Tuto křivku poprvé odvodil v roce 1733 jako aproximaci binomického rozdělení [Abraham de Moivre (1667–1754)]{.smallcaps}. K popisu chyb měření ji v roce 1809 použil [Carl Friedrich Gauss (1777–1855)]{.smallcaps}, proto se normálnímu rozdělení říká také Gaussovo. Proč se objevuje tak často, ukázal [Pierre-Simon Laplace (1749–1827)]{.smallcaps}: sčítá-li se mnoho malých nezávislých vlivů, výsledek se normálnímu rozdělení blíží.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/demoivre.jpg)
@@ -172,7 +172,7 @@ Zvonovitou křivku poprvé odvodil v roce 1733 jako aproximaci binomického rozd
 **Abraham de Moivre**
 *1667 – 1754, Londýn*
 
-Francouzský matematik, který žil v Londýně. V roce 1733 odvodil, že se binomické rozdělení při velkém počtu pokusů blíží zvonovité křivce.
+Francouzský matematik, který žil v Londýně. V roce 1733 odvodil, že se binomické rozdělení při velkém počtu pokusů blíží normálnímu rozdělení.
 <small>Portrét: Wikimedia Commons, volné dílo</small>
 :::
 
@@ -182,7 +182,7 @@ Francouzský matematik, který žil v Londýně. V roce 1733 odvodil, že se bin
 **Carl Friedrich Gauss**
 *1777 – 1855, Göttingen*
 
-Německý matematik a astronom. Zvonovitou křivku použil pro rozdělení chyb při měření drah planet.
+Německý matematik a astronom. Normální rozdělení použil pro rozdělení chyb při měření drah planet.
 <small>Portrét: Wikimedia Commons, volné dílo</small>
 :::
 
@@ -501,7 +501,7 @@ kviz([
 - Pravděpodobnost se vždy počítá z **distribuční funkce**, takže se nemusí integrovat: $P(a\leq X\leq b)=F(b)-F(a)$, u normálního rozdělení $\Phi(z_b)-\Phi(z_a)$
 - Rovnoměrné $U(a,b)$: dva parametry, $f(x)=\frac{1}{b-a}$, $\mu=\frac{a+b}{2}$, $\sigma^2=\frac{(b-a)^2}{12}$
 - Exponenciální $Exp(\lambda)$: jeden parametr, doba čekání na událost, $\mu=\frac{1}{\lambda}$, ztráta paměti
-- Normální $N(\mu,\sigma^2)$: dva parametry, zvon symetrický kolem $\mu$, pravidlo $\mu\pm k\sigma$
+- Normální $N(\mu,\sigma^2)$: dva parametry, křivka symetrická kolem $\mu$, pravidlo $\mu\pm k\sigma$
 - Značení pro obecné rozdělení: $P$ pravděpodobnost jevu, $f$ hustota, $F$ distribuční funkce, $Q$ kvantilová funkce
 - Značení pro $N(0,1)$: $\varphi$ hustota, $\Phi$ distribuční funkce, $\Phi^{-1}$ kvantilová funkce, $z$ z-skór
 - Standardizace $z=\frac{x-\mu}{\sigma}$ převádí libovolné normální rozdělení na $N(0,1)$

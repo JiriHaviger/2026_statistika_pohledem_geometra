@@ -1,6 +1,6 @@
 # Deskriptivní statistiky z tabulky – stoupající kumulativní četnost
 
-*Draft k posouzení. Cílová kapitola: `02-statistika/04-deskriptivy-z-tabulky.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, bod 8.*
+*Draft k posouzení. Cílová kapitola: `02-statistika/dskr-04-deskriptivy-z-tabulky.qmd`. Podklad: `INTERAKCE_ANIMACE.md`, bod 8.*
 
 Hledání kvantilu z tabulky: vodorovná hladina stoupá od 0 k zvolenému řádu $p$.
 Sloupec, který jako první dosáhne $F \ge p$, je kvantil (oranžový). Tabulka je ta z kapitoly (hodnocení 1 až 10).

@@ -1,0 +1,232 @@
+---
+title: "Pohledem geometra: vzdálenost mezi rozděleními a statistická metrika"
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh kapitoly o geometrii rozdělení, bude se řadit za věrohodnost).*
+
+Dvě rozdělení, například výška mužů a žen, jsou si podobná, nebo vzdálená? A o kolik je vzdálené rozdělení s průměrem $0$ od rozdělení s průměrem $1$, když směrodatná odchylka je malá, a o kolik, když je velká? Geodet na takovou otázku odpoví vzdáleností. Aby to šlo i pro rozdělení, musíme je vidět jako body v nějakém prostoru a vybrat způsob měření vzdálenosti. Funkce, tedy hustoty a pravděpodobnostní funkce, můžeme brát jako **vektory**: každá hodnota $f(x)$ je jedna souřadnice. Pak mají délky, úhly i vzdálenosti, jen je jich víc než jedna, a každá odpovídá na jinou otázku.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+import {Phi, phi} from "../assets/rozdeleni.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz16 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+
+// metriky mezi dvěma normálními rozděleními N(0, 1) a N(m, s²), numericky na mřížce
+metrics16 = (m, s) => {
+  const dx = 0.02, xs = d3.range(-14, 14 + dx, dx);
+  const f = (x) => phi(x), g = (x) => phi((x - m) / s) / s;
+  const tv = 0.5 * d3.sum(xs, (x) => Math.abs(f(x) - g(x))) * dx;
+  const bc = d3.sum(xs, (x) => Math.sqrt(f(x) * g(x))) * dx;
+  const hel = Math.sqrt(Math.max(0, 1 - bc));
+  const l2 = Math.sqrt(d3.sum(xs, (x) => (f(x) - g(x)) ** 2) * dx);
+  const kol = d3.max(xs, (x) => Math.abs(Phi(x) - Phi((x - m) / s)));
+  const klfg = Math.log(s) + (1 + m * m) / (2 * s * s) - 0.5;
+  const klgf = -Math.log(s) + (s * s + m * m) / 2 - 0.5;
+  const w2 = Math.sqrt(m * m + (s - 1) ** 2);
+  return {tv, hel, l2, kol, klfg, klgf, w2, overlap: 1 - tv, xs, f, g};
+}
+```
+
+## Funkce jako vektory
+
+Tabulka pravděpodobností $p_1,\dots,p_k$ je obyčejný vektor se $k$ souřadnicemi. Hustota spojité veličiny je totéž s nekonečně mnoha souřadnicemi: hodnotou je $f(x)$ pro každé $x$. Rozdíl dvou rozdělení je rozdíl dvou takových vektorů a vzdálenost lze měřit různě, stejně jako můžeme měřit vzdálenost dvou míst vzdušnou čarou, po ulicích nebo největším rozdílem po souřadnicích. Každé měření vede k jiné **metrice**:
+
+| Vzdálenost | Co měří | Geometrie |
+|:---|:---|:---|
+| celková variace | o kolik se mohou lišit pravděpodobnosti téhož jevu, nejvýš | polovina součtu absolutních rozdílů, jedna minus překryv obou hustot |
+| Kolmogorovova | největší rozdíl distribučních funkcí | největší rozdíl po souřadnicích (maximová norma) |
+| Hellingerova | úhel mezi rozděleními | odmocniny hustot jsou jednotkové vektory, vzdálenost je jejich délkový rozdíl |
+| euklidovská ($L^2$) | běžná vzdálenost funkcí | Pythagorova věta pro funkce |
+| Wassersteinova | kolik hmoty se musí přesunout a jak daleko | „práce“ přesunu jednoho rozdělení na druhé |
+| Kullbackova–Leiblerova | ztráta informace při záměně rozdělení | **není** vzdálenost: není symetrická |
+
+: Vzdálenosti mezi rozděleními {#tbl-metriky}
+
+Zajímavá je Hellingerova vzdálenost. Hustota $f$ splňuje, že plocha pod ní je jedna. Odmocnina $\sqrt f$ má proto **jednotkovou délku**: každé rozdělení je bod na jednotkové kouli v prostoru funkcí. Vzdálenost dvou rozdělení je pak úhel (nebo délka oblouku) mezi odpovídajícími body na kouli, a překryv hustot $\int\sqrt{fg}$ je kosinus tohoto úhlu. Stejně jako u náhodných veličin je podobnost kosinus úhlu.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/hilbert.jpg)
+
+**David Hilbert**
+*1862 – 1943, Göttingen*
+
+Německý matematik. Jeho prostory funkcí, ve kterých mají funkce délky a úhly, dnes slouží jako přirozená scéna, kde se rozdělení porovnávají. Jeho žák Ernst Hellinger zavedl v roce 1909 vzdálenost mezi rozděleními, která nese jeho jméno.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Různé míry, různé odpovědi
+
+Vezměme dvě normální rozdělení: pevné $N(0,1)$ a druhé s posunem $\Delta\mu$ a směrodatnou odchylkou $\sigma_2$. Každá z vzdáleností z tabulky na ně odpovídá jiným číslem, a ne vždy ve stejném pořadí.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedá křivka je rozdělení $N(0,1)$, modrá druhé rozdělení a světlá plocha je překryv obou. Pod grafem jsou vzdálenosti z tabulky. Posouvejte druhé rozdělení: celková variace je jedna minus plocha překryvu, takže při rozdělení vedle sebe se blíží jedné. Zkuste jen zvětšit $\sigma_2$ při nulovém posunu: překryv klesá, ale rozdělení mají stejný průměr, takže Kullbackovy–Leiblerovy míry obou směrů se liší (jedna roste rychleji než druhá).
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof dm16 = Inputs.range([-4, 4], {step: 0.1, value: 1, label: "posun Δμ"})
+viewof sg16 = Inputs.range([0.3, 3], {step: 0.05, value: 1, label: html`σ<sub>2</sub>`})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const m = metrics16(dm16, sg16), xs = d3.range(-8, 8.001, 0.05);
+  const f = m.f, g = m.g;
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle, marginLeft: 20,
+    x: {domain: [-8, 8], label: "x"}, y: {domain: [0, 1.4], axis: null},
+    marks: [
+      Plot.areaY(xs, {x: (x) => x, y: (x) => Math.min(f(x), g(x)), fill: C.primaryLight, fillOpacity: 0.6, clip: true}),
+      Plot.line(xs, {x: (x) => x, y: f, stroke: C.context, strokeWidth: 2.5, clip: true}),
+      Plot.line(xs, {x: (x) => x, y: g, stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  const cell = (name, val) => `<div style="min-width:9em"><div style="font-size:12px;color:${C.context}">${name}</div><div style="font-size:20px;font-weight:bold">${val}</div></div>`;
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="display:flex;gap:14px 22px;flex-wrap:wrap;min-height:9em">
+    ${html([cell("celková variace (1 − překryv)", cz16(m.tv, 3))])}${html([cell("Kolmogorovova", cz16(m.kol, 3))])}${html([cell("Hellingerova", cz16(m.hel, 3))])}
+    ${html([cell("euklidovská L²", cz16(m.l2, 3))])}${html([cell("Wassersteinova (W₂)", cz16(m.w2, 3))])}
+    ${html([cell("K–L (N(0,1) → druhé)", cz16(m.klfg, 3))])}${html([cell("K–L (druhé → N(0,1))", cz16(m.klgf, 3))])}</div>`;
+}
+```
+
+::: {.callout-warning}
+## Pozor: Kullbackova–Leiblerova míra není vzdálenost
+Obě čísla K–L v ukázce jsou obecně různá: ztráta informace při použití druhého rozdělení místo prvního není stejná jako opačně. Metrika musí být symetrická a splňovat trojúhelníkovou nerovnost, K–L nesplňuje ani jedno. Hodí se jako míra „jak špatný je model“ a z věrohodnosti vzniká přirozeně, ale pro měření vzdálenosti rozdělení se používají ostatní míry.
+:::
+
+## Statistická vzdálenost: stejný krok, jiná vzdálenost
+
+Změnu parametru o $1$ lze vyjádřit stejným číslem, ale co to znamená pro rozdělení? Posun průměru o $1$ při směrodatné odchylce $0{,}5$ jsou dvě rozdělení téměř bez překryvu, tedy snadno rozlišitelná. Posun o $1$ při směrodatné odchylce $3$ jsou rozdělení téměř totožná, a rozlišit je vyžaduje mnoho pozorování. Vzdálenost parametrů tedy neodpovídá **statistické** vzdálenosti rozdělení. Správný metr dostaneme z Fisherovy informace: jde o křivost log-věrohodnosti, tedy o to, jak rychle klesá věrohodnost při malé změně parametru. Čím je křivost větší, tím je stejný krok v parametru větší krok mezi rozděleními. Takto vzniklá [Fisherova metrika]{.highlight-term} je lokální míra rozlišitelnosti, kterou jako první navrhl v roce 1945 [Calyampudi Radhakrishna Rao]{.smallcaps}. Pro normální rozdělení s průměrem $\mu$ a směrodatnou odchylkou $\sigma$ z ní plyne, že vzdálenost je úměrná $\Delta\mu/\sigma$: **krok o $\Delta\mu$ je měřen v jednotkách směrodatné odchylky**.
+
+::: {.callout-note}
+## Jak číst ukázku
+Obě rozdělení mají stejnou směrodatnou odchylku $\sigma$ a liší se posunem $\Delta\mu$. Posuvníkem $\sigma$ zvětšíte rozptyl obou: překryv roste a rozdělení se stávají nerozlišitelnějšími, přestože posun v parametru zůstává stejný. Číslo **statistická vzdálenost** (Fisherova–Raova) při malém $\sigma$ vyjde velké, při velkém $\sigma$ nepatrné, kdežto vzdálenost v parametrech je pořád stejná. Kullbackova–Leiblerova míra na jedno pozorování ukazuje, o kolik se vzdálenost zvětší každým dalším pozorováním.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof ss16 = Inputs.range([0.3, 3], {step: 0.05, value: 0.5, label: "σ (obě rozdělení)"})
+viewof dd16 = Inputs.range([0, 3], {step: 0.1, value: 1, label: "posun Δμ"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const s = ss16, d = dd16;
+  const f = (x) => phi(x / s) / s, g = (x) => phi((x - d) / s) / s;
+  const xs = d3.range(-6, 8.001, 0.05);
+  // celková variace pro stejné σ: 2Φ(Δμ/(2σ)) − 1; Fisherova–Raova vzdálenost: √2 · arccosh(1 + Δμ²/(4σ²))
+  const tv = 2 * Phi(d / (2 * s)) - 1;
+  const fr = Math.SQRT2 * Math.acosh(1 + d * d / (4 * s * s));
+  const kl = d * d / (2 * s * s);
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle, marginLeft: 20,
+    x: {domain: [-6, 8], label: "x"}, y: {domain: [0, 1.4], axis: null},
+    marks: [
+      Plot.areaY(xs, {x: (x) => x, y: (x) => Math.min(f(x), g(x)), fill: C.primaryLight, fillOpacity: 0.6, clip: true}),
+      Plot.line(xs, {x: (x) => x, y: f, stroke: C.context, strokeWidth: 2.5, clip: true}),
+      Plot.line(xs, {x: (x) => x, y: g, stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  const cell = (name, val, col) => `<div style="min-width:10em"><div style="font-size:12px;color:${C.context}">${name}</div><div style="font-size:20px;font-weight:bold;color:${col}">${val}</div></div>`;
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="display:flex;gap:14px 22px;flex-wrap:wrap;min-height:7em">
+    ${html([cell("vzdálenost v parametrech", cz16(d, 2), C.text)])}${html([cell("celková variace (1 − překryv)", cz16(tv, 3), C.text)])}
+    ${html([cell("statistická vzdálenost", cz16(fr, 3), C.accent)])}${html([cell("K–L na jedno pozorování", cz16(kl, 3), C.text)])}</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Funkce lze brát jako vektory a vzdálenost rozdělení měřit různě: celkovou variací (největší rozdíl pravděpodobnosti jevu), Kolmogorovovou (největší rozdíl distribučních funkcí), Hellingerovou (úhel mezi odmocninami hustot) a dalšími. Vzdálenost **parametrů** není vzdálenost **rozdělení**: stejný krok v průměru je malý, je-li rozptyl velký. Fisherova informace dává správný metr: měří krok v jednotkách směrodatné odchylky.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: parametry normálního rozdělení tvoří zakřivenou plochu
+Pro rodinu normálních rozdělení s parametry $(\mu,\sigma)$ má Fisherova metrika tvar $ds^2=(d\mu^2+2\,d\sigma^2)/\sigma^2$. To je (až na měřítko) metrika **hyperbolické roviny**: prostor normálních rozdělení má zápornou křivost a nejkratší spojnice (geodetiky) jsou oblouky kružnic. Vzdálenost dvou rozdělení se stejným $\sigma$ je $\sqrt2\,\operatorname{arccosh}\bigl(1+\Delta\mu^2/(4\sigma^2)\bigr)$, což je číslo z ukázky. Disciplína, která tyto geometrické vlastnosti rodin rozdělení zkoumá, se nazývá **informační geometrie**.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Adelaide*
+
+Britský statistik a genetik. V práci z roku 1925 zavedl pojem informace o parametru, tedy křivost log-věrohodnosti. Právě ta je základem Fisherovy metriky na prostoru rozdělení.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## K čemu se vzdálenosti hodí
+
+Vzdálenost mezi rozděleními je odpověď na otázku „jak snadno se dají rozlišit“. Čím jsou rozdělení dál, tím méně pozorování stačí k tomu, abychom poznali, které z nich data vytvořilo. U každé vzdálenosti se vyplatí ptát, co přesně měří: Kolmogorovova se hodí k porovnání dvou výběrů, protože empirická distribuční funkce se k distribuční funkci blíží právě v této vzdálenosti. Wassersteinova se používá, když záleží na tom, o kolik se hodnoty liší, ne jen na tom, jestli se liší. Hellingerova a K–L hrají roli při odhadech a testech. Tyto zkušenosti využijí kapitoly o testování hypotéz, kde je posuzována vzdálenost dat od modelu.
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Celková variace dvou tabulek pravděpodobností** `p` a `q` (stejný počet řádků): `=SUMA(ABS(p-q))/2` zadané jako maticový vzorec (Ctrl+Shift+Enter ve starších verzích)
+* **Kolmogorovova vzdálenost dvou výběrů:** největší rozdíl kumulovaných relativních četností `=MAX(ABS(F1-F2))`
+* **Kosinus úhlu mezi dvěma tabulkami:** `=SOUČIN.SKALÁRNÍ(p; q) / (ODMOCNINA(SOUČIN.SKALÁRNÍ(p; p)) * ODMOCNINA(SOUČIN.SKALÁRNÍ(q; q)))`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Hustoty dvou rozdělení se z poloviny překrývají (plocha překryvu je 0,5). Celková variace je", "options": ["0,5", "0,25", "1"], "correct": 0, "why": "Celková variace je jedna minus překryv, tedy 1 − 0,5 = 0,5."},
+  {"q": "Která z uvedených měr NENÍ vzdálenost (není symetrická)?", "options": ["celková variace", "Kullbackova–Leiblerova míra", "Hellingerova"], "correct": 1, "why": "Ztráta informace při záměně rozdělení závisí na směru: K–L(p, q) a K–L(q, p) se obecně liší."},
+  {"q": "Co jsou odmocniny hustot v Hellingerově pohledu?", "options": ["Jednotkové vektory, body na jednotkové kouli", "Vektory délky 2", "Kolmé vektory"], "correct": 0, "why": "Plocha pod hustotou je 1, takže integrál z druhé mocniny odmocniny hustoty je 1: odmocnina hustoty má jednotkovou délku."},
+  {"zadani": "Rozdělení A má průměr 0 a směrodatnou odchylku 0,5, rozdělení B průměr 1 a směrodatnou odchylku 0,5. Rozdělení C má průměr 0 a směrodatnou odchylku 3 a D průměr 1 a směrodatnou odchylku 3."},
+  {"q": "Která dvojice je statisticky dál od sebe?", "options": ["A a B", "C a D", "Obě stejně, posun je 1"], "correct": 0, "why": "Posun 1 je při σ = 0,5 dvě směrodatné odchylky, při σ = 3 jen třetina. Statistická vzdálenost měří posun v jednotkách směrodatné odchylky."},
+  {"q": "Když se při stejném posunu zvětší směrodatná odchylka obou rozdělení, překryv hustot", "options": ["roste", "klesá", "zůstane stejný"], "correct": 0, "why": "Širší hustoty se víc překrývají, rozdělení jsou hůř rozlišitelná, i když posun v parametru zůstal stejný."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Hustoty a pravděpodobnostní funkce lze brát jako vektory; vzdálenost rozdělení lze měřit různě (celková variace, Kolmogorovova, Hellingerova, euklidovská, Wassersteinova)
+- Každá míra odpovídá na jinou otázku; Kullbackova–Leiblerova míra není vzdálenost, protože není symetrická
+- Odmocniny hustot jsou jednotkové vektory, rozdělení jsou body na kouli a podobnost je kosinus úhlu
+- Vzdálenost parametrů není vzdálenost rozdělení: Fisherova informace dává metr, který měří krok v jednotkách směrodatné odchylky
+:::

@@ -23,17 +23,17 @@ book:
     - index.qmd
     - part: 01-pravdepodobnost/intro.qmd    # úvod části, nevyjmenovává kapitoly, aby se nemusel při přidání kapitoly upravovat
       chapters:
-        - 01-pravdepodobnost/01-klasicka-prst.qmd
-        - 01-pravdepodobnost/02-prst-pravidla.qmd
-        - 01-pravdepodobnost/031-typy-promennych.qmd
-        - 01-pravdepodobnost/032-rozdeleni-diskretni-veliciny.qmd
-        - 01-pravdepodobnost/04-prst-diskretni.qmd
-        - 01-pravdepodobnost/05-prst-spojita-rozdeleni.qmd
-        - 01-pravdepodobnost/055-prst-spojita-typicka.qmd
-        - 01-pravdepodobnost/056-prst-dve-veliciny.qmd
-        - 01-pravdepodobnost/057-prst-linearni-kombinace-dvou.qmd
-        - 01-pravdepodobnost/058-prst-soucty-a-prumery.qmd
-        - 01-pravdepodobnost/059-prst-limitni-vety.qmd
+        - 01-pravdepodobnost/prst-01-klasicka-prst.qmd
+        - 01-pravdepodobnost/prst-02-pravidla.qmd
+        - 01-pravdepodobnost/prst-03-typy-promennych.qmd
+        - 01-pravdepodobnost/prst-04-rozdeleni-diskretni-veliciny.qmd
+        - 01-pravdepodobnost/prst-05-diskretni.qmd
+        - 01-pravdepodobnost/prst-06-spojita-rozdeleni.qmd
+        - 01-pravdepodobnost/prst-07-spojita-typicka.qmd
+        - 01-pravdepodobnost/prst-08-dve-veliciny.qmd
+        - 01-pravdepodobnost/prst-10-linearni-kombinace-dvou.qmd
+        - 01-pravdepodobnost/prst-11-soucty-a-prumery.qmd
+        - 01-pravdepodobnost/prst-12-limitni-vety.qmd
 
 
 format:
