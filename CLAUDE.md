@@ -13,7 +13,8 @@ Starý název „Havi Notes“ se už nepoužívá.
 ### Struktura
 
 - `_quarto.yml` – seznam kapitol (`book.chapters`) a téma (`hag_custom.scss`).
-- `01-pravdepodobnost/`, `02-statistika/` – kapitoly knihy (`*.qmd`).
+- `01-pravdepodobnost/` – kapitoly knihy (`*.qmd`). Deskriptivní statistika (dříve `02-statistika/`) je přechodně v `_drafts/`
+  (kapitoly `01-typy-promennych` až `05-analyza-rozptylu-geometricky`), neodpovídá nové struktuře a po dokončení pravděpodobnosti se přepíše.
   Kapitoly mají jednotnou YAML hlavičku (jen `title:`, bez nadpisu `#`). Společná nastavení složky jsou v `_metadata.yml`
   (u pravděpodobnosti `execute: echo: false`), takže se v buňkách nepíše `//| echo: false`.
   Úvod části (`01-pravdepodobnost/intro.qmd`, zapojený přes `part:` v `_quarto.yml`) je záměrně obecný, **nevyjmenovává kapitoly**

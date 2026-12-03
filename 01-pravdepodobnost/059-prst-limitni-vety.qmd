@@ -1,0 +1,461 @@
+---
+title: "Limitní věty: co se stane, když pokusů přibývá"
+---
+
+Hodíte mincí desetkrát a líc padne sedmkrát. Po tisíci hodech je podíl líců blízko jedné poloviny a po milionu ještě blíž. Průměr z mnoha měření se ustaluje, součet mnoha drobných vlivů dává tvar normálního rozdělení a binomické rozdělení s mnoha pokusy se dá počítat jednoduššími vzorci. Tyto jevy popisují [limitní věty]{.highlight-term}: říkají, co se děje s průměry, součty a četnostmi, když počet pokusů roste. Kapitola je ukazuje na pěti ukázkách a ke každé dává praktické pravidlo.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth} from "../assets/anim.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz8 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+
+// chybová funkce (Abramowitz–Stegun 7.1.26, chyba do 1,5·10⁻⁷) a distribuční funkce N(0, 1)
+erf8 = (x) => {
+  const s = Math.sign(x), t = 1 / (1 + 0.3275911 * Math.abs(x));
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return s * y;
+}
+Phi8 = (x) => 0.5 * (1 + erf8(x / Math.SQRT2))
+phi8 = (x) => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI)
+```
+
+## Zákon velkých čísel
+
+Opakujeme stejný pokus a zaznamenáváme průměr dosavadních výsledků. Zpočátku průměr silně kolísá, protože na něj mají velký vliv první hodnoty, později se ustaluje. Zákon velkých čísel říká, že průměr $\bar X_n$ z $n$ nezávislých pozorování se stejným rozdělením a konečnou střední hodnotou $\mu$ se k ní s rostoucím $n$ blíží. Existují dvě verze, které se liší tím, jak přesně se „blíží“. [Slabý zákon velkých čísel]{.highlight-term} tvrdí, že pro každé (i malé) $\varepsilon>0$ je $P(|\bar X_n-\mu|\ge\varepsilon)\to0$: pro pevné velké $n$ je průměr s velkou pravděpodobností blízko $\mu$. Pro hody mincí z toho plyne, že se relativní četnost líců blíží $\pi$. První takovou větu dokázal [Jacob Bernoulli (1655–1705)]{.smallcaps}, pro obecná pozorování se stejným rozdělením ji v roce 1929 dokázal [Alexandr Jakovlevič Chinčin (1894–1959)]{.smallcaps}.
+
+[Silný zákon velkých čísel]{.highlight-term} tvrdí víc: s pravděpodobností $1$ platí $\bar X_n\to\mu$ pro celou posloupnost průměrů $\bar X_1,\bar X_2,\dots$, tedy od jistého $n$ dál se průměr už nevzdálí od $\mu$ o víc než $\varepsilon$ (konvergence „skoro jistě“). Každá čára v ukázce je jedna taková posloupnost. Pro hody mincí ho dokázal v roce 1909 [Émile Borel (1871–1956)]{.smallcaps}, pro obecná pozorování se stejným rozdělením a konečnou střední hodnotou v roce 1933 [Andrej Nikolajevič Kolmogorov (1903–1987)]{.smallcaps}. Silný zákon implikuje slabý, obráceně to neplatí.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/bernoulli.jpg)
+
+**Jacob Bernoulli**
+*1655 – 1705, Basilej*
+
+Švýcarský matematik. V knize *Ars conjectandi*, vydané až po jeho smrti (1713), dokázal první verzi zákona velkých čísel: relativní četnost úspěchů se při mnoha pokusech blíží pravděpodobnosti úspěchu.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Každá modrá čára je průměr dosavadních výsledků jednoho opakování pokusu, čar je dvanáct. Světle modrý pás je $\mu\pm2\sigma/\sqrt n$ a oranžová čára je skutečná střední hodnota $\mu$. Posuvníkem $n$ ukážete, kolik pozorování je vidět (osa je logaritmická). Čáry se postupně stahují k $\mu$ a pás se zužuje. Zkuste Cauchyho rozdělení: nemá střední hodnotu, a proto se průměr neustaluje, jednotlivé extrémní hodnoty ho znovu a znovu vychýlí.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+sources8 = ({
+  "Mince (0 nebo 1)": {mu: 0.5, sd: 0.5, ylim: [0, 1], draw: (r) => (r() < 0.5 ? 1 : 0)},
+  "Kostka": {mu: 3.5, sd: Math.sqrt(35 / 12), ylim: [1, 6], draw: (r) => 1 + Math.floor(6 * r())},
+  "Exponenciální (průměr 1)": {mu: 1, sd: 1, ylim: [0, 3], draw: (r) => -Math.log(1 - r())},
+  "Cauchyho (střední hodnota neexistuje)": {mu: null, sd: null, ylim: [-10, 10], draw: (r) => Math.tan(Math.PI * (r() - 0.5))}
+})
+
+viewof src8 = Inputs.select(Object.keys(sources8), {label: "Pokus"})
+viewof n8 = Inputs.range([1, 2000], {step: 1, value: 10, label: "n (počet pozorování)"})
+```
+
+```{ojs}
+//| echo: false
+// dvanáct průběžných průměrů, počítají se jen při změně pokusu (ne při tažení posuvníku)
+paths8 = {
+  const s = sources8[src8], N = 2000, r = d3.randomLcg(11);
+  return d3.range(12).map(() => {
+    let sum = 0;
+    return Array.from({length: N}, (_, i) => (sum += s.draw(r), sum / (i + 1)));
+  });
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const s = sources8[src8];
+  const lines = paths8.flatMap((p, j) => p.slice(0, n8).map((m, i) => ({i: i + 1, m, j})));
+  const band = s.sd == null ? [] : d3.range(1, n8 + 1).map((i) => ({i, lo: s.mu - 2 * s.sd / Math.sqrt(i), hi: s.mu + 2 * s.sd / Math.sqrt(i)}));
+  const now = paths8.map((p) => p[n8 - 1]);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {type: "log", domain: [1, 2000], label: "počet pozorování n", ticks: [1, 10, 100, 1000]},
+    y: {domain: s.ylim, grid: true, label: null},
+    marks: [
+      Plot.areaY(band, {x: "i", y1: "lo", y2: "hi", fill: C.primaryLight, fillOpacity: 0.5, clip: true}),
+      Plot.line(lines, {x: "i", y: "m", z: "j", stroke: C.primary, strokeOpacity: 0.6, strokeWidth: 1.3, clip: true}),
+      s.mu == null ? Plot.ruleY([0], {stroke: C.context}) : Plot.ruleY([s.mu], {stroke: C.accent, strokeWidth: 2})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${n8}: dvanáct průměrů leží mezi
+    <b>${cz8(d3.min(now), 2)}</b> a <b>${cz8(d3.max(now), 2)}</b>.
+    ${s.mu == null ? "Střední hodnota neexistuje, průměr se neustaluje." : `Střední hodnota je μ = ${cz8(s.mu)}, šířka pásu je ±${cz8(2 * s.sd / Math.sqrt(n8), 3)}.`}</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Průměr z $n$ nezávislých pozorování se stejnou konečnou střední hodnotou $\mu$ se s rostoucím $n$ blíží k $\mu$, relativní četnost jevu se blíží jeho pravděpodobnosti. Slabý zákon: pro pevné velké $n$ je průměr blízko $\mu$ s velkou pravděpodobností. Silný zákon: s pravděpodobností $1$ se k $\mu$ blíží celá posloupnost průměrů. Rychlost určuje směrodatná odchylka průměru $\sigma/\sqrt n$.
+:::
+
+::: {.callout-warning}
+## Pozor: zákon neříká, že se odchylky „vyrovnají“
+Po deseti líci za sebou není rub „na řadě“: hody jsou nezávislé a pravděpodobnost líce je pořád $\frac12$. Relativní četnost se blíží $\frac12$ proto, že dosavadní odchylka se **rozředí** mnoha dalšími hody, ne proto, že by se vyrovnala. Součet odchylek od očekávání dokonce s $n$ roste (jako $\sigma\sqrt n$), jen roste pomaleji než $n$.
+:::
+
+## Čebyševova nerovnost
+
+Jak moc se může veličina odchýlit od svého průměru? [Čebyševova nerovnost]{.highlight-term} dává odpověď bez znalosti tvaru rozdělení, stačí střední hodnota $\mu$ a směrodatná odchylka $\sigma$. Pro každé $k>0$ je
+
+$$P(|X-\mu|\ge k\sigma)\le\frac{1}{k^2}.$$
+
+Pro $k=2$ tedy leží aspoň $75\,\%$ hodnot do vzdálenosti $2\sigma$ od průměru, pro $k=3$ aspoň $89\,\%$. Nerovnost dokázal [Pafnutij Lvovič Čebyšev (1821–1894)]{.smallcaps} a je základem důkazu zákona velkých čísel: dosadí se do ní průměr $\bar X_n$ se směrodatnou odchylkou $\sigma/\sqrt n$.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/cebysev.jpg)
+
+**Pafnutij Lvovič Čebyšev**
+*1821 – 1894, Petrohrad*
+
+Ruský matematik. Nerovnost publikoval v roce 1867 (podobný výsledek měl už Bienaymé v roce 1853) a použil ji k důkazu zákona velkých čísel v obecnější podobě.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá křivka je skutečná pravděpodobnost $P(|X-\mu|\ge k\sigma)$ pro vybrané rozdělení, oranžová křivka je Čebyševova mez $1/k^2$. Mez leží vždy nad skutečností, ale často hodně vysoko: je hrubá, protože musí platit pro všechna rozdělení. Posuvníkem $k$ si porovnáte obě čísla. Zkuste rozdělení postupně a všimněte si, že u normálního je rozdíl největší.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+// pravděpodobnost P(|X − μ| ≥ kσ) pro rozdělení standardizovaná na μ = 0, σ = 1 (exponenciální: μ = σ = 1)
+tails8 = ({
+  "Normální": (k) => 1 - erf8(k / Math.SQRT2),
+  "Rovnoměrné": (k) => Math.max(0, 1 - k / Math.sqrt(3)),
+  "Exponenciální": (k) => Math.exp(-(1 + k)) + (k < 1 ? 1 - Math.exp(-(1 - k)) : 0)
+})
+
+viewof dist8 = Inputs.select(Object.keys(tails8), {label: "Rozdělení"})
+viewof k8 = Inputs.range([1, 5], {step: 0.1, value: 2, label: "k (násobek σ)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const f = tails8[dist8], ks = d3.range(1, 5.001, 0.02);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {domain: [1, 5], label: "k (násobek σ)"},
+    y: {domain: [0, 1], grid: true, label: null, ticks: [0, 0.25, 0.5, 0.75, 1]},
+    marks: [
+      Plot.line(ks, {x: (k) => k, y: (k) => Math.min(1, 1 / (k * k)), stroke: C.accent, strokeWidth: 2}),
+      Plot.line(ks, {x: (k) => k, y: f, stroke: C.primary, strokeWidth: 3}),
+      Plot.ruleX([k8], {stroke: C.contextLight}),
+      Plot.dot([{k: k8, y: Math.min(1, 1 / (k8 * k8))}, {k: k8, y: f(k8)}], {x: "k", y: "y", r: 5, fill: (d, i) => i === 0 ? C.accent : C.primary}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">k = ${cz8(k8, 1)}: skutečná pravděpodobnost
+    <b>${cz8(100 * f(k8), 1)} %</b>, Čebyševova mez <b>${cz8(100 * Math.min(1, 1 / (k8 * k8)), 1)} %</b>.</div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: mzdy v podniku
+Průměrná mzda je $40\,000$ Kč a směrodatná odchylka $8\,000$ Kč, o tvaru rozdělení nic nevíme. Čebyševova nerovnost pro $k=2$ říká, že mzdu mezi $24\,000$ a $56\,000$ Kč má aspoň $75\,\%$ zaměstnanců. Kdybychom věděli, že mzdy mají normální rozdělení, bylo by to přibližně $95\,\%$.
+:::
+
+## Centrální limitní věta
+
+Zákon velkých čísel říká, že průměr se blíží $\mu$, ale nic o tom, **jak** kolísá kolem ní. To říká [centrální limitní věta]{.highlight-term}: průměr $\bar X_n$ nezávislých pozorování se stejným rozdělením se střední hodnotou $\mu$ a konečnou směrodatnou odchylkou $\sigma$ má pro velké $n$ přibližně normální rozdělení $N\!\left(\mu,\frac{\sigma^2}{n}\right)$, ať je původní rozdělení jakékoli. Totéž platí pro součet, který má rozdělení přibližně $N(n\mu,n\sigma^2)$. Aby se tvary pro různá $n$ dala porovnat, standardizuje se průměr:
+
+$$Z_n=\frac{\bar X_n-\mu}{\sigma/\sqrt n}\;\longrightarrow\;N(0,1).$$
+
+Tato podoba pro stejně rozdělené veličiny se jmenuje [Lindebergova–Lévyho věta]{.highlight-term} po [Jarlu Waldemaru Lindebergovi (1876–1932)]{.smallcaps}, který ji v roce 1922 dokázal, a po [Paulu Lévym (1886–1971)]{.smallcaps}. První verzi centrální limitní věty ale dokázal už v roce 1810 [Pierre-Simon Laplace (1749–1827)]{.smallcaps}. Díky ní je normální rozdělení tak častým modelem: mnoho veličin vzniká jako součet mnoha malých nezávislých vlivů. Tuto myšlenku vyjadřuje obecnější Lindebergova–Fellerova věta, která stejné rozdělení nevyžaduje (rozbalovací blok níže).
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/laplace.jpg)
+
+**Pierre-Simon Laplace**
+*1749 – 1827, Paříž*
+
+Francouzský matematik a fyzik. V roce 1810 dokázal první verzi centrální limitní věty, tedy proč se průměry a součty blíží normálnímu rozdělení.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Histogram ukazuje 2000 simulovaných standardizovaných průměrů $Z_n$, oranžová křivka je normální rozdělení $N(0,1)$. Osy jsou pevné a tvar se už nezužuje, protože jsme průměry standardizovali. Zvětšujte $n$ a sledujte, jak se histogram přibližuje křivce, a to i pro mince, exponenciální rozdělení a dvě skupiny (rozdělení se dvěma vrcholy). Číslo $D$ pod grafem je největší rozdíl mezi skutečnou a normální distribuční funkcí, čím menší, tím lepší aproximace.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+sources8c = ({
+  "Rovnoměrná": {mu: 0.5, sd: Math.sqrt(1 / 12), draw: (r) => r()},
+  "Exponenciální": {mu: 1, sd: 1, draw: (r) => -Math.log(1 - r())},
+  "Mince (0 nebo 1)": {mu: 0.5, sd: 0.5, draw: (r) => (r() < 0.5 ? 1 : 0)},
+  "Dvě skupiny (dva vrcholy)": {mu: 5, sd: Math.sqrt(9.49), draw: (r) => (r() < 0.5 ? 2 : 8) + 0.7 * d3.randomNormal.source(r)()()}
+})
+
+viewof srcc8 = Inputs.select(Object.keys(sources8c), {label: "Původní rozdělení", value: "Exponenciální"})
+viewof nc8 = Inputs.range([1, 100], {step: 1, value: 1, label: "n (velikost průměru)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const s = sources8c[srcc8], M = 2000, r = d3.randomLcg(7);
+  const z = d3.range(M).map(() => (d3.mean(d3.range(nc8), () => s.draw(r)) - s.mu) / (s.sd / Math.sqrt(nc8)));
+  const bw = 0.25;
+  const bins = d3.bin().domain([-4, 4]).thresholds(d3.range(-4, 4 + 1e-9, bw))(z)
+    .map((b) => ({x1: b.x0, x2: b.x1, h: b.length / (M * bw)}));
+  // největší rozdíl mezi empirickou a normální distribuční funkcí
+  const zs = [...z].sort(d3.ascending);
+  const D = d3.max(zs, (v, i) => Math.max(Math.abs((i + 1) / M - Phi8(v)), Math.abs(i / M - Phi8(v))));
+  const curve = d3.range(-4, 4.0001, 0.05).map((x) => ({x, y: phi8(x)}));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle,
+    x: {domain: [-4, 4], label: "standardizovaný průměr Z", ticks: d3.range(-4, 5)},
+    y: {domain: [0, 0.8], axis: null},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.6, stroke: C.bg, clip: true}),
+      Plot.line(curve, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${nc8}: největší rozdíl distribučních funkcí
+    D = <b>${cz8(D, 3)}</b>. Sloupce vyšší než osa se oříznou (u mince s malým n jsou jen dva hodně vysoké sloupce).</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Pro nezávislé veličiny se stejným rozdělením, střední hodnotou $\mu$ a konečnou směrodatnou odchylkou $\sigma$ platí pro velké $n$ přibližně
+$$\bar X_n\sim N\!\left(\mu,\frac{\sigma^2}{n}\right),\qquad S_n=X_1+\dots+X_n\sim N\!\left(n\mu,\,n\sigma^2\right).$$
+Čím je původní rozdělení šikmější nebo „divočejší“, tím větší $n$ je třeba. Pro symetrická rozdělení stačí často $n\approx 10$ až $30$, pro silně šikmá více.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: pojišťovna
+Pojišťovna eviduje $400$ nezávislých škod, každá má průměr $5\,000$ Kč a směrodatnou odchylku $3\,000$ Kč. Součet škod má přibližně normální rozdělení s průměrem $400\cdot5\,000=2\,000\,000$ Kč a směrodatnou odchylkou $3\,000\sqrt{400}=60\,000$ Kč. Pravděpodobnost, že součet překročí $2\,060\,000$ Kč (o jednu směrodatnou odchylku), je přibližně $P(Z>1)=0{,}16$. Rozdělení jednotlivé škody přitom normální být nemusí, bývá výrazně šikmé.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: různá rozdělení, Lindebergova–Fellerova a Ljapunovova věta
+Nezávislé veličiny $X_1,\dots,X_n$ mohou mít každá jiné rozdělení, střední hodnotu $\mu_i$ a rozptyl $\sigma_i^2$. Označme $s_n^2=\sigma_1^2+\dots+\sigma_n^2$ rozptyl součtu. [Lindebergova–Fellerova věta]{.highlight-term} říká, že standardizovaný součet $(S_n-\sum\mu_i)/s_n$ se blíží $N(0,1)$, pokud pro každé $\varepsilon>0$ platí **Lindebergova podmínka**
+
+$$\frac1{s_n^2}\sum_{i=1}^n E\Bigl[(X_i-\mu_i)^2\,\mathbf 1_{\{|X_i-\mu_i|>\varepsilon s_n\}}\Bigr]\longrightarrow0.$$
+
+Slovně: žádná jednotlivá veličina nesmí přispívat k rozptylu součtu rozhodující měrou, součet musí vznikat jako mnoho malých vlivů. [William Feller (1906–1970)]{.smallcaps} v roce 1935 ukázal, že podmínka je v podstatném smyslu i nutná. Starší a jednodušší dostatečnou podmínku našel [Alexandr Michajlovič Ljapunov (1857–1918)]{.smallcaps} v roce 1901: pro nějaké $\delta>0$ stačí $\frac1{s_n^{2+\delta}}\sum E|X_i-\mu_i|^{2+\delta}\to0$ (**Ljapunovova věta**). Lindebergova–Lévyho věta je speciální případ: pro stejně rozdělené veličiny je Lindebergova podmínka splněna vždy, když je rozptyl konečný.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: jak rychle se rozdělení blíží normálnímu, a kdy věta neplatí
+Berryho–Esseenova věta říká, že největší rozdíl distribučních funkcí (číslo $D$ z ukázky) je nejvýše $C\rho/(\sigma^3\sqrt n)$, kde $\rho=E|X-\mu|^3$ a konstanta $C$ je menší než $0{,}5$. Chyba tedy klesá jako $1/\sqrt n$ a roste s šikmostí rozdělení. Věta neplatí, když směrodatná odchylka není konečná: například průměr z Cauchyho rozdělení má stále stejné Cauchyho rozdělení, jak ukazuje první ukázka.
+:::
+
+## Normální aproximace binomického rozdělení
+
+Nejstarší limitní větou je aproximace binomického rozdělení: počet líců ve stovce hodů je součet sta nezávislých nul a jedniček, takže se podle centrální limitní věty blíží normálnímu rozdělení. Pro $X\sim\mathrm{Bin}(n,\pi)$ platí
+
+$$P(X\le k)\approx\Phi\!\left(\frac{k+\frac12-n\pi}{\sqrt{n\pi(1-\pi)}}\right),$$
+
+kde $\Phi$ je distribuční funkce $N(0,1)$ a přičtená $\frac12$ je oprava na spojitost: sloupec binomického rozdělení nad hodnotou $k$ zabírá na ose interval od $k-\frac12$ do $k+\frac12$, takže se nahrazuje plochou pod křivkou až do $k+\frac12$. Tato aproximace je speciální případ centrální limitní věty pro binomické rozdělení, nazývaný [Moivreova–Laplaceova věta]{.highlight-term}: [Abraham de Moivre (1667–1754)]{.smallcaps} ji v roce 1733 odvodil pro $\pi=\frac12$ a [Pierre-Simon Laplace (1749–1827)]{.smallcaps} ji v roce 1812 zobecnil na libovolné $\pi$. Dnes se hodí hlavně k rychlým odhadům: pro velké $n$ není třeba sčítat stovky pravděpodobností.
+
+::: {.callout-note}
+## Jak číst ukázku
+Sloupce jsou přesné pravděpodobnosti binomického rozdělení po standardizaci ($z=(k-n\pi)/\sigma$, výška $\sigma\cdot P(X=k)$), oranžová křivka je hustota $N(0,1)$. Vidíte tak, jak dobře binomické rozdělení odpovídá normálnímu. Pod grafem je pravděpodobnost $P(X\le k)$ přesně a normální aproximací s opravou a bez opravy na spojitost. Zkuste $n=100$, $\pi=0{,}5$, $k=45$ a potom malé $\pi$ s malým $n$: aproximace se zhorší, protože rozdělení je šikmé.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof nb8 = Inputs.range([1, 200], {step: 1, value: 100, label: "n (pokusů)"})
+viewof pb8 = Inputs.range([0.05, 0.95], {step: 0.05, value: 0.5, label: "π (úspěch)"})
+viewof kb8 = Inputs.range([0, 200], {step: 1, value: 45, label: "k (pro P(X ≤ k))"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const n = nb8, p = pb8, k = Math.min(kb8, n);
+  // pravděpodobnosti Bin(n, π) rekurzí od P(X = 0)
+  const pmf = [Math.pow(1 - p, n)];
+  for (let i = 0; i < n; i++) pmf.push(pmf[i] * (n - i) / (i + 1) * p / (1 - p));
+  const mu = n * p, sd = Math.sqrt(n * p * (1 - p));
+  const bars = pmf.map((q, i) => ({x1: (i - 0.5 - mu) / sd, x2: (i + 0.5 - mu) / sd, h: sd * q}));
+  const exact = d3.sum(pmf.slice(0, k + 1));
+  const approxPlain = Phi8((k - mu) / sd), approxCorr = Phi8((k + 0.5 - mu) / sd);
+  const curve = d3.range(-4, 4.0001, 0.05).map((x) => ({x, y: phi8(x)}));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle,
+    x: {domain: [-4, 4], label: "standardizovaný počet úspěchů z", ticks: d3.range(-4, 5)},
+    y: {domain: [0, 0.6], axis: null},
+    marks: [
+      Plot.rectY(bars, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.6, stroke: C.bg, clip: true}),
+      Plot.line(curve, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.4em">n = ${n}, π = ${cz8(p)}: μ = nπ = ${cz8(mu, 1)}, σ = ${cz8(sd, 2)}, nπ(1−π) = ${cz8(sd * sd, 1)}
+    (${sd * sd >= 9 ? "aproximace je spolehlivá" : "pozor, aproximace bude hrubá"}).<br>
+    P(X ≤ ${k}) přesně = <b>${cz8(exact, 4)}</b>; normální s opravou = <b>${cz8(approxCorr, 4)}</b>; bez opravy = ${cz8(approxPlain, 4)}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Pro $X\sim\mathrm{Bin}(n,\pi)$ je přibližně $X\sim N\bigl(n\pi,\,n\pi(1-\pi)\bigr)$. Aproximace je dobrá, když $n\pi(1-\pi)\ge 9$ (někdy se uvádí $n\pi\ge5$ a $n(1-\pi)\ge5$). Oprava na spojitost $\pm\frac12$ výrazně zlepšuje výsledek, zejména pro menší $n$.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: sto hodů mincí
+Líc ve stovce hodů padne $X\sim\mathrm{Bin}(100;0{,}5)$ krát, $\mu=50$, $\sigma=5$. Přesná pravděpodobnost $P(X\le45)=0{,}1841$ (sčítání 46 členů). Normální aproximace s opravou dává $\Phi\!\left(\frac{45{,}5-50}{5}\right)=\Phi(-0{,}9)=0{,}1841$, bez opravy jen $\Phi(-1)=0{,}1587$.
+:::
+
+::: {.callout-warning}
+## Pozor: v ocasech je aproximace horší
+Normální křivka je symetrická, ale binomické rozdělení s $\pi\neq\frac12$ je šikmé a v ocasech se liší nejvíc. Test s 60 otázkami po čtyřech možnostech ($\pi=0{,}25$, $\mu=15$, $\sigma\approx3{,}35$): přesná pravděpodobnost, že pouhým tipováním dosáhnete aspoň $25$ správných odpovědí, je $0{,}0034$, aproximace s opravou dá $0{,}0023$ a bez opravy $0{,}0014$. Pravidlo $n\pi(1-\pi)\ge9$ je splněno ($11{,}3$), a přesto je relativní chyba v ocasu velká. Pro malé pravděpodobnosti v ocasech raději počítejte přesně (`=BINOM.DIST`).
+:::
+
+## Poissonova limita: vzácné události
+
+Druhý způsob, jak zjednodušit binomické rozdělení, se hodí pro opačný případ: pokusů je hodně, ale úspěch je vzácný. Pro $X\sim\mathrm{Bin}(n,\pi)$ s $n\to\infty$ a $\pi=\lambda/n$ se rozdělení blíží Poissonovu rozdělení s parametrem $\lambda=n\pi$:
+
+$$P(X=k)\;\longrightarrow\;\frac{\lambda^k}{k!}\,e^{-\lambda}.$$
+
+Například počet vadných kusů ve velké zásilce, kde je vada vzácná, nebo počet pojistných událostí mezi tisíci smlouvami. Limitní tvar odvodil [Siméon Denis Poisson (1781–1840)]{.smallcaps} v roce 1837 v práci o soudních rozsudcích.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré sloupce jsou přesné pravděpodobnosti binomického rozdělení $\mathrm{Bin}(n,\lambda/n)$, oranžové úsečky s tečkou jsou Poissonovo rozdělení se stejným průměrem $\lambda$. Zvyšujte $n$ při pevném $\lambda$: sloupce se přibližují oranžovým tečkám, protože $\pi=\lambda/n$ klesá. Číslo $D$ je největší rozdíl mezi pravděpodobnostmi.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof lam8 = Inputs.range([0.5, 10], {step: 0.5, value: 3, label: "λ (průměr)"})
+viewof np8 = Inputs.range([10, 500], {step: 1, value: 10, label: "n (pokusů)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const lam = lam8, n = np8, p = lam / n, K = 25;
+  const bin = [Math.pow(1 - p, n)];
+  for (let i = 0; i < K; i++) bin.push(i < n ? bin[i] * (n - i) / (i + 1) * p / (1 - p) : 0);
+  const poi = [Math.exp(-lam)];
+  for (let i = 0; i < K; i++) poi.push(poi[i] * lam / (i + 1));
+  const D = d3.max(bin, (b, i) => Math.abs(b - poi[i]));
+  const data = d3.range(K + 1).map((k) => ({k, b: bin[k], p: poi[k]}));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {domain: [-0.5, K + 0.5], label: "počet událostí k", ticks: d3.range(0, K + 1, 5)},
+    y: {domain: [0, 0.65], grid: true, label: null},
+    marks: [
+      Plot.rectY(data, {x1: (d) => d.k - 0.4, x2: (d) => d.k + 0.4, y: "b", fill: C.primary, fillOpacity: 0.6}),
+      Plot.ruleX(data, {x: "k", y1: 0, y2: "p", stroke: C.accent, strokeWidth: 2}),
+      Plot.dot(data, {x: "k", y: "p", r: 4, fill: C.accent}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">λ = ${cz8(lam, 1)}, n = ${n}, π = λ/n = ${cz8(p, 4)}:
+    největší rozdíl pravděpodobností D = <b>${cz8(D, 4)}</b>.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Pro velké $n$ a malé $\pi$ (například $n\ge50$ a $\pi\le0{,}1$) se $\mathrm{Bin}(n,\pi)$ dobře nahradí $\mathrm{Poisson}(\lambda=n\pi)$. Pro velké $n$ a střední $\pi$ je naopak vhodnější normální aproximace. Poissonovo rozdělení se pro velké $\lambda$ blíží normálnímu $N(\lambda,\lambda)$.
+:::
+
+## Přehled limitních vět
+
+Pro přehled jsou všechny věty z kapitoly pohromadě: co tvrdí, za jakých předpokladů a komu je věta připisována.
+
+| Věta | Tvrzení | Předpoklady | Autoři |
+|:---|:---|:---|:---|
+| slabý zákon velkých čísel | $\bar X_n\to\mu$ podle pravděpodobnosti | nezávislé, stejné rozdělení, konečná střední hodnota | Bernoulli (1713, mince), Chinčin (1929) |
+| silný zákon velkých čísel | $\bar X_n\to\mu$ s pravděpodobností $1$ | totéž | Borel (1909, mince), Kolmogorov (1933) |
+| Čebyševova nerovnost (pomocný nástroj) | $P(\lvert X-\mu\rvert\ge k\sigma)\le1/k^2$ | konečný rozptyl | Čebyšev (1867), Bienaymé (1853) |
+| Lindebergova–Lévyho věta | $(\bar X_n-\mu)/(\sigma/\sqrt n)\to N(0,1)$ | nezávislé, stejné rozdělení, konečný rozptyl | Laplace (1810, první verze), Lindeberg (1922), Lévy |
+| Lindebergova–Fellerova věta | standardizovaný součet $\to N(0,1)$ | nezávislé, různá rozdělení, Lindebergova podmínka | Lindeberg (1922), Feller (1935) |
+| Ljapunovova věta | totéž | nezávislé, různá rozdělení, podmínka pro momenty řádu $2+\delta$ | Ljapunov (1901) |
+| Moivreova–Laplaceova věta | $\mathrm{Bin}(n,\pi)\approx N(n\pi,n\pi(1-\pi))$ | binomické rozdělení | de Moivre (1733, $\pi=\frac12$), Laplace (1812) |
+| Poissonova věta | $\mathrm{Bin}(n,\lambda/n)\to\mathrm{Poisson}(\lambda)$ | $n\to\infty$, $n\pi\to\lambda$ | Poisson (1837) |
+
+: Přehled limitních vět {#tbl-limitni-vety}
+
+## Co limitní věty znamenají pro statistiku
+
+Zákon velkých čísel zdůvodňuje, proč má smysl odhadovat neznámou střední hodnotu průměrem z dat: s rostoucím rozsahem se průměr k ní blíží. Centrální limitní věta říká, **jak velká** je jeho chyba, přibližně $\sigma/\sqrt n$ s normálním rozdělením, a umožňuje spočítat pravděpodobnosti typu „průměr se od $\mu$ neliší o víc než $\varepsilon$“. Na tom stojí intervaly spolehlivosti a testy v inferenční statistice. Čebyševova nerovnost je záchrana, když o tvaru rozdělení nevíme nic, a aproximace binomického a Poissonova rozdělení šetří výpočty.
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Distribuční funkce normálního rozdělení:** `=NORM.DIST(x; mu; sigma; ANO)`, standardní normální `=NORM.S.DIST(z; ANO)`
+* **Přesná binomická pravděpodobnost:** `=BINOM.DIST(k; n; pi; ANO)`
+* **Aproximace s opravou na spojitost:** `=NORM.DIST(k+0,5; n*pi; ODMOCNINA(n*pi*(1-pi)); ANO)`
+* **Poissonovo rozdělení:** `=POISSON.DIST(k; lambda; ANO)`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"zadani": "Při hře s mincí padlo deset líců za sebou."},
+  {"q": "Jaká je pravděpodobnost líce v dalším hodu?", "options": ["Vyšší než 0,5, rub je „na řadě“", "Přesně 0,5", "Nižší než 0,5"], "correct": 1, "why": "Hody jsou nezávislé. Zákon velkých čísel neříká, že se odchylka vyrovná, jen že se rozředí dalšími hody."},
+  {"zadani": "Průběžné průměry opakovaných hodů mincí tvoří posloupnost čísel."},
+  {"q": "Která věta tvrdí, že s pravděpodobností 1 se celá posloupnost průměrů blíží 1/2?", "options": ["Slabý zákon velkých čísel", "Silný zákon velkých čísel", "Čebyševova nerovnost"], "correct": 1, "why": "Silný zákon velkých čísel: konvergence skoro jistě. Slabý zákon tvrdí jen, že pro pevné velké n je průměr blízko s velkou pravděpodobností."},
+  {"zadani": "Průměrná mzda v podniku je 40 000 Kč, směrodatná odchylka 8 000 Kč, tvar rozdělení neznáme."},
+  {"q": "Nejméně jaký podíl zaměstnanců má mzdu mezi 24 000 a 56 000 Kč?", "options": ["95 %", "50 %", "75 %"], "correct": 2, "why": "Hranice jsou μ ± 2σ, Čebyšev dává aspoň 1 − 1/4 = 75 %."},
+  {"q": "Mzdy mají normální rozdělení. Přibližný podíl ve stejném rozmezí je", "options": ["68 %", "95 %", "75 %"], "correct": 1, "why": "Pro normální rozdělení leží v μ ± 2σ přibližně 95 % hodnot. Čebyšev je univerzální, ale hrubý."},
+  {"zadani": "Pojišťovna eviduje 400 nezávislých škod, každá má průměr 5 000 Kč a směrodatnou odchylku 3 000 Kč."},
+  {"q": "Směrodatná odchylka součtu škod", "options": ["60 000 Kč", "3 000 Kč", "1 200 000 Kč"], "correct": 0, "why": "3 000 · √400 = 60 000 Kč."},
+  {"q": "Pravděpodobnost, že součet překročí 2 060 000 Kč (o jednu směrodatnou odchylku nad průměr), je přibližně", "options": ["50 %", "16 %", "5 %"], "correct": 1, "why": "Podle centrální limitní věty je součet přibližně normální, P(Z > 1) ≈ 0,16."},
+  {"zadani": "Sčítáme nezávislé veličiny, každá má jiné rozdělení, ale žádná nepřispívá k rozptylu součtu rozhodující měrou."},
+  {"q": "Která věta zaručuje, že součet je přibližně normální?", "options": ["Lindebergova–Lévyho věta", "Poissonova věta", "Lindebergova–Fellerova věta"], "correct": 2, "why": "Lindeberg–Lévy vyžaduje stejné rozdělení. Pro různá rozdělení platí Lindebergova–Fellerova věta s Lindebergovou podmínkou."},
+  {"zadani": "Hodíte stokrát mincí. Počet líců X má binomické rozdělení, μ = 50, σ = 5."},
+  {"q": "Přibližná pravděpodobnost P(X ≤ 45) normální aproximací s opravou na spojitost", "options": ["0,159", "0,5", "0,184"], "correct": 2, "why": "Φ((45,5 − 50) / 5) = Φ(−0,9) ≈ 0,184. Bez opravy by vyšlo Φ(−1) ≈ 0,159."},
+  {"q": "Pro které binomické rozdělení je vhodná Poissonova aproximace?", "options": ["n = 20, π = 0,5", "n = 1000, π = 0,002", "n = 50, π = 0,4"], "correct": 1, "why": "Velké n a malé π (λ = nπ = 2). V ostatních případech je π příliš velké, vhodnější je normální aproximace."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Zákon velkých čísel: průměr z $n$ nezávislých pozorování se blíží $\mu$, relativní četnost se blíží pravděpodobnosti. Slabý zákon (podle pravděpodobnosti, Bernoulli, Chinčin), silný zákon (skoro jistě, Borel, Kolmogorov). Odchylky se nevyrovnávají, jen se rozředí
+- Čebyševova nerovnost $P(|X-\mu|\ge k\sigma)\le1/k^2$ platí pro každé rozdělení, ale je hrubá
+- Centrální limitní věta: $\bar X_n\approx N(\mu,\sigma^2/n)$ a $S_n\approx N(n\mu,n\sigma^2)$ pro velké $n$, ať je původní rozdělení jakékoli, pokud má konečný rozptyl (Lindebergova–Lévyho věta). Pro různá rozdělení platí Lindebergova–Fellerova věta (žádný člen nedominuje) a Ljapunovova věta
+- Moivreova–Laplaceova věta: $\mathrm{Bin}(n,\pi)\approx N(n\pi,n\pi(1-\pi))$ při $n\pi(1-\pi)\ge9$, s opravou na spojitost $\pm\frac12$. V ocasech je aproximace horší
+- $\mathrm{Bin}(n,\pi)\approx\mathrm{Poisson}(n\pi)$ pro velké $n$ a malé $\pi$
+:::

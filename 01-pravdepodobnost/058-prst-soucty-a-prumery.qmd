@@ -1,0 +1,277 @@
+---
+title: "Součty a průměry z mnoha pozorování"
+---
+
+Pojišťovna sčítá škody ze stovek smluv, laboratoř opakuje měření a bere průměr, obchod sčítá denní tržby. Jak kolísá součet, když se sčítá mnoho veličin, a jak průměr? A mění se to, když spolu veličiny souvisejí, například když povodeň zasáhne celý region najednou? Tato kapitola odpovídá pomocí lineárních kombinací mnoha veličin.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth, animation, drawText, clamp, ease, makeButton} from "../assets/anim.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+// hustota normálního rozdělení N(0, s²)
+npdf6 = (x, s) => Math.exp(-0.5 * (x / s) ** 2) / (s * Math.sqrt(2 * Math.PI))
+
+cz6 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Lineární kombinace více veličin
+
+Lineární kombinace dvou veličin $aX+bY$ se zobecňuje na libovolný počet veličin, $Y=c_1X_1+\dots+c_kX_k$ s pevnými čísly (váhami) $c_i$. Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U rozptylu se každá dvojice veličin přidá jedním členem s kovariancí, takže pro nekorelované veličiny (tedy i pro nezávislé) zbývají jen čtverce vah.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$$\mu_Y=\sum_i c_i\,\mu_i,\qquad \sigma_Y^2=\sum_i c_i^2\,\sigma_i^2\;+\;2\sum_{i<j}c_ic_j\operatorname{Cov}(X_i,X_j).$$
+Pro nekorelované veličiny poslední člen odpadá. Součet ($c_i=1$) a průměr ($c_i=\frac1n$) jsou jen speciální volby vah.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: maticový zápis
+Všechny kovariance se shrnou do kovarianční matice $\boldsymbol\Sigma$ (na diagonále rozptyly, mimo ni kovariance). Rozptyl kombinace s vektorem vah $\mathbf c$ je pak kvadratická forma $\sigma_Y^2=\mathbf c^\top\boldsymbol\Sigma\,\mathbf c$. Pro dvě veličiny z toho vychází vzorec s korelací z [kapitoly o lineární kombinaci dvou veličin](057-prst-linearni-kombinace-dvou.qmd).
+:::
+
+## Součet $n$ nezávislých veličin
+
+Nejjednodušší lineární kombinace má všechny váhy rovné jedné: součet. Pro $n$ nezávislých veličin se stejným průměrem $\mu$ a směrodatnou odchylkou $\sigma$ platí $\mu_S=n\mu$ a $\sigma_S^2=n\sigma^2$, tedy $\sigma_S=\sigma\sqrt n$. Průměr součtu roste úměrně $n$, ale jeho kolísání jen s odmocninou z $n$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Sloupce jsou přesné pravděpodobnosti součtu bodů při hodu $n$ kostkami, oranžová křivka je normální rozdělení se stejným průměrem a směrodatnou odchylkou. Osy jsou pevné, takže vidíte, jak se součet s rostoucím $n$ posouvá doprava a rozšiřuje. Zkuste $n=1$ (jedna kostka, všechny hodnoty stejně pravděpodobné) a potom $n=5$ a $n=20$: tvar se přibližuje normálnímu rozdělení.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof nd7 = Inputs.range([1, 20], {step: 1, value: 1, label: "n (počet kostek)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-300
+{
+  // přesné rozdělení součtu n kostek: postupná konvoluce
+  let pmf = new Map([[0, 1]]);
+  for (let i = 0; i < nd7; i++) {
+    const next = new Map();
+    for (const [s, p] of pmf) for (let k = 1; k <= 6; k++) next.set(s + k, (next.get(s + k) ?? 0) + p / 6);
+    pmf = next;
+  }
+  const bars = Array.from(pmf, ([s, p]) => ({s, p}));
+  const mu = 3.5 * nd7, sd = Math.sqrt(35 / 12 * nd7);
+  const curve = d3.range(0, 120.01, 0.5).map((x) => ({x, y: npdf6(x - mu, sd)}));
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle,
+    x: {domain: [0, 120], label: "součet bodů"},
+    y: {domain: [0, 0.17], ticks: [0, 0.05, 0.1, 0.15], label: null, grid: true},
+    marks: [
+      Plot.rectY(bars, {x1: (d) => d.s - 0.5, x2: (d) => d.s + 0.5, y: "p", fill: C.primary, fillOpacity: 0.7}),
+      Plot.line(curve, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${nd7}: průměr součtu ${cz6(mu, 1)} = ${nd7} · 3,5,
+    směrodatná odchylka <b>${cz6(sd, 2)}</b> = √(${nd7} · 35/12).</div>`;
+}
+```
+
+Že se součet mnoha nezávislých veličin blíží normálnímu rozdělení i tehdy, když jednotlivé veličiny normální nejsou (kostka je rovnoměrná), říká centrální limitní věta, které je věnována [kapitola o limitních větách](059-prst-limitni-vety.qmd). První výsledek tohoto druhu, pro součet pokusů s mincí (tedy pro binomické rozdělení), odvodil v roce 1733 [Abraham de Moivre (1667–1754)]{.smallcaps}. Právě proto je normální rozdělení tak časté: mnoho veličin vzniká jako součet mnoha malých nezávislých vlivů.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/demoivre.jpg)
+
+**Abraham de Moivre**
+*1667 – 1754, Londýn*
+
+Francouzský matematik, který žil v Londýně. V roce 1733 odvodil, že se binomické rozdělení při velkém počtu pokusů blíží normálnímu rozdělení.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .priklad}
+## Příklad: pojišťovna
+Pojišťovna má $100$ nezávislých smluv a u každé je směrodatná odchylka škody $2\,000$ Kč. Součet škod má směrodatnou odchylku $2\,000\sqrt{100}=20\,000$ Kč, tedy jen desetkrát víc než u jedné smlouvy, ne stokrát. Na jednu smlouvu to vychází $20\,000/100=200$ Kč. Kolísání na smlouvu se tedy zmenšilo desetkrát, a to je podstata pojištění: velký soubor nezávislých rizik je předvídatelnější než jedno riziko.
+:::
+
+## Průměr $n$ nezávislých veličin
+
+Průměr je součet vydělený $n$, tedy lineární kombinace s vahami $\frac1n$. Z pravidel pro lineární kombinace vychází
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$$\mu_{\bar X}=\mu,\qquad \sigma_{\bar X}=\frac{\sigma}{\sqrt n}.$$
+Průměr se ustaluje na $\mu$ a kolísá s odmocninou z počtu pozorování stále méně. Čtyřikrát přesnější průměr vyžaduje šestnáctkrát víc dat.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: odvození
+Průměr má rozptyl $n\cdot\frac{\sigma^2}{n^2}=\frac{\sigma^2}{n}$, protože každá z $n$ veličin vstupuje s vahou $\frac1n$ (umocněnou na druhou) a rozptyly nekorelovaných veličin (tedy i nezávislých) se sčítají.
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Histogram ukazuje 1500 simulovaných průměrů z $n$ pozorování, křivka je normální rozdělení se stejným průměrem a směrodatnou odchylkou $\sigma/\sqrt n$. Zkuste zvětšovat $n$: histogram se zužuje a jeho tvar se blíží normálnímu rozdělení, i když původní rozdělení normální není. Zkuste všechna tři původní rozdělení.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+sources6 = ({
+  "Rovnoměrná na 0 až 10": {mu: 5, sd: 10 / Math.sqrt(12), dom: [0, 10], draw: (r) => 10 * r()},
+  "Exponenciální (průměr 5)": {mu: 5, sd: 5, dom: [0, 14], draw: (r) => -5 * Math.log(1 - r())},
+  "Mince (0 nebo 1)": {mu: 0.5, sd: 0.5, dom: [0, 1], draw: (r) => (r() < 0.5 ? 1 : 0)}
+})
+
+viewof src6 = Inputs.select(Object.keys(sources6), {label: "Původní rozdělení"})
+viewof n6 = Inputs.range([1, 200], {step: 1, value: 1, label: "n (velikost průměru)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-300
+{
+  const s = sources6[src6], M = 1500;
+  const r = d3.randomLcg(5);
+  const means = d3.range(M).map(() => d3.mean(d3.range(n6), () => s.draw(r)));
+  const sdT = s.sd / Math.sqrt(n6);
+  const lo = s.dom[0], hi = s.dom[1], nb = 40, bw = (hi - lo) / nb;
+  const bins = d3.bin().domain([lo, hi]).thresholds(d3.range(lo, hi + 1e-9, bw))(means)
+    .map((b) => ({x1: b.x0, x2: b.x1, h: b.length / (M * bw)}));
+  const curve = d3.range(lo, hi + 1e-9, (hi - lo) / 400).map((x) => ({x, y: npdf6(x - s.mu, sdT)}));
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle,
+    x: {domain: [lo, hi], label: "průměr X̄"}, y: {axis: null},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: C.primary, fillOpacity: 0.6, stroke: C.bg}),
+      Plot.line(curve, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleX([s.mu], {stroke: C.context}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${n6}: σ/√n = ${cz6(s.sd)}/√${n6} = <b>${cz6(sdT, 3)}</b>,
+    ve simulaci je směrodatná odchylka průměrů ${cz6(d3.deviation(means), 3)}. Šedá svislice je μ = ${cz6(s.mu)}.</div>`;
+}
+```
+
+Stejný zužující se trychtýř $\pm 1/\sqrt n$ se objevuje u zákona velkých čísel: u mince je $\sigma=0{,}5$, takže $2\sigma/\sqrt n = 1/\sqrt n$.
+
+::: {.callout-warning}
+## Pozor: směrodatná odchylka dat a průměru
+Směrodatná odchylka $\sigma$ popisuje rozptyl jednotlivých pozorování a s přibývajícími daty se nezmenšuje (šířka rozdělení se nemění). Zmenšuje se jen směrodatná odchylka **průměru**, $\sigma/\sqrt n$. Například mzdy v podniku mají velký rozptyl, ale průměrná mzda ze stovky zaměstnanců kolísá desetkrát méně než mzda jednoho zaměstnance.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: kolik měření stačí
+Laboratoř měří koncentraci látky, jedno měření má $\sigma=2$ mg/l. Přibližně $95\,\%$ průměrů leží do vzdálenosti $2\sigma_{\bar X}=2\sigma/\sqrt n$ od skutečné hodnoty. Chceme, aby tato vzdálenost nebyla větší než $0{,}5$ mg/l: $2\cdot2/\sqrt n\le0{,}5$, tedy $\sqrt n\ge8$ a $n\ge64$ měření. Poloviční chyba by vyžadovala čtyřikrát víc měření, $n=256$.
+:::
+
+## Když veličiny souvisejí
+
+Vzorec $\sigma/\sqrt n$ platí jen pro nekorelovaná pozorování. V praxi bývají měření nebo škody často spojené společnou příčinou: stejným chybným přístrojem, stejným počasím, stejnou povodní. Nejjednodušší model je, že všech $n$ veličin má stejnou směrodatnou odchylku $\sigma$ a každé dvě mají stejnou korelaci $\rho$. Součet pak obsahuje $n$ rozptylů a $n(n-1)$ kovariancí $\rho\sigma^2$.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$$\sigma_S^2=n\sigma^2\bigl(1+(n-1)\rho\bigr),\qquad \sigma_{\bar X}^2=\frac{\sigma^2}{n}\bigl(1+(n-1)\rho\bigr)\;\xrightarrow[n\to\infty]{}\;\rho\,\sigma^2.$$
+Pro $\rho=0$ vychází známé $\sigma^2/n$. Pro $\rho>0$ se průměr s rostoucím $n$ **nezpřesňuje pod** $\sigma\sqrt\rho$, ať je dat jakkoli mnoho.
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedá křivka je směrodatná odchylka průměru pro nekorelovaná pozorování, $\sigma/\sqrt n$, modrá pro vámi zvolenou korelaci $\rho$ a oranžová čára je dno $\sigma\sqrt\rho$, ke kterému se modrá křivka blíží. Zkuste $\rho=0{,}1$: už dvacet pozorování pomůže málo a pak se zlepšení zastaví. Text pod grafem uvádí hodnoty pro $n=100$.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof rho7 = Inputs.range([0, 1], {step: 0.05, value: 0.3, label: "ρ (korelace dvojic)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const ns = d3.range(1, 101);
+  const sdMean = (n, r) => Math.sqrt((1 + (n - 1) * r) / n);   // v jednotkách σ
+  const floor = Math.sqrt(rho7);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 50,
+    x: {domain: [1, 100], label: "počet pozorování n"},
+    y: {domain: [0, 1], grid: true, label: "směrodatná odchylka průměru (v násobcích σ)"},
+    marks: [
+      Plot.line(ns, {x: (n) => n, y: (n) => sdMean(n, 0), stroke: C.contextLight, strokeWidth: 2}),
+      Plot.line(ns, {x: (n) => n, y: (n) => sdMean(n, rho7), stroke: C.primary, strokeWidth: 3}),
+      Plot.ruleY([floor], {stroke: C.accent, strokeWidth: 2, strokeDasharray: "5,4"}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">Pro n = 100: bez korelace σ<sub>X̄</sub> = ${cz6(sdMean(100, 0), 3)} σ,
+    pro ρ = ${cz6(rho7)} je σ<sub>X̄</sub> = <b>${cz6(sdMean(100, rho7), 3)} σ</b>. Dno σ√ρ = ${cz6(floor, 3)} σ.
+    Součet by měl σ<sub>S</sub> = ${cz6(100 * sdMean(100, rho7), 1)} σ (při ρ = 0 jen ${cz6(10, 1)} σ).</div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: povodeň v regionu
+Pojišťovna se $100$ smlouvami ($\sigma=2\,000$ Kč u každé) má smlouvy ve stejném záplavovém území a škody spolu korelují s $\rho=0{,}5$. Průměrná škoda na smlouvu kolísá s $\sigma_{\bar X}=2\,000\sqrt{(1+99\cdot0{,}5)/100}\approx1\,421$ Kč místo $200$ Kč. I kdyby smluv byly tisíce, nepoklesne pod $2\,000\sqrt{0{,}5}\approx1\,414$ Kč. Proto pojišťovny rozkládají rizika i **zeměpisně**: nezávislost smluv je důležitější než jejich počet.
+:::
+
+Stejné myšlení platí o měřicím přístroji: opakované měření stejným chybně seřízeným přístrojem snižuje jen náhodnou chybu, společná (systematická) chyba se průměrováním neodstraní. Proto se používají různé přístroje a různí pozorovatelé.
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Průměr a směrodatná odchylka souboru:** `=PRŮMĚR(A1:A100)`, `=SMODCH.VÝBĚR.S(A1:A100)`
+* **Směrodatná odchylka průměru** (standardní chyba) z dat: `=SMODCH.VÝBĚR.S(A1:A100)/ODMOCNINA(POČET(A1:A100))`
+* **Korelace dvou sloupců:** `=CORREL(A1:A100; B1:B100)`
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"zadani": "Čtyři nezávislé veličiny mají každá směrodatnou odchylku 3."},
+  {"q": "Směrodatná odchylka jejich součtu", "options": ["12", "6", "3"], "correct": 1, "why": "σ² = 4 · 9 = 36, σ = 6."},
+  {"q": "Směrodatná odchylka jejich průměru", "options": ["1,5", "3", "0,75"], "correct": 0, "why": "σ / √n = 3 / 2 = 1,5."},
+  {"zadani": "Hodíte 10 kostkami a sečtete body. Jedna kostka má průměr 3,5 a rozptyl 35/12 ≈ 2,92."},
+  {"q": "Průměr součtu", "options": ["3,5", "35", "17,5"], "correct": 1, "why": "10 · 3,5 = 35."},
+  {"q": "Směrodatná odchylka součtu", "options": ["1,71", "17,1", "5,4"], "correct": 2, "why": "√(10 · 35/12) = √29,17 ≈ 5,4. Odmocnina se bere ze součtu rozptylů, ne z násobku odchylky."},
+  {"zadani": "Laboratoř měří koncentraci látky. Jedno měření má směrodatnou odchylku 2 mg/l, měření jsou nezávislá."},
+  {"q": "Směrodatná odchylka průměru ze 4 měření", "options": ["0,5 mg/l", "1 mg/l", "2 mg/l"], "correct": 1, "why": "σ / √n = 2 / 2 = 1."},
+  {"q": "Kolik měření je třeba, aby byla směrodatná odchylka průměru poloviční než u jednoho měření?", "options": ["2", "8", "4"], "correct": 2, "why": "σ / √n = σ / 2 vyjde pro n = 4."},
+  {"zadani": "Pojišťovna má 100 smluv, u každé je směrodatná odchylka škody 2 000 Kč."},
+  {"q": "Směrodatná odchylka součtu škod při nezávislých smlouvách", "options": ["200 000 Kč", "20 000 Kč", "200 Kč"], "correct": 1, "why": "2 000 · √100 = 20 000."},
+  {"q": "Škody spolu korelují (ρ = 0,5). Směrodatná odchylka průměrné škody na smlouvu je přibližně", "options": ["200 Kč", "1 000 Kč", "1 421 Kč"], "correct": 2, "why": "2 000 · √((1 + 99 · 0,5) / 100) ≈ 1 421. Společná příčina brání tomu, aby průměr kolísal jen 200 Kč."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Lineární kombinace více veličin: $\mu_Y=\sum c_i\mu_i$ vždy, $\sigma_Y^2=\sum c_i^2\sigma_i^2$ pro nekorelované veličiny, jinak přibývají členy s kovariancemi
+- Součet $n$ nezávislých veličin: $\mu_S=n\mu$, $\sigma_S=\sigma\sqrt n$; průměr: $\mu_{\bar X}=\mu$, $\sigma_{\bar X}=\sigma/\sqrt n$. Čtyřikrát přesnější průměr vyžaduje šestnáctkrát víc dat
+- Součty i průměry se blíží normálnímu rozdělení i tehdy, když pozorování normální nejsou (centrální limitní věta)
+- Zmenšuje se jen směrodatná odchylka průměru, ne rozptyl jednotlivých pozorování
+- Při stejné korelaci $\rho$ dvojic je $\sigma_{\bar X}^2=\frac{\sigma^2}{n}(1+(n-1)\rho)$ a průměr se nezpřesní pod $\sigma\sqrt\rho$: společná příčina se průměrováním neodstraní
+:::

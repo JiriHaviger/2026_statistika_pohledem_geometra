@@ -314,6 +314,22 @@ select {
 // bez rezervy by stránka pod ní poskočila. Třída se přidává buňce zápisem //| classes: rez-440
 // (číslo je výška v pixelech, mírně pod skutečnou výškou, ať nevzniká prázdné místo).
 .cell.rez-slider-2 .cell-output-display, .cell.rez-slider-3 .cell-output-display { min-height: 34px; }   // každý viewof je zvláštní výstup, rezerva na jeden řádek
+// Svislý posuvník stránky vždy rezervuje místo: bez toho se šířka sloupce mění, když stránka (ne)přesáhne výšku okna,
+// a buňky závislé na šířce se pak donekonečna překreslují (krátké stránky blikaly).
+html { scrollbar-gutter: stable; }
+
+// ovládací prvky ve dvou sloupcích: cols-2 (posuvníky do mřížky), side-buttons (posuvníky vlevo, poslední výstup, tlačítka, vpravo)
+.cell.cols-2, .cell.side-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+.cell.cols-2 > :not(.cell-output-display), .cell.side-buttons > :not(.cell-output-display) { display: none; }   // skrytý kód nesmí zabrat místo v mřížce
+.cell.side-buttons > .cell-output-display { grid-column: 1; }
+.cell.side-buttons > .cell-output-display:last-child { grid-column: 2; grid-row: 1 / span 3; }
+.tlacitka-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tlacitka-2 form { margin: 0; width: 100%; }
+.tlacitka-2 button { width: 100%; }
+@media (max-width: 700px) {
+  .cell.cols-2, .cell.side-buttons { grid-template-columns: 1fr; }
+  .cell.side-buttons > .cell-output-display:last-child { grid-column: 1; grid-row: auto; }
+}
 .cell.rez-260 .cell-output-display { min-height: 260px; }
 .cell.rez-300 .cell-output-display { min-height: 300px; }
 .cell.rez-320 .cell-output-display { min-height: 320px; }

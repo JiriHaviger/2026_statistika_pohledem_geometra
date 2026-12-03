@@ -2,9 +2,9 @@
 title: "Když hodnoty plynou: hustota a distribuční funkce"
 ---
 
-Autobus jezdí každých deset minut a vy přijdete na zastávku v náhodnou chvíli. Jaká je pravděpodobnost, že budete čekat právě 4 minuty? Přesně $4{,}000000\ldots$ minuty? Ne, **nulová**. Že budete čekat mezi 4 a 6 minutami? Pětinová. U veličin, které mění hodnotu plynule (čas, výška, hmotnost, teplota), se pravděpodobnost přestává přiřazovat jednotlivým hodnotám a začíná se přiřazovat **intervalům**.
+Autobus jezdí každých deset minut a vy přijdete na zastávku v náhodnou chvíli. Jaká je pravděpodobnost, že budete čekat právě 4 minuty? Přesně $4{,}000000\ldots$ minuty? Bude  **nulová**. Že budete čekat mezi 4 a 6 minutami? Pětinová. U veličin, které mění hodnotu plynule (čas, výška, hmotnost, teplota), se pravděpodobnost přestává přiřazovat jednotlivým hodnotám a začíná se přiřazovat **intervalům**.
 
-[Spojitá náhodná veličina]{.highlight-term} může nabýt libovolné hodnoty z nějakého intervalu, mezi dvěma hodnotami vždy leží další. Pro takovou veličinu se místo sloupců pravděpodobností $p_k$ používá křivka, hustota.
+[Spojitá náhodná veličina]{.highlight-term} může nabýt libovolné hodnoty z nějakého intervalu, mezi dvěma hodnotami vždy leží další. Pro takovou veličinu se místo sloupcového grafu pravděpodobností $p_k$ používá křivka, hustota.
 
 ```{ojs}
 //| echo: false

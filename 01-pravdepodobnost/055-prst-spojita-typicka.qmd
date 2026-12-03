@@ -1,5 +1,5 @@
 ---
-title: "Zvon, čekání a rovnoměrnost: tři spojitá rozdělení"
+title: "Čekání, rovnoměrnost a výška člověka: tři spojitá rozdělení"
 ---
 
 Čekání na autobus, doba mezi hovory na zákaznické lince nebo výška člověka: tři spojité veličiny a tři různé tvary hustoty. Většinu praktických situací popisuje jen několik rozdělení. Tato kapitola ukazuje tři nejdůležitější, rovnoměrné, exponenciální a normální. U každého uvádíme parametry, hustotu, distribuční funkci, střední hodnotu a rozptyl.

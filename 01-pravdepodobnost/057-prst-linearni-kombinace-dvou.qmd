@@ -1,0 +1,387 @@
+---
+title: "Lineární kombinace dvou proměnných: součty, rozdíly a váhy"
+---
+
+Doba cesty do práce je doba jízdy tramvají **plus** doba jízdy metrem. Cena objednávky je $40\cdot X$ korun za $X$ kusů **plus** poštovné. Výsledek dvou měření téže veličiny je jejich **vážený průměr**. Pořád stejná otázka: když známe jednotlivé veličiny, co víme o jejich součtu, o násobku a o váženém průměru? Obecně se ptáme na [lineární kombinaci]{.highlight-term} dvou veličin
+
+$$Z = aX + bY,$$
+
+kde $a$ a $b$ jsou pevná čísla (váhy). Součet je $a=b=1$, rozdíl $a=1$, $b=-1$, vážený průměr $a$ a $1-a$. Nejdřív se podíváme na jednu veličinu, $Y=aX+b$, a potom na dvě. V každé části nejdřív zkusíte ukázku a teprve potom se výsledek zapíše vzorcem.
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+//| echo: false
+import {columnWidth, animation, drawText, clamp, ease, makeButton} from "../assets/anim.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+```
+
+```{ojs}
+//| echo: false
+cz6 = (x, d = 2) => x.toFixed(d).replace(".", ",")
+```
+
+## Průměr a směrodatná odchylka
+
+Rozdělení veličiny popisují dvě čísla. **Průměr** $\mu$ (střední hodnota) je číslo, kolem kterého hodnoty kolísají. **Směrodatná odchylka** $\sigma$ říká, o kolik se hodnoty od průměru typicky liší, a má stejné jednotky jako veličina (minuty, body, koruny). **Rozptyl** $\sigma^2$ je její druhá mocnina. V ukázkách proto sledujeme hlavně $\sigma$, rozptyl se objeví ve vzorcích.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$\mu$ a $\sigma$ jsou pevná čísla rozdělení. Průměr a směrodatná odchylka vypočtené z dat jsou jen jejich odhady a při každém výběru vyjdou trochu jinak.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: proč se odchylky umocňují na druhou
+Odchylky od průměru se vzájemně ruší (jejich součet je nula), takže je nelze prostě sečíst. Zrušení by ale odstranila i absolutní hodnota. Čtverec má tři skutečné důvody:
+
+1. **Rozptyly se sčítají.** Pro nekorelované veličiny platí $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$ (Bienayméova identita), střední absolutní odchylka nic takového nesplňuje. [Ronald Fisher (1890–1962)]{.smallcaps} právě tímto zdůvodnil zavedení pojmu *rozptyl* (variance) v práci z roku 1918: dvě nezávislé příčiny variability se směrodatnými odchylkami $\sigma_1$ a $\sigma_2$ dávají dohromady odchylku $\sqrt{\sigma_1^2+\sigma_2^2}$, a proto je žádoucí používat jako míru variability druhou mocninu směrodatné odchylky. Odchylky se tedy skládají jako odvěsny pravoúhlého trojúhelníku (Pythagorova věta).
+2. **Nejmenší čtverce.** Součet čtverců odchylek je nejmenší právě v průměru, součet absolutních hodnot v mediánu. [Adrien-Marie Legendre (1752–1833)]{.smallcaps} publikoval metodu nejmenších čtverců v roce 1805 a [Carl Friedrich Gauss (1777–1855)]{.smallcaps} ji v roce 1809 spojil s pravděpodobností a s normálním rozdělením, jehož hustota obsahuje čtverec, $e^{-(x-\mu)^2/(2\sigma^2)}$.
+3. **Počítání.** Čtverec je hladká funkce, dá se derivovat a rozkládat (rozklad součtu čtverců na části), absolutní hodnota ne. Cenou je větší citlivost na odlehlé hodnoty.
+
+Rozptyl $\sigma^2$ je v „čtverečních“ jednotkách, proto se z něj bere odmocnina, tedy směrodatná odchylka $\sigma$. V odborné literatuře se průměr nazývá střední hodnota a značí $E(X)$, rozptyl $\operatorname{Var}(X)$.
+:::
+
+## Posun a změna měřítka
+
+Dotazník měří spokojenost na škále $1$ až $10$. Co se stane s průměrem, rozptylem a kvantily odpovědí, když je přepočteme na jinou škálu? Každý přepočet má tvar $Y=aX+b$: nejdřív se hodnota vynásobí číslem $a$ (změna měřítka) a potom se přičte $b$ (posun).
+
+::: {.callout-note}
+## Jak číst ukázku
+Horní řada je třicet odpovědí z dotazníku ($\mu=6$, $\sigma=2$), dolní řada jejich přepočet $Y=aX+b$. Oranžová svislice je průměr, světlá úsečka rozsah $\pm\sigma$, tmavé svislé značky jsou kvartily (medián tučně). Zkuste nejdřív jen posun $b$: všechno včetně kvartilů se posune o stejné číslo a šířka se nezmění. Potom jen $a$: šířka se zvětší $a$-krát, při záporném $a$ se škála obrátí. Nakonec zkuste z-skór.
+:::
+
+```{ojs}
+//| echo: false
+// 30 odpovědí z dotazníku na škále 1 až 10: průměr 6, směrodatná odchylka 2
+// počty odpovědí 1, 2, ..., 10
+base6 = {
+  const counts = [1, 0, 2, 4, 5, 5, 6, 4, 2, 1];
+  return counts.flatMap((k, i) => Array(k).fill(i + 1));
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof a6 = Inputs.range([-1, 1.5], {step: 0.05, value: 1, label: "a (násobek)"})
+viewof b6 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+{
+  const set = (a, b) => {
+    for (const [el, v] of [[viewof a6, a], [viewof b6, b]]) {
+      el.value = v;
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  };
+  return html`<div style="display:flex;gap:8px;flex-wrap:wrap">
+    ${Inputs.button("Původní", {reduce: () => set(1, 0)})}
+    ${Inputs.button("škála 0–9", {reduce: () => set(1, -1)})}
+    ${Inputs.button("obrátit škálu", {reduce: () => set(-1, 11)})}
+    ${Inputs.button("z-skór", {reduce: () => set(0.5, -3)})}
+  </div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-300
+{
+  const y = base6.map((v) => a6 * v + b6);
+  const mu = d3.mean(base6), sd = Math.sqrt(d3.mean(base6, (v) => (v - mu) ** 2));
+  const muY = a6 * mu + b6, sdY = Math.abs(a6) * sd;
+  const quart = (vals) => {
+    const s = [...vals].sort(d3.ascending);
+    return [0.25, 0.5, 0.75].map((p) => d3.quantileSorted(s, p));
+  };
+  const qx = quart(base6), qy = quart(y);
+  // stejné hodnoty se skládají nad sebe (nejvýše do osmé vrstvy)
+  const stack = (vals) => {
+    const seen = new Map();
+    return vals.map((v) => {
+      const k = v.toFixed(6), i = seen.get(k) ?? 0;
+      seen.set(k, i + 1);
+      return Math.min(i, 7);
+    });
+  };
+  const sx = stack(base6), sy = stack(y);
+  const bar = (m, s, row, col) => Plot.link([{x1: m - s, x2: m + s}], {x1: "x1", x2: "x2", y1: row, y2: row, stroke: col, strokeWidth: 6, strokeOpacity: 0.35});
+  const quartMarks = (q, row) => [
+    Plot.ruleX([q[0], q[2]], {y1: row - 0.2, y2: row + 0.2, stroke: C.text, strokeWidth: 1.5}),
+    Plot.ruleX([q[1]], {y1: row - 0.2, y2: row + 0.2, stroke: C.text, strokeWidth: 4})
+  ];
+  const plot = Plot.plot({
+    width, height: 230, style: plotStyle, marginLeft: 70,
+    // pevná osa od −15 do 30: pokrývá všechny hodnoty Y při rozsahu posuvníků (Y od −15 do 27)
+    x: {domain: [-15, 30], grid: true, label: null, ticks: d3.range(-15, 31, 5)},
+    y: {domain: [-0.9, 1.9], ticks: [0, 1], tickFormat: (d) => d === 1 ? "původní X" : "nové Y", label: null},
+    marks: [
+      Plot.ruleX([0], {stroke: C.context, strokeWidth: 1.5}),
+      Plot.link(base6.map((v, i) => ({x1: v, x2: y[i]})), {x1: "x1", x2: "x2", y1: 1, y2: 0, stroke: C.contextLight}),
+      bar(mu, sd, 1, C.context), bar(muY, sdY, 0, C.primary),
+      Plot.dot(base6, {x: (v) => v, y: (v, i) => 1 + 0.1 * sx[i], r: 4, fill: C.context}),
+      Plot.dot(y, {x: (v) => v, y: (v, i) => -0.1 * sy[i], r: 4, fill: C.primary}),
+      ...quartMarks(qx, 1), ...quartMarks(qy, 0),
+      Plot.ruleX([mu], {y1: 0.7, y2: 1.3, stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleX([muY], {y1: -0.3, y2: 0.3, stroke: C.accent, strokeWidth: 2})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:6.6em">
+    <b>Posun:</b> průměr ${cz6(mu, 0)} → <b>${cz6(muY)}</b>, medián ${cz6(qx[1], 1)} → <b>${cz6(qy[1], 1)}</b>.
+    Při změně o <i>b</i> = ${cz6(b6, 1)} se posunou všechny hodnoty stejně.<br>
+    <b>Šířka:</b> směrodatná odchylka ${cz6(sd, 0)} → <b>${cz6(sdY)}</b> (${cz6(Math.abs(a6), 2)}-krát větší),
+    rozptyl ${cz6(sd * sd, 0)} → <b>${cz6(sdY * sdY)}</b> (${cz6(a6 * a6, 2)}-krát větší),
+    vzdálenost kvartilů ${cz6(qx[2] - qx[0], 1)} → <b>${cz6(qy[2] - qy[0], 1)}</b>.</div>`;
+}
+```
+
+Při posunu se mění jen poloha, při násobení se mění i šířka. Totéž platí pro každou hodnotu: průměr, medián i kterýkoli kvantil se posunou o $b$ a vynásobí $a$-krát, směrodatná odchylka se vynásobí $|a|$ a rozptyl $a^2$.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$$\mu_Y=a\,\mu_X+b,\qquad \sigma_Y=|a|\,\sigma_X,\qquad \sigma_Y^2=a^2\,\sigma_X^2.$$
+Posun $b$ mění jen polohu. Násobek $a$ změní šířku $a$-krát, rozptyl proto $a^2$-krát.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: převod škály dotazníku
+Spokojenost na škále $1$ až $10$ má $\mu=6$ a $\sigma=2$. Převod na škálu $0$ až $9$, $Y=X-1$, dává $\mu_Y=5$ a $\sigma_Y=2$. Převod na z-skór, $Y=\frac{X-6}{2}$, tedy $a=0{,}5$ a $b=-3$, dává $\mu_Y=0$ a $\sigma_Y=1$.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: zápis pomocí $E$ a $\operatorname{Var}$
+V literatuře se stejný vztah píše $E(aX+b)=a\,E(X)+b$ a $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
+:::
+
+## Dvě veličiny: součet, rozdíl a váhy
+
+Doba cesty do práce je součet doby jízdy tramvají a metrem. Obecně jde o kombinaci $Z=aX+bY$ (značení $a$ a $b$ je tu nové: už to nejsou násobek a posun, ale váhy dvou veličin). Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U kolísání je to složitější: rozptyly se sčítají (s čtverci vah) u **nekorelovaných** veličin, tedy bez lineární souvislosti (patří mezi ně i nezávislé veličiny). Pokud mezi veličinami lineární souvislost je, přibývá ještě člen s kovariancí, který se podrobně vysvětluje v kapitole o [dvou veličinách](056-prst-dve-veliciny.qmd).
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$$\mu_Z=a\,\mu_X+b\,\mu_Y,\qquad \sigma_Z^2=a^2\sigma_X^2+b^2\sigma_Y^2+2ab\,\rho\,\sigma_X\sigma_Y.$$
+Pro nekorelované veličiny ($\rho=0$) poslední člen odpadá. Rozptyly se sčítají, směrodatné odchylky ne: $\sigma_Z=\sqrt{a^2\sigma_X^2+b^2\sigma_Y^2}$, tedy Pythagorova věta. Korelace $\rho$ hraje roli kosinu úhlu mezi veličinami: $\rho>0$ rozptyl zvětšuje, $\rho<0$ zmenšuje (pro rozdíl $X-Y$ je $b=-1$ a člen je záporný).
+:::
+
+Geometricky jde o skládání dvou úseček. Délky $a\sigma_X$ a $b\sigma_Y$ jsou strany, korelace $\rho$ je kosinus úhlu $\theta$ mezi nimi a $\sigma_Z$ je délka jejich součtu. U pravého úhlu ($\rho=0$) vychází přepona pravoúhlého trojúhelníku.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá úsečka je $a\sigma_X$ (pro $\sigma_X=3$), šedá $b\sigma_Y$ (pro $\sigma_Y=4$, tramvaj a metro) a oranžová je jejich součet, tedy $\sigma_Z$. Tenké čáry ukazují směr $X$ a směr $Y$, úhel mezi nimi je dán korelací, $\rho=\cos\theta$. Při $\rho=0$ je úhel pravý a vychází Pythagorova věta, při $\rho>0$ je $\sigma_Z$ větší, při $\rho<0$ menší. Tlačítka nastaví typické situace (součet, rozdíl, průměr, různé korelace), posuvníky pak umožní libovolné změny. Zkuste u součtu přepínat $\rho$ mezi $-1$, $0$ a $1$: $\sigma_Z$ se mění mezi $1$, $5$ a $7$.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 side-buttons
+viewof rho6 = Inputs.range([-1, 1], {step: 0.05, value: 0, label: "ρ (korelace)"})
+viewof aw6 = Inputs.range([-1, 1], {step: 0.05, value: 1, label: "a (váha X)"})
+viewof bw6 = Inputs.range([-1, 1], {step: 0.05, value: 1, label: "b (váha Y)"})
+{
+  const set = (a, b, r) => {
+    for (const [el, v] of [[viewof aw6, a], [viewof bw6, b], [viewof rho6, r]]) {
+      el.value = v;
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  };
+  const btn = (txt, a, b, r) => Inputs.button(txt, {reduce: () => set(a, b, r)});
+  return html`<div class="tlacitka-2">
+    ${btn("X + Y, ρ = 0", 1, 1, 0)}
+    ${btn("X − Y, ρ = 0", 1, -1, 0)}
+    ${btn("průměr, ρ = 0", 0.5, 0.5, 0)}
+    ${btn("X + Y, ρ = 0,5", 1, 1, 0.5)}
+    ${btn("X + Y, ρ = 1", 1, 1, 1)}
+    ${btn("X + Y, ρ = −1", 1, 1, -1)}
+    ${btn("X − Y, ρ = 1", 1, -1, 1)}
+    ${btn("průměr, ρ = −1", 0.5, 0.5, -1)}
+  </div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const sX = 3, sY = 4;
+  const a = Number(aw6), b = Number(bw6), rho = Number(rho6);
+  // aσX leží na ose x, bσY ve směru svírajícím s osou x úhel θ (ρ = cos θ)
+  const th = Math.acos(rho);
+  const dir = [Math.cos(th), Math.sin(th)];
+  const u = [a * sX, 0], v = [b * sY * dir[0], b * sY * dir[1]];
+  const s = [u[0] + v[0], u[1] + v[1]];
+  const varZ = a * a * sX * sX + b * b * sY * sY + 2 * a * b * sX * sY * rho;
+  const sdZ = Math.sqrt(Math.max(varZ, 0));
+  const arc = d3.range(0, 91).map((i) => { const t = th * i / 90; return [0.9 * Math.cos(t), 0.9 * Math.sin(t)]; });
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const mx = 10, h = Math.min(360, Math.round((width - 2 * mx) * 9 / 16) + 20);
+  const plot = Plot.plot({
+    width, height: h, style: plotStyle, marginLeft: mx, marginRight: mx, marginTop: 10, marginBottom: 10,
+    x: {domain: [-8, 8], axis: null}, y: {domain: [-4.5, 4.5], axis: null},
+    marks: [
+      // směr X a směr Y (tence), úhel mezi nimi
+      seg([-7, 0], [7, 0], C.contextLight, 1), seg([-4.3 * dir[0], -4.3 * dir[1]], [4.3 * dir[0], 4.3 * dir[1]], C.contextLight, 1),
+      Plot.line(arc, {stroke: C.text, strokeWidth: 1.5}),
+      // rovnoběžník (čárkovaně): druhá úsečka posunutá na konec první
+      seg(u, s, C.context, 1, "4,4"), seg(v, s, C.context, 1, "4,4"),
+      seg([0, 0], u, C.primary, 4), seg([0, 0], v, C.context, 4), seg([0, 0], s, C.accent, 4),
+      Plot.dot([[0, 0], u, v, s], {r: 4, fill: C.text})
+    ]
+  });
+  // popisky s dolními indexy (Plot je neumí): ručně jako SVG text s tspan, pozice z domén os
+  const px = (x) => mx + (x + 8) / 16 * (width - 2 * mx), py = (y) => 10 + (4.5 - y) / 9 * (h - 20);
+  const lab = (x, y, dx, dy, fill, main, sub, size = 14, bold = false) => {
+    const tx = d3.select(plot).append("text").attr("x", px(x) + dx).attr("y", py(y) + dy).attr("fill", fill)
+      .attr("font-size", size).attr("text-anchor", "middle").attr("font-weight", bold ? "bold" : null);
+    tx.append("tspan").text(main);
+    if (sub) tx.append("tspan").text(sub).attr("dy", 4).attr("font-size", size - 3);
+  };
+  lab(u[0] / 2, 0, 0, 20, C.primary, "aσ", "X");
+  lab(v[0] / 2, v[1] / 2, v[1] >= 0 ? -22 : 22, v[1] >= 0 ? -4 : 12, C.context, "bσ", "Y");
+  lab(s[0], s[1], 0, s[1] >= 0 ? -14 : 22, C.accent, "σ", "Z", 15, true);
+  lab(7, 0, -6, -10, C.context, "X", "", 13);
+  lab(4.3 * dir[0], 4.3 * dir[1], 0, -10, C.context, "Y", "", 13);
+  // velký přehled aktuálního stavu: pevná výška, ať stránka neskáče
+  const big = (col, label, val) => `<div style="min-width:7em"><div style="font-size:13px;color:${C.context}">${label}</div><div style="font-size:26px;font-weight:bold;color:${col}">${val}</div></div>`;
+  return html`${plot}
+    <div style="display:flex;gap:24px;flex-wrap:wrap;min-height:5.5em">
+      ${html([big(C.primary, "aσ<sub>X</sub>", cz6(a * sX))])}${html([big(C.context, "bσ<sub>Y</sub>", cz6(b * sY))])}${html([big(C.text, "ρ = cos θ", cz6(rho))])}${html([big(C.accent, "σ<sub>Z</sub>", cz6(sdZ))])}
+    </div>
+    <div style="font-size:14px;min-height:3.6em">
+    θ = ${cz6(th * 180 / Math.PI, 0)} °.<br>
+    σ<sub>Z</sub>² = (aσ<sub>X</sub>)² + (bσ<sub>Y</sub>)² + 2ab·σ<sub>X</sub>·σ<sub>Y</sub>·ρ = ${cz6(a * a * 9)} + ${cz6(b * b * 16)} + ${cz6(2 * a * b * 12 * rho)} = <b>${cz6(varZ)}</b>.<br>
+    Bez členu s ρ by vyšlo ${cz6(Math.sqrt(a * a * 9 + b * b * 16))}.</div>`;
+}
+```
+
+Důležité speciální případy ukazuje tabulka.
+
+| Kombinace | $a$ | $b$ | $\sigma_Z^2$ (nekorelované) |
+|:---|:---:|:---:|:---|
+| součet $X+Y$ | $1$ | $1$ | $\sigma_X^2+\sigma_Y^2$ |
+| rozdíl $X-Y$ | $1$ | $-1$ | $\sigma_X^2+\sigma_Y^2$ (rozptyly se i při odečítání sčítají) |
+| průměr dvou $\frac{X+Y}{2}$ | $\frac12$ | $\frac12$ | $\frac{\sigma_X^2+\sigma_Y^2}{4}$ |
+| vážený průměr | $a$ | $1-a$ | $a^2\sigma_X^2+(1-a)^2\sigma_Y^2$ |
+
+: Speciální případy lineární kombinace dvou veličin {#tbl-lin-kombinace-dvou}
+
+::: {.callout-note .priklad}
+## Příklad: cesta do práce
+Tramvaj jede v průměru $20$ minut ($\sigma=3$), metro $15$ minut ($\sigma=4$), doby jsou nezávislé. Celková doba má průměr $20+15=35$ minut a $\sigma^2=9+16=25$, tedy $\sigma=5$ minut (ne $3+4=7$). Kdyby zpoždění tramvaje zdržovalo i přestup na metro (kladná souvislost), byla by $\sigma$ větší než $5$.
+:::
+
+::: {.callout-warning}
+## Pozor: stačí nekorelovanost, nezávislost není potřeba
+Rozptyly se sčítají, kdykoli je kovariance nulová. Veličiny přitom nemusí být nezávislé. Je-li $X$ rovnoměrně rozloženo na hodnotách $-1$, $0$ a $1$ a $Y=X^2$, je $Y$ veličinou $X$ plně určeno, ale kovariance je nula. Skutečně $\operatorname{Var}(X)=\frac23$, $\operatorname{Var}(Y)=\frac29$ a $\operatorname{Var}(X+Y)=\frac89=\frac23+\frac29$. Kovariance zachycuje jen **lineární** souvislost.
+:::
+
+## Vážený průměr dvou měření
+
+Dvěma přístroji měříme stejnou veličinu: první měří s chybou $\sigma_X$ (výsledek $X$), druhý s chybou $\sigma_Y$ (výsledek $Y$). Který výsledek použít, nebo jak je zkombinovat? Vážený průměr $Z=a\,X+(1-a)\,Y$ je lineární kombinace s vahami $a$ a $b=1-a$ a dává větší váhu jednomu z nich. Chyby obou přístrojů spolu mohou souviset, což vyjadřuje korelace $\rho$ (viz kapitola o [dvou veličinách](056-prst-dve-veliciny.qmd)); u nekorelovaných (například nezávislých) chyb je $\rho=0$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Křivka je směrodatná odchylka kombinace v závislosti na váze $a$. Zkuste najít její minimum: leží **uvnitř** intervalu $\langle 0,1\rangle$ a je pod oběma jednotlivými chybami, když jsou chyby málo korelované. Kombinace dvou měření je tedy přesnější než kterékoli z nich. Optimum dává víc váhy přesnějšímu přístroji.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 cols-2
+viewof s1_6 = Inputs.range([0.5, 3], {step: 0.1, value: 2, label: html`σ<sub>X</sub> (1. přístroj)`})
+viewof s2_6 = Inputs.range([0.5, 3], {step: 0.1, value: 1, label: html`σ<sub>Y</sub> (2. přístroj)`})
+viewof rhoD6 = Inputs.range([-0.9, 0.9], {step: 0.05, value: 0, label: "ρ (korelace)"})
+viewof c6 = Inputs.range([-0.5, 1.5], {step: 0.01, value: 0.5, label: "a (váha 1.)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-320
+{
+  const v = (c) => c * c * s1_6 ** 2 + (1 - c) ** 2 * s2_6 ** 2 + 2 * c * (1 - c) * rhoD6 * s1_6 * s2_6;
+  const sd = (c) => Math.sqrt(v(c));
+  const den = s1_6 ** 2 + s2_6 ** 2 - 2 * rhoD6 * s1_6 * s2_6;
+  const cOpt = (s2_6 ** 2 - rhoD6 * s1_6 * s2_6) / den;
+  const xs = d3.range(-0.5, 1.5001, 0.01);
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 50,
+    x: {domain: [-0.5, 1.5], label: "váha a (1. přístroj)"},
+    y: {grid: true, label: "σ kombinace", domain: [0, d3.max(xs, sd) * 1.05]},
+    marks: [
+      Plot.line(xs, {x: (c) => c, y: sd, stroke: C.accent, strokeWidth: 2}),
+      Plot.ruleX([0, 1], {stroke: C.contextLight, strokeDasharray: "4,3"}),
+      Plot.dot([{c: 0, s: s2_6}, {c: 1, s: s1_6}], {x: "c", y: "s", r: 5, fill: C.context}),
+      Plot.text([{c: 0, s: s2_6}, {c: 1, s: s1_6}], {x: "c", y: "s", text: ["jen 2. přístroj", "jen 1. přístroj"], dy: -12, fill: C.context}),
+      Plot.dot([{c: cOpt, s: sd(cOpt)}], {x: "c", y: "s", r: 5, fill: C.text}),
+      Plot.dot([{c: c6, s: sd(c6)}], {x: "c", y: "s", r: 8, fill: C.primary})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">Pro a = ${cz6(c6)} je σ = <b>${cz6(sd(c6), 3)}</b>
+    (1. přístroj samostatně ${cz6(s1_6)}, 2. samostatně ${cz6(s2_6)}). Nejmenší možná σ = ${cz6(sd(cOpt), 3)} pro a = ${cz6(cOpt, 3)} (tmavá tečka, modrá je vaše volba a).</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$$\sigma_Z^2=a^2\sigma_X^2+(1-a)^2\sigma_Y^2+2a(1-a)\,\rho\,\sigma_X\sigma_Y.$$
+Průměr zůstává stejný. Pro $\rho=0$ jsou nejlepší váhy úměrné $1/\sigma^2$ obou přístrojů, přesnější přístroj má větší váhu.
+:::
+
+Zobecnění na více než dvě veličiny a průměr z mnoha pozorování patří do kapitoly o [součtech a průměrech z mnoha pozorování](058-prst-soucty-a-prumery.qmd).
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Průměr a rozptyl souboru dat:** `=PRŮMĚR(A1:A100)`, `=VAR.P(A1:A100)` (populační), `=VAR.S(A1:A100)` (výběrový)
+* **Korelace dvou sloupců:** `=CORREL(A1:A100; B1:B100)`, kovariance `=KOVARIANCE.P(A1:A100; B1:B100)`
+* **Rozptyl součtu** dvou sloupců si ověříte jako `=VAR.P(A1:A100+B1:B100)` (maticový vzorec) a porovnáním se vzorcem $\sigma_X^2+\sigma_Y^2+2\rho\sigma_X\sigma_Y$.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+kviz([
+  {"zadani": "Dotazník měří spokojenost na škále 1 až 10 s průměrem 6 a směrodatnou odchylkou 2. Odpovědi se převedou vzorcem Y = 5X − 5."},
+  {"q": "Průměr Y", "options": ["25", "30", "5"], "correct": 0, "why": "5 · 6 − 5 = 25."},
+  {"q": "Směrodatná odchylka Y", "options": ["2", "10", "25"], "correct": 1, "why": "|a| · σ = 5 · 2. Posun −5 směrodatnou odchylku nemění."},
+  {"q": "Z-skór odpovědi 8", "options": ["1", "2", "0,5"], "correct": 0, "why": "(8 − 6) / 2 = 1."},
+  {"zadani": "Cesta do práce: tramvaj trvá v průměru 20 minut (σ = 3), metro 15 minut (σ = 4), doby jsou nezávislé."},
+  {"q": "Průměrná doba celé cesty", "options": ["35 minut", "5 minut", "300 minut"], "correct": 0, "why": "Průměr součtu je součet průměrů."},
+  {"q": "Směrodatná odchylka celé cesty", "options": ["5 minut", "7 minut", "25 minut"], "correct": 0, "why": "σ² = 9 + 16 = 25, σ = √25 = 5."},
+  {"q": "Doby by spolu kladně souvisely (tramvaj se zpozdí a metro také). Směrodatná odchylka celé cesty by byla", "options": ["větší než 5", "menší než 5", "stejná, 5"], "correct": 0, "why": "Kladná souvislost přidává člen 2ρσXσY, takže rozptyl je větší než součet rozptylů."},
+  {"q": "Rozptyl rozdílu dob (tramvaj − metro)", "options": ["25", "7", "1"], "correct": 0, "why": "U nezávislých veličin se rozptyly sčítají i při odečítání."},
+  {"zadani": "Veličiny X a Y jsou nezávislé, μX = 3, σX = 1, μY = 5, σY = 2. Vytvoříme Z = 2X − Y."},
+  {"q": "Průměr Z", "options": ["1", "11", "−1"], "correct": 0, "why": "2 · 3 − 5 = 1."},
+  {"q": "Rozptyl Z", "options": ["8", "0", "2"], "correct": 0, "why": "2² · 1 + (−1)² · 4 = 4 + 4 = 8. Mínus u Y rozptyl nesnižuje."},
+  {"zadani": "Veličinu měří dva nezávislé přístroje se směrodatnými odchylkami σX = 2 a σY = 1. Měření se zkombinuje váženým průměrem Z = aX + (1 − a)Y."},
+  {"q": "Optimální váha 1. (méně přesného) přístroje", "options": ["0,2", "0,5", "0,8"], "correct": 0, "why": "σY² / (σX² + σY²) = 1 / 5."},
+  {"q": "Směrodatná odchylka takového průměru je", "options": ["menší než obě σ", "mezi 1 a 2", "větší než 2"], "correct": 0, "why": "√(0,2² · 4 + 0,8² · 1) = √0,8 ≈ 0,89."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Posun a násobek: $\mu_Y=a\mu_X+b$, $\sigma_Y=|a|\sigma_X$, $\sigma_Y^2=a^2\sigma_X^2$; posun mění jen polohu, násobek šířku
+- Dvě veličiny $Z=aX+bY$: $\mu_Z=a\mu_X+b\mu_Y$ vždy, $\sigma_Z^2=a^2\sigma_X^2+b^2\sigma_Y^2+2ab\rho\sigma_X\sigma_Y$
+- U nekorelovaných veličin (tedy i nezávislých) se rozptyly sčítají (i pro rozdíl); směrodatné odchylky se skládají jako odvěsny pravoúhlého trojúhelníku (Pythagorova věta)
+- Vážený průměr $aX+(1-a)Y$ dvou měření může být přesnější než kterékoli z nich, optimální váhy dávají víc váhy přesnějšímu
+:::

@@ -80,6 +80,8 @@ Dvě až tři věty o tom, čím se proslavil.
 
 ## Terminologie: nezávislost, nekorelovanost, souvislost
 
+- **Nepoužívat „zvon“, „zvonovitá křivka“** (v češtině se téměř nepoužívá). Psát „normální rozdělení“, „Gaussova křivka“, „tvar normálního rozdělení“.
+
 - **Nezávislé** se píše jen tam, kde platí $P(A\cap B)=P(A)\,P(B)$, u veličin $p(x,y)=p(x)\,p(y)$ (žádná souvislost jakéhokoli tvaru).
 - **Nekorelované** znamená $\rho=0$, tedy $\operatorname{Cov}(X,Y)=0$: žádná **lineární** souvislost. Nezávislé veličiny jsou nekorelované, obráceně ne
   (příklad $Y=X^2$ se symetrickým $X$). U společně normálních veličin jsou oba pojmy totéž.

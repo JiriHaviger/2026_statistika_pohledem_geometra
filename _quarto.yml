@@ -30,13 +30,10 @@ book:
         - 01-pravdepodobnost/04-prst-diskretni.qmd
         - 01-pravdepodobnost/05-prst-spojita-rozdeleni.qmd
         - 01-pravdepodobnost/055-prst-spojita-typicka.qmd
-    - part: "**Deskriptivní statistika**"
-      chapters:
-        - 02-statistika/01-typy-promennych.qmd
-        - 02-statistika/02-deskriptivni-statistiky-momenty.qmd
-        - 02-statistika/03-aritmetika-dat.qmd
-        - 02-statistika/04-deskriptivy-z-tabulky.qmd
-        - 02-statistika/05-analyza-rozptylu-geometricky.qmd
+        - 01-pravdepodobnost/056-prst-dve-veliciny.qmd
+        - 01-pravdepodobnost/057-prst-linearni-kombinace-dvou.qmd
+        - 01-pravdepodobnost/058-prst-soucty-a-prumery.qmd
+        - 01-pravdepodobnost/059-prst-limitni-vety.qmd
 
 
 format:

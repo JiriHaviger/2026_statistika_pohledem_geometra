@@ -221,7 +221,7 @@ Každý další typ „umí“ všechno, co předchozí, a něco navíc.
 Průměr pořadí v závodě nebo průměr krevních skupin nemá smysl, i když počítač ochotně vypočítá číslo.
 :::
 
-Jednotlivé statistiky (modus, medián, průměr, rozptyl) jsou stručně popsané v [kapitole o deskriptivních statistikách](../02-statistika/01-typy-promennych.qmd). Zde stačí vědět, že vyšší typ proměnné jich dovoluje víc než nižší.
+Jednotlivé statistiky (modus, medián, průměr, rozptyl) jsou stručně popsané v deskriptivní statistice. Zde stačí vědět, že vyšší typ proměnné jich dovoluje víc než nižší.
 
 ## Popisná statistika z dat: tabulka četností
 
