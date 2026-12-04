@@ -1,12 +1,27 @@
-<!-- Fragment pro all_geom.qmd -->
-
-# Obraz po vrstvách: singulární rozklad a nejlepší zjednodušení {#sec-mat-09}
+---
+title: "Obraz po vrstvách: singulární rozklad a nejlepší zjednodušení"
+---
 
 Když se podíváte na fotografii, rozeznáte tvář i v rozmazaném náhledu: hlavní tvary jsou dohromady jen několik vrstev a jemné detaily jen dolaďují. Totéž umí matematika s každou tabulkou čísel. Singulární rozklad ji rozdělí na vrstvy seřazené podle důležitosti, a když necháme jen několik prvních, dostaneme nejlepší možné zjednodušení. Na tom stojí analýza hlavních komponent, faktorová analýza i komprese dat.
 
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
 ## Matice jako součet jednoduchých vrstev
 
-Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcová šipka krát řádková šipka krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
+Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcový vektor krát řádkový vektor krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
 
 ## Kolik vrstev stačí
 
@@ -16,13 +31,11 @@ Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof k_m09 = Inputs.range([1, 8], {step: 1, value: 2, label: "k (počet vrstev)"})
 ```
 
 ```{ojs}
-//| echo: false
 // obrázek 16 × 16 (úsměv) a jeho singulární rozklad jednostranným Jacobiho algoritmem
 smile_m09 = {
   const n = 16;
@@ -67,7 +80,6 @@ svd_m09 = {
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const k = k_m09, {U, S, V} = svd_m09, n = 16;
@@ -133,7 +145,6 @@ Francouzský matematik. V roce 1874 patřil k těm, kdo nezávisle objevili sing
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
   {"q": "První vrstva singulárního rozkladu je", "options": ["nejsilnější a zachycuje hlavní strukturu", "nejslabší", "průměr tabulky"], "correct": 0, "why": "Singulární čísla jsou seřazena sestupně a první vrstva je nejsilnější."},
   {"q": "Singulární čísla jsou 5, 3, 1. Podíl energie první vrstvy je", "options": ["25/35 ≈ 71 %", "5/9 ≈ 56 %", "5/3 ≈ 167 %"], "correct": 0, "why": "Energie je součet čtverců: 25 + 9 + 1 = 35, první vrstva 25/35."},

@@ -11,11 +11,11 @@ const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 const sn = (v) => (Math.abs(v) < 5e-9 ? 0 : v);
 
 // =====================================================================================
-// corr: dvě veličiny jako šipky, σ_X = 3, σ_Y = 4, ρ = 0,6 (pravoúhlý trojúhelník 3-4-5)
+// corr: dvě veličiny jako vektory, σ_X = 3, σ_Y = 4, ρ = 0,6 (pravoúhlý trojúhelník 3-4-5)
 // =====================================================================================
 export const corrScenes = [
-  {title: "Veličiny jsou šipky", cap: "Od každého pozorování odečteme průměr: odchylky tvoří vektor. Jeho délka je směrodatná odchylka.", dur: 7},
-  {title: "Korelace je kosinus úhlu", cap: "Jak se šipka Y otáčí vzhledem k X, mění se korelace: stejný směr +1, kolmé 0, opačný −1.", dur: 14},
+  {title: "Veličiny jsou vektory", cap: "Od každého pozorování odečteme průměr: odchylky tvoří vektor. Jeho délka je směrodatná odchylka.", dur: 7},
+  {title: "Korelace je kosinus úhlu", cap: "Jak se vektor Y otáčí vzhledem k X, mění se korelace: stejný směr +1, kolmé 0, opačný −1.", dur: 14},
   {title: "Předpověď je kolmý průmět", cap: "Nejlepší lineární předpověď Y z X je bod na přímce X nejblíž k Y, tedy patní bod kolmice.", dur: 9},
   {title: "Pythagorova věta pro rozptyl", cap: "Rozptyl Y se rozpadne na rozptyl předpovědi a rozptyl chyby: čtverce nad stranami pravoúhlého trojúhelníku.", dur: 11},
   {title: "Co z obrázku plyne", cap: "Úhel řekne všechno o lineární souvislosti, ale jen o ní.", dur: 11}
@@ -49,9 +49,9 @@ export function corrDraw(K, scene, t, P) {
     rich(["Y"], Y[0] + 8, Y[1] - 8, 22, PAL.mute, "left", P(0, 0.65, 0.8));
     rich(["σ", "_X", " = 3"], O[0] + sX * kk / 2, O[1] + 30, 18, PAL.blue, "center", P(0, 0.45, 0.6));
     rich(["σ", "_Y", " = 4"], (O[0] + Y[0]) / 2 - 36, (O[1] + Y[1]) / 2, 18, PAL.mute, "right", P(0, 0.75, 0.9));
-    text("délka šipky = směrodatná odchylka", 520, 220, 19, PAL.fg, "left", "normal", P(0, 0.6, 0.8));
+    text("délka vektoru = směrodatná odchylka", 520, 220, 19, PAL.fg, "left", "normal", P(0, 0.6, 0.8));
     text("rozptyl = čtverec délky", 520, 252, 19, PAL.fg, "left", "normal", P(0, 0.7, 0.9));
-    text("nulová šipka = žádné kolísání", 520, 284, 19, PAL.mute, "left", "normal", P(0, 0.8, 0.95));
+    text("nulový vektor = žádné kolísání", 520, 284, 19, PAL.mute, "left", "normal", P(0, 0.8, 0.95));
     return;
   }
   if (scene === 1) {
@@ -130,7 +130,7 @@ export function corrDraw(K, scene, t, P) {
     arrow(c, [c[0], c[1] - 160], PAL.mute, 5, a2);
     rightAngle(c, [1, 0], [0, -1], 16, PAL.fg, a2);
     rich(["ρ = 0"], 470, 292, 24, PAL.fg, "left", a2);
-    text("kolmé šipky: průmět je nulový, přímka X o Y nic neříká", 470, 324, 17, PAL.fg, "left", "normal", a2);
+    text("kolmé vektory: průmět je nulový, přímka X o Y nic neříká", 470, 324, 17, PAL.fg, "left", "normal", a2);
     rich(["kolmé ≠ nezávislé"], 80, 470, 24, PAL.warn, "left", a3);
     text("Úhel měří jen přímkovou souvislost. Například Y = X² je při souměrném X kolmé na X, a přitom je X plně určeno.", 80, 502, 16, PAL.fg, "left", "normal", a3);
   }
@@ -243,9 +243,9 @@ export function dfDraw(K, scene, t, P) {
 // sum: kolmé vektory délky σ = 1; součet a průměr
 // =====================================================================================
 export const sumScenes = [
-  {title: "Nezávislé veličiny jsou kolmé šipky", cap: "Tři nekorelované veličiny se směrodatnou odchylkou σ: tři navzájem kolmé šipky stejné délky, hrany krychle.", dur: 8},
+  {title: "Nezávislé veličiny jsou kolmé vektory", cap: "Tři nekorelované veličiny se směrodatnou odchylkou σ: tři navzájem kolmé vektory stejné délky, hrany krychle.", dur: 8},
   {title: "Součet je úhlopříčka", cap: "Pythagorova věta dvakrát: nejdřív úhlopříčka podstavy √2 σ, potom prostorová úhlopříčka √3 σ.", dur: 11},
-  {title: "Součet n veličin roste jen jako √n", cap: "Kdyby šipky mířily stejným směrem, součet by měl délku nσ. Kolmé šipky dávají jen σ√n.", dur: 11},
+  {title: "Součet n veličin roste jen jako √n", cap: "Kdyby vektory mířily stejným směrem, součet by měl délku nσ. Kolmé vektory dávají jen σ√n.", dur: 11},
   {title: "Průměr je zkrácený součet", cap: "Průměr tří veličin je součet vydělený třemi: úhlopříčka zkrácená na třetinu, délky σ/√3, tedy kratší než jedna veličina.", dur: 10},
   {title: "Čtyřikrát přesnější průměr", cap: "Délka průměru σ/√n klesá pomalu: čtvrtinu směrodatné odchylky dostaneme až u šestnácti veličin.", dur: 10}
 ];
@@ -278,7 +278,7 @@ export function sumDraw(K, scene, t, P) {
       const q = pr(v);
       rich(["X", "_" + (i + 1)], q[0] + 12, q[1] + 6, 22, PAL.blue, "left", P(0, 0.3 + i * 0.18, 0.5 + i * 0.18));
     });
-    text("každá šipka má délku σ (zde 1)", 920, 480, 16, PAL.mute, "right", "normal", P(0, 0.7, 0.9));
+    text("každý vektor má délku σ (zde 1)", 920, 480, 16, PAL.mute, "right", "normal", P(0, 0.7, 0.9));
     text("pravé úhly = nulová korelace", 920, 504, 16, PAL.mute, "right", "normal", P(0, 0.8, 0.95));
     return;
   }
@@ -298,13 +298,13 @@ export function sumDraw(K, scene, t, P) {
     const {X, Yv} = chart(140, 150, 860, 450, 16, 16, [0, 4, 8, 12, 16], [0, 4, 8, 12, 16], "počet veličin n", "délka součtu (v násobcích σ)");
     const p = P(2, 0.1, 0.55);
     const ns = Array.from({length: 161}, (_, i) => i / 10 * p * 1);
-    // rovnoběžné šipky: nσ
+    // rovnoběžné vektory: nσ
     line(X(0), Yv(0), X(16 * p), Yv(16 * p), PAL.mute, 2.5, [7, 5]);
-    // kolmé šipky: σ√n
+    // kolmé vektory: σ√n
     ctx.save(); ctx.strokeStyle = PAL.blue; ctx.lineWidth = 3.5; ctx.beginPath();
     ns.forEach((v, i) => { const x = X(Math.min(v * 16 / 16, 16)), y = Yv(Math.sqrt(Math.min(v, 16))); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
-    text("rovnoběžné šipky: nσ", X(7.6), Yv(13.4), 17, PAL.mute, "left", "normal", P(2, 0.35, 0.55));
-    rich(["kolmé šipky: σ", "√n"], X(10), Yv(5.1), 19, PAL.blue, "left", P(2, 0.4, 0.6));
+    text("rovnoběžné vektory: nσ", X(7.6), Yv(13.4), 17, PAL.mute, "left", "normal", P(2, 0.35, 0.55));
+    rich(["kolmé vektory: σ", "√n"], X(10), Yv(5.1), 19, PAL.blue, "left", P(2, 0.4, 0.6));
     const a2 = P(2, 0.62, 0.85);
     [[3, "3 veličiny: 3 σ proti 1,73 σ"], [9, "9 veličin: 9 σ proti 3 σ"]].forEach(([n, lab], i) => {
       const xs = X(n);

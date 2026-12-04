@@ -1,0 +1,111 @@
+---
+title: "Vektory, souřadnice a lineární kombinace"
+---
+
+Představte si, že jdete ze startu dvěma pokyny: „dva kroky vpřed a jeden vpravo“ a „jeden vzad a dva vpravo“. Můžete každý pokyn opakovat několikrát, zrušit ho, nebo ho obrátit. Kam se tak dostanete? Odpověď je celý obsah této kapitoly: z pár základních vektorů lze skládáním dostat celé množiny bodů, a to je základ všech součtů, průměrů a vážených průměrů ve statistice.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Vektor je seznam čísel
+
+Šipka z počátku do bodu $(x,y)$ je obrázek [vektoru]{.highlight-term}. Vektor samotný je seznam čísel, souřadnic, a ten se dá přenést do libovolného počtu rozměrů: vektor s osmnácti souřadnicemi je osmnáct čísel. Zapisuje se do sloupce, například $\mathbf u=\begin{pmatrix}2\\1\end{pmatrix}$. S vektory se dají dělat dvě základní operace. **Sčítání** skládá vektory za sebou: souřadnice se sečtou. **Násobení číslem** vektor natáhne, zkrátí, případně obrátí. Všechno ostatní se z těchto dvou operací odvodí.
+
+## Lineární kombinace: skládání vektorů
+
+Pokud máme vektory $\mathbf u$ a $\mathbf v$ a čísla $a$ a $b$, nazývá se výraz $a\mathbf u+b\mathbf v$ [lineární kombinace]{.highlight-term}. Čísla $a$ a $b$ jsou váhy. Lineární kombinace dvou vektorů v rovině vyplní celou rovinu, pokud nemíří stejným směrem. Tak se dostane každý bod. Součet $\mathbf u+\mathbf v$, rozdíl $\mathbf u-\mathbf v$ i průměr $\frac12\mathbf u+\frac12\mathbf v$ jsou jen speciální volby vah.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrý vektor je $\mathbf u=\begin{pmatrix}2\\1\end{pmatrix}$ a šedý $\mathbf v=\begin{pmatrix}-1\\2\end{pmatrix}$. Posuvníky $a$ a $b$ nastavují váhy: oranžový vektor je jejich lineární kombinace $a\mathbf u+b\mathbf v$, čárkované strany doplňují rovnoběžník. Světlé body jsou všechny kombinace s celočíselnými vahami. Zkuste $a=b=1$ (součet), $a=1$ a $b=-1$ (rozdíl) a $a=b=0{,}5$ (průměr, střed úsečky mezi koncovými body).
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof a_m01 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "a (váha u)"})
+viewof b_m01 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "b (váha v)"})
+```
+
+```{ojs}
+//| classes: rez-420
+{
+  const u = [2, 1], v = [-1, 2], a = a_m01, b = b_m01;
+  const au = [a * u[0], a * u[1]], bv = [b * v[0], b * v[1]], s = [au[0] + bv[0], au[1] + bv[1]];
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const lattice = d3.cross(d3.range(-3, 4), d3.range(-3, 4)).map(([i, j]) => ({x: i * u[0] + j * v[0], y: i * u[1] + j * v[1]}));
+  const lim = 8;
+  const plot = Plot.plot({
+    width: Math.min(width - 220, 520), height: Math.min(width - 220, 520) * 0.85, style: plotStyle, marginLeft: 40, aspectRatio: 1,
+    x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
+    marks: [
+      Plot.dot(lattice, {x: "x", y: "y", r: 3, fill: C.contextLight}),
+      seg([0, 0], u, C.primary, 3), seg([0, 0], v, C.context, 3),
+      seg(au, s, C.contextLight, 1.5, "4,4"), seg(bv, s, C.contextLight, 1.5, "4,4"),
+      seg([0, 0], s, C.accent, 4),
+      Plot.dot([s], {x: (d) => d[0], y: (d) => d[1], r: 6, fill: C.accent})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
+    <div style="font-size:15px;min-width:200px">
+      <div>${cz(a, 1)} · ${vec(u, 0)} + ${cz(b, 1)} · ${vec(v, 0)}</div>
+      <div style="margin-top:10px">= ${vec(s, 1)}</div>
+      <div style="margin-top:10px">délka výsledku ${cz(Math.hypot(s[0], s[1]), 2)}</div>
+    </div></div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Lineární kombinace je skládání vektorů s vahami: násobíme čísly a sčítáme. Množina všech lineárních kombinací daných vektorů je [lineární prostor]{.highlight-term} (podprostor): pro jeden vektor přímka, pro dva nesouběžné vektory rovina, a tak dál.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: průměr jako lineární kombinace
+Průměr tří pozorování $x_1$, $x_2$, $x_3$ je lineární kombinace tří souřadnicových vektorů s vahami $\frac13$: bod, jehož každá souřadnice je násobkem $x_i$. Vážený průměr dvou měření s váhami $0{,}2$ a $0{,}8$ je lineární kombinace dvou veličin. Rozptyl takové kombinace, tedy délku výsledného vektoru, počítáme v dalších kapitolách pomocí délek a úhlů.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/grassmann.jpg)
+
+**Hermann Grassmann**
+*1809 – 1877, Štětín*
+
+Německý matematik a učitel. Jako první promyslel obecný pojem lineárního prostoru s libovolným počtem rozměrů, kdy se s vektory počítá bez ohledu na to, zda je jich v prostoru tři nebo třicet.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {"zadani": "Vektory u = (2; 1) a v = (−1; 2)."},
+  {"q": "Součet u + v je", "options": ["(1; 3)", "(3; −1)", "(−2; 2)"], "correct": 0, "why": "Sčítají se souřadnice: (2 − 1; 1 + 2) = (1; 3)."},
+  {"q": "Průměr ½u + ½v je", "options": ["(1; 3)", "(0,5; 1,5)", "(1,5; 0,5)"], "correct": 1, "why": "Polovina součtu: (0,5; 1,5), střed úsečky mezi koncovými body."},
+  {"q": "Co vyplní všechny lineární kombinace dvou vektorů, které nemíří stejným směrem?", "options": ["přímku", "celou rovinu", "jediný bod"], "correct": 1, "why": "Dvěma nesouběžnými směry se dá dosáhnout každý bod roviny."},
+  {"q": "Rozdíl u − v je lineární kombinace s vahami", "options": ["a = 1, b = 1", "a = 1, b = −1", "a = −1, b = −1"], "correct": 1, "why": "u − v = 1·u + (−1)·v."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Vektor je seznam čísel (souřadnic), jeho obrázkem je šipka; vektory se sčítají a násobí číslem
+- Lineární kombinace skládá vektory s vahami; součet, rozdíl a průměr jsou její speciální případy
+- Všechny lineární kombinace daných vektorů tvoří lineární prostor: přímku, rovinu a dál podprostor větší dimenze
+:::

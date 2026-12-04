@@ -1,24 +1,38 @@
-<!-- Fragment pro all_geom.qmd -->
-
-# Kolmost a nejbližší bod na přímce {#sec-mat-05}
+---
+title: "Kolmost a nejbližší bod na přímce"
+---
 
 Stojíte u silnice a chcete se k ní dostat nejkratší cestou. Kam půjdete? Kolmo. Je to jedna z nejstarších geometrických úloh a zároveň základ regrese: „předpověď“ je nejbližší bod na přímce a „chyba“ je kolmá vzdálenost od ní. Tato kapitola ukazuje, jak se tento bod najde jediným dělením a proč se při tom zachovává Pythagorova věta.
 
-## Kolmé šipky
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
 
-Dvě šipky jsou [kolmé]{.highlight-term}, pokud svírají pravý úhel, tedy pokud je jejich skalární součin nulový. Pro kolmé šipky platí Pythagorova věta v obecném počtu rozměrů: čtverec délky součtu je součet čtverců délek. Pro ostatní šipky se musí přidat člen, který kosinus úhlu popisuje (kosinová věta). Proto jsou kolmé složky tak pohodlné: jejich čtverce se prostě sčítají.
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Kolmé vektory
+
+Dva vektory jsou [kolmé]{.highlight-term}, pokud svírají pravý úhel, tedy pokud je jejich skalární součin nulový. Pro kolmé vektory platí Pythagorova věta v obecném počtu rozměrů: čtverec délky součtu je součet čtverců délek. Pro ostatní vektory se musí přidat člen, který kosinus úhlu popisuje (kosinová věta). Proto jsou kolmé složky tak pohodlné: jejich čtverce se prostě sčítají.
 
 ## Nejbližší bod na přímce
 
-Mějme přímku s pevným směrem $\mathbf a$ a šipku $\mathbf y$ mimo ni. [Kolmý průmět]{.highlight-term} $\mathbf y$ na přímku je bod přímky nejblíž k $\mathbf y$ a dostane se jediným dělením: násobek $\mathbf a$ s koeficientem **skalární součin $\mathbf a\cdot\mathbf y$ děleno čtverec délky $\mathbf a$**. Zbytek, $\mathbf y$ minus průmět, je kolmý na přímku. Šipka $\mathbf y$ se tak rozpadla na dvě kolmé složky, a platí pro ně Pythagorova věta.
+Mějme přímku s pevným směrem $\mathbf a$ a vektor $\mathbf y$ mimo ni. [Kolmý průmět]{.highlight-term} $\mathbf y$ na přímku je bod přímky nejblíž k $\mathbf y$ a dostane se jediným dělením: násobek $\mathbf a$ s koeficientem **skalární součin $\mathbf a\cdot\mathbf y$ děleno čtverec délky $\mathbf a$**. Zbytek, $\mathbf y$ minus průmět, je kolmý na přímku. Vektor $\mathbf y$ se tak rozpadla na dvě kolmé složky, a platí pro ně Pythagorova věta.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Šedá šipka je bod $\mathbf y$, modrá přímka má směr nastavený úhlem. Oranžová úsečka je kolmý průmět $\mathbf y$ na přímku (nejbližší bod), čárkovaná úsečka je zbytek $\mathbf e$, který je k přímce kolmý. Pod grafem je Pythagorova věta v číslech. Otáčejte přímkou: průmět je nejdelší, když přímka míří k bodu, a zmizí, když je kolmá na $\mathbf y$.
+Šedý vektor je bod $\mathbf y$, modrá přímka má směr nastavený úhlem. Oranžová úsečka je kolmý průmět $\mathbf y$ na přímku (nejbližší bod), čárkovaná úsečka je zbytek $\mathbf e$, který je k přímce kolmý. Pod grafem je Pythagorova věta v číslech. Otáčejte přímkou: průmět je nejdelší, když přímka míří k bodu, a zmizí, když je kolmá na $\mathbf y$.
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-3 cols-2
 viewof yx_m05 = Inputs.range([0.5, 5], {step: 0.1, value: 3.5, label: "y, 1. souřadnice"})
 viewof yy_m05 = Inputs.range([0.5, 5], {step: 0.1, value: 2.5, label: "y, 2. souřadnice"})
@@ -26,7 +40,6 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-420
 {
   const y = [yx_m05, yy_m05], ph = ph_m05 * Math.PI / 180;
@@ -36,7 +49,7 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
   const seg = (a, b, stroke, w, dash) => Plot.link([{x1: a[0], y1: a[1], x2: b[0], y2: b[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const L = 7, n2 = (v) => v[0] * v[0] + v[1] * v[1];
   const plot = Plot.plot({
-    width: Math.min(width, 540), height: Math.min(width, 540) * 0.8, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    width: Math.min(width - 270, 480), height: Math.min(width - 270, 480) * 0.85, style: plotStyle, marginLeft: 20, aspectRatio: 1,
     x: {domain: [-3, 6], axis: null}, y: {domain: [-3, 6], axis: null},
     marks: [
       seg([-L * u[0], -L * u[1]], [L * u[0], L * u[1]], C.primary, 3),
@@ -47,15 +60,18 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:5.4em">Průmět = (a·y / a·a) · a, zde délka průmětu <b>${cz(Math.abs(k), 2)}</b>, délka zbytku e <b>${cz(Math.sqrt(n2(e)), 2)}</b>.<br>
-    Pythagorova věta: |y|² = ${cz(n2(y), 2)} = |průmět|² + |e|² = ${cz(n2(p), 2)} + ${cz(n2(e), 2)}.
-    Skalární součin e·směr přímky = ${cz(e[0] * u[0] + e[1] * u[1], 3)} (nulový: kolmost).</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
+    <div style="font-size:15px;min-width:250px">
+      <div>y = ${vec(y, 1)}, průmět = ${vec(p, 2)}, zbytek e = ${vec(e, 2)}</div>
+      <div style="margin-top:10px">|y|² = ${cz(n2(y), 2)} = |průmět|² + |e|² = ${cz(n2(p), 2)} + ${cz(n2(e), 2)}</div>
+      <div style="margin-top:8px">e · směr přímky = ${cz(e[0] * u[0] + e[1] * u[1], 3)} (nulový: kolmost)</div>
+    </div></div>`;
 }
 ```
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Kolmý průmět šipky $\mathbf y$ na přímku se směrem $\mathbf a$ je násobek $\mathbf a$ s koeficientem $\dfrac{\mathbf a\cdot\mathbf y}{\mathbf a\cdot\mathbf a}$. Je to nejbližší bod přímky k $\mathbf y$, zbytek je k přímce kolmý a pro obě složky platí Pythagorova věta.
+Kolmý průmět vektoru $\mathbf y$ na přímku se směrem $\mathbf a$ je násobek $\mathbf a$ s koeficientem $\dfrac{\mathbf a\cdot\mathbf y}{\mathbf a\cdot\mathbf a}$. Je to nejbližší bod přímky k $\mathbf y$, zbytek je k přímce kolmý a pro obě složky platí Pythagorova věta.
 :::
 
 ::: {.callout-note .priklad}
@@ -89,10 +105,9 @@ e = y - p                          # odchylky, a @ e == 0
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
   {"q": "Vektory (2; 1) a (−1; 2) jsou", "options": ["kolmé", "rovnoběžné", "stejně dlouhé, ale ne kolmé"], "correct": 0, "why": "Skalární součin je 2·(−1) + 1·2 = 0, tedy kolmé."},
-  {"zadani": "Šipka y = (3; 4) se promítá na přímku se směrem a = (1; 0)."},
+  {"zadani": "Vektor y = (3; 4) se promítá na přímku se směrem a = (1; 0)."},
   {"q": "Průmět y na přímku je", "options": ["(3; 0)", "(0; 4)", "(3; 4)"], "correct": 0, "why": "(a·y)/(a·a) · a = 3/1 · (1; 0) = (3; 0)."},
   {"q": "Zbytek y − průmět je", "options": ["(0; 4)", "(3; 0)", "(−3; 4)"], "correct": 0, "why": "(3; 4) − (3; 0) = (0; 4), kolmé na (1; 0)."},
   {"q": "Čtverce délek průmětu a zbytku se sečtou na", "options": ["25", "7", "49"], "correct": 0, "why": "9 + 16 = 25 = |y|². Pythagorova věta."}
@@ -102,7 +117,7 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Šipky jsou kolmé, když je jejich skalární součin nula; pro kolmé šipky platí Pythagorova věta
+- Vektory jsou kolmé, když je jejich skalární součin nula; pro kolmé vektory platí Pythagorova věta
 - Kolmý průmět na přímku je nejbližší bod přímky: násobek směru s koeficientem (skalární součin děleno čtverec délky)
 - Průměr je průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé zbytky
 :::

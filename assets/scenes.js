@@ -82,9 +82,24 @@ export function makeKit(ctx, SANS) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = w;
     ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1, a1 < a0); ctx.stroke(); ctx.restore();
   };
+  // matice (nebo sloupcový vektor) s čísly v závorkách; (x, y) je levý horní roh, vrací šířku a výšku
+  const matrix = (rows, x, y, size = 15, col = PAL.fg, alpha = 1, d = 2) => {
+    if (alpha <= 0) return {w: 0, h: 0};
+    const fm = (v) => (typeof v === "number" ? v.toFixed(d).replace(".", ",").replace("-", "−") : String(v));
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.font = `${size}px ${SANS}`; ctx.fillStyle = col; ctx.textAlign = "right";
+    const nc = rows[0].length, gap = 12, pad = 8;
+    const cw = Array.from({length: nc}, (_, j) => Math.max(...rows.map((r) => ctx.measureText(fm(r[j])).width)));
+    const rh = size * 1.4, w = cw.reduce((a, b) => a + b, 0) + gap * (nc - 1) + 2 * pad, h = rows.length * rh + 4;
+    rows.forEach((r, i) => { let cx = x + pad; r.forEach((v, j) => { cx += cw[j]; ctx.fillText(fm(v), cx, y + (i + 1) * rh - 4); cx += gap; }); });
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + 6, y + h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + w - 6, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - 6, y + h); ctx.stroke();
+    ctx.restore();
+    return {w, h};
+  };
   const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  return {ctx, text, rich, line, arrow, dot, rightAngle, poly, arc, unit, mid};
+  return {ctx, text, rich, line, arrow, dot, rightAngle, poly, arc, matrix, unit, mid};
 }
 
 // ortografická projekce 3D bodu: otočení kolem svislé osy (az), sklopení pohledu (el), měřítko k a střed (ox, oy)

@@ -1,8 +1,23 @@
-<!-- Fragment pro all_geom.qmd -->
+---
+title: "Tabulka skalárních součinů: Gramova matice a elipsy"
+---
 
-# Tabulka skalárních součinů: Gramova matice a elipsy {#sec-mat-07}
+Máte tři vektory a chcete znát jejich délky i všechny úhly mezi nimi. Stačí vyplnit jedinou tabulku: na diagonále čtverce délek a mimo ni skalární součiny dvojic. Takové tabulce se říká Gramova matice, a když vektory nahradíme odchylkami veličin od průměru, je to přesně kovarianční matice. Stejná tabulka má druhý význam: určuje, jak se v prostoru měří vzdálenost, a odpovídajícím obrázkem je elipsa.
 
-Máte tři šipky a chcete znát jejich délky i všechny úhly mezi nimi. Stačí vyplnit jedinou tabulku: na diagonále čtverce délek a mimo ni skalární součiny dvojic. Takové tabulce se říká Gramova matice, a když šipky nahradíme odchylkami veličin od průměru, je to přesně kovarianční matice. Stejná tabulka má druhý význam: určuje, jak se v prostoru měří vzdálenost, a odpovídajícím obrázkem je elipsa.
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
 
 ## Tabulka délek a úhlů
 
@@ -10,15 +25,14 @@ Máte tři šipky a chcete znát jejich délky i všechny úhly mezi nimi. Stač
 
 ## Kvadratická forma a elipsa
 
-Matice $A$ definuje [kvadratickou formu]{.highlight-term} $q(\mathbf x)=\mathbf x^\top A\mathbf x$, číslo, které každé šipce přiřadí „čtverec délky v nové míře“. Pro jednotkovou matici je to obyčejný čtverec délky. Množina šipek, pro které je $q(\mathbf x)=1$, je „jednotková kružnice“ nové míry. Pro pozitivně definitní matici je to **elipsa**, pro nedefinitní matici hyperbola. Osy elipsy ukazují, které směry se při měření natahují a které zkracují.
+Matice $A$ definuje [kvadratickou formu]{.highlight-term} $q(\mathbf x)=\mathbf x^\top A\mathbf x$, číslo, které každému vektoru přiřadí „čtverec délky v nové míře“. Pro jednotkovou matici je to obyčejný čtverec délky. Množina vektorů, pro které je $q(\mathbf x)=1$, je „jednotková kružnice“ nové míry. Pro pozitivně definitní matici je to **elipsa**, pro nedefinitní matici hyperbola. Osy elipsy ukazují, které směry se při měření natahují a které zkracují.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Matice $A$ je symetrická, její prvky $a$, $b$ a $c$ nastavujete posuvníky. Modrá křivka je množina šipek s $q(\mathbf x)=1$. Text pod grafem ji pojmenuje: elipsa (pozitivně definitní), hyperbola (nedefinitní) nebo prázdná množina. Zkuste $a=c=1$ a $b=0$ (kružnice, běžná délka) a potom zvětšujte $b$: elipsa se protáhne a při $b\to1$ se rozpadne. Dále zkuste $a=1$, $c=-1$ (hyperbola).
+Matice $A$ je symetrická, její prvky $a$, $b$ a $c$ nastavujete posuvníky. Modrá křivka je množina vektorů s $q(\mathbf x)=1$. Text pod grafem ji pojmenuje: elipsa (pozitivně definitní), hyperbola (nedefinitní) nebo prázdná množina. Zkuste $a=c=1$ a $b=0$ (kružnice, běžná délka) a potom zvětšujte $b$: elipsa se protáhne a při $b\to1$ se rozpadne. Dále zkuste $a=1$, $c=-1$ (hyperbola).
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-3 cols-2
 viewof a_m07 = Inputs.range([-1, 3], {step: 0.1, value: 1.5, label: "a"})
 viewof b_m07 = Inputs.range([-2, 2], {step: 0.1, value: 0.8, label: "b"})
@@ -26,7 +40,6 @@ viewof c_m07 = Inputs.range([-1, 3], {step: 0.1, value: 1, label: "c"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-420
 {
   const a = a_m07, b = b_m07, c = c_m07, L = 3, N = 120;
@@ -43,7 +56,7 @@ viewof c_m07 = Inputs.range([-1, 3], {step: 0.1, value: 1, label: "c"})
   const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
   const kind = l2 > 1e-9 ? "pozitivně definitní: množina q = 1 je elipsa" : l1 < -1e-9 ? "negativně definitní: žádný bod nemá q = 1 (prázdná množina)" : Math.abs(l2) <= 1e-9 || Math.abs(l1) <= 1e-9 ? "semidefinitní: množina q = 1 jsou dvě přímky nebo nic" : "nedefinitní: množina q = 1 je hyperbola";
   const plot = Plot.plot({
-    width: Math.min(width, 520), height: Math.min(width, 520) * 0.8, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480) * 0.85, style: plotStyle, marginLeft: 30, aspectRatio: 1,
     x: {domain: [-L, L], grid: true, label: null}, y: {domain: [-L, L], grid: true, label: null},
     marks: [
       Plot.line(pts, {x: "x", y: "y", z: "z", stroke: C.primary, strokeWidth: 3}),
@@ -51,19 +64,27 @@ viewof c_m07 = Inputs.range([-1, 3], {step: 0.1, value: 1, label: "c"})
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:4.6em">Matice [[${cz(a, 1)}; ${cz(b, 1)}], [${cz(b, 1)}; ${cz(c, 1)}]], vlastní čísla (viz kapitola o vlastních vektorech) <b>${cz(l1, 2)}</b> a <b>${cz(l2, 2)}</b>.<br>
-    ${kind}.</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
+    <div style="font-size:15px;min-width:220px">
+      <div>A = ${mat([[a, b], [b, c]], 1)}</div>
+      <div style="margin-top:10px">vlastní čísla λ₁ = <b>${cz(l1, 2)}</b>, λ₂ = <b>${cz(l2, 2)}</b></div>
+      <div style="margin-top:8px">${kind}.</div>
+    </div></div>`;
 }
 ```
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Gramova matice je tabulka skalárních součinů, kovarianční matice je Gramova matice odchylek od průměru. Je symetrická a pozitivně semidefinitní: $\mathbf x^\top A\mathbf x\ge0$ pro každé $\mathbf x$. Kvadratická forma $\mathbf x^\top A\mathbf x$ definuje novou míru vzdálenosti a množina šipek s hodnotou 1 je elipsa.
+Gramova matice je tabulka skalárních součinů, kovarianční matice je Gramova matice odchylek od průměru. Je symetrická a pozitivně semidefinitní: $\mathbf x^\top A\mathbf x\ge0$ pro každé $\mathbf x$. Kvadratická forma $\mathbf x^\top A\mathbf x$ definuje novou míru vzdálenosti a množina vektorů s hodnotou 1 je elipsa.
 :::
 
 ::: {.callout-note .priklad}
 ## Příklad: tři veličiny a jejich úhly
-Vektory $\mathbf a=(3;0)$, $\mathbf b=(0;4)$ a $\mathbf c=(3;4)=\mathbf a+\mathbf b$ mají čtverce délek $9$, $16$ a $25$ a skalární součiny $\mathbf a\cdot\mathbf b=0$, $\mathbf a\cdot\mathbf c=9$, $\mathbf b\cdot\mathbf c=16$. Gramova matice má řádky $(9;0;9)$, $(0;16;16)$, $(9;16;25)$. Kosinus úhlu mezi $\mathbf a$ a $\mathbf b$ je nula (kolmé), mezi $\mathbf a$ a $\mathbf c$ je $9/(3\cdot5)=0{,}6$ a mezi $\mathbf b$ a $\mathbf c$ je $16/(4\cdot5)=0{,}8$. Kdyby některý kosinus vyšel větší než $1$, nešlo by o Gramovu matici.
+Vektory $\mathbf a=(3;0)$, $\mathbf b=(0;4)$ a $\mathbf c=(3;4)=\mathbf a+\mathbf b$ mají čtverce délek $9$, $16$ a $25$ a skalární součiny $\mathbf a\cdot\mathbf b=0$, $\mathbf a\cdot\mathbf c=9$, $\mathbf b\cdot\mathbf c=16$. Gramova matice je
+
+$$\begin{pmatrix}9&0&9\\0&16&16\\9&16&25\end{pmatrix}.$$
+
+ Kosinus úhlu mezi $\mathbf a$ a $\mathbf b$ je nula (kolmé), mezi $\mathbf a$ a $\mathbf c$ je $9/(3\cdot5)=0{,}6$ a mezi $\mathbf b$ a $\mathbf c$ je $16/(4\cdot5)=0{,}8$. Kdyby některý kosinus vyšel větší než $1$, nešlo by o Gramovu matici.
 :::
 
 ::: {.callout-warning}
@@ -87,12 +108,11 @@ Dánský matematik a pojistný matematik. Podle něj se jmenuje tabulka skalárn
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
   {"q": "Na diagonále Gramovy matice jsou", "options": ["čtverce délek vektorů", "kosiny úhlů", "samé jedničky"], "correct": 0, "why": "Prvek (i, i) je skalární součin vektoru se sebou, tedy čtverec délky."},
   {"q": "Kovarianční matice je (po dělení n)", "options": ["Gramova matice odchylek od průměru", "inverzní matice dat", "tabulka průměrů"], "correct": 0, "why": "Skalární součin odchylek dvou veličin je kovariance, odchylek veličiny se sebou rozptyl."},
   {"q": "Pozitivně definitní matice má množinu x'Ax = 1 ve tvaru", "options": ["elipsy", "hyperboly", "přímky"], "correct": 0, "why": "Všechny směry se „natahují“, množina je uzavřená křivka: elipsa."},
-  {"q": "Matice [[1; 2], [2; 1]] není pozitivně definitní, protože", "options": ["pro x = (1; −1) vychází x'Ax = −2", "má jedničky na diagonále", "je symetrická"], "correct": 0, "why": "x'Ax = 1·1 + 2·2·1·(−1) + 1·1 = −2: záporná „délka“ v nové míře, matice je nedefinitní."}
+  {"q": "Symetrická matice s jedničkami na diagonále a dvojkami mimo diagonálu není pozitivně definitní, protože", "options": ["pro x = (1; −1) vychází x'Ax = −2", "má jedničky na diagonále", "je symetrická"], "correct": 0, "why": "x'Ax = 1·1 + 2·2·1·(−1) + 1·1 = −2: záporná „délka“ v nové míře, matice je nedefinitní."}
 ])
 ```
 :::

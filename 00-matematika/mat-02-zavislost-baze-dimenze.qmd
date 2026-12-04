@@ -1,26 +1,39 @@
-<!-- Fragment pro all_geom.qmd -->
-
-# Kdy je šipka nadbytečná: závislost, báze a počet rozměrů {#sec-mat-02}
+---
+title: "Kdy je vektor nadbytečný: závislost, báze a počet rozměrů"
+---
 
 Máte tři pokyny pro cestu po městě: „sto metrů na sever“, „sto metrů na východ“ a „sto metrů na severovýchod“. Třetí pokyn jste mohli vynechat, protože se dá poskládat z prvních dvou. V rovině totiž dva nesouběžné směry stačí na všechno a každý další je jen jejich kombinací. Takový nadbytečný směr se nazývá závislý, a právě počet směrů, které nadbytečné nejsou, je to, čemu se říká počet rozměrů. Ve statistice se z toho stanou stupně volnosti.
 
-## Dvě šipky, které se „sloučí“
-
-Dvě šipky v rovině jsou **nezávislé**, pokud míří různými směry: žádná není násobkem druhé. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každá se dá vyjádřit pomocí druhé a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Pro dvě šipky v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Je-li nula, šipky leží v jedné přímce.
-
-::: {.callout-note}
-## Jak číst ukázku
-Modrá šipka $\mathbf u$ je pevná, šedá šipka $\mathbf v$ má stejnou délku a otáčíte jí posuvníkem. Světlý rovnoběžník je plocha, kterou šipky určují. Zkuste postupně úhel $0^\circ$, $90^\circ$ a $180^\circ$: u kolmých šipek je rovnoběžník největší, a když šipky leží na jedné přímce, zmizí. Pod grafem je vidět, jakou množinu vyplní jejich lineární kombinace.
-:::
-
 ```{ojs}
-//| echo: false
-//| classes: rez-slider-2
-viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi šipkami (°)"})
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
 ```
 
 ```{ojs}
-//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Dva vektory, které se „sloučí“
+
+Dva vektory v rovině jsou **nezávislé**, pokud míří různými směry: žádný není násobkem druhého. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každý se dá vyjádřit pomocí druhého a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Pro dva vektory v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Je-li nula, vektory leží v jedné přímce.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrý vektor $\mathbf u$ je pevný, šedý vektor $\mathbf v$ má stejnou délku a otáčíte jím posuvníkem. Světlý rovnoběžník je plocha, kterou vektory určují. Zkuste postupně úhel $0^\circ$, $90^\circ$ a $180^\circ$: u kolmých vektorů je rovnoběžník největší, a když vektory leží na jedné přímce, zmizí. Pod grafem je vidět, jakou množinu vyplní jejich lineární kombinace.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi vektory (°)"})
+```
+
+```{ojs}
 //| classes: rez-330
 {
   const th = th_m02 * Math.PI / 180;
@@ -29,7 +42,7 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi �
   const dep = Math.abs(det) < 0.05;
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const plot = Plot.plot({
-    width: Math.min(width, 520), height: Math.min(width, 520) * 0.7, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    width: Math.min(width - 240, 480), height: Math.min(width - 240, 480) * 0.75, style: plotStyle, marginLeft: 20, aspectRatio: 1,
     x: {domain: [-4, 4], axis: null}, y: {domain: [-1, 4], axis: null},
     marks: [
       dep ? seg([-4, 0], [4, 0], C.contextLight, 4) : Plot.line([u, [u[0] + v[0], u[1] + v[1]], v, [0, 0], u], {x: (d) => d[0], y: (d) => d[1], fill: C.primaryLight, fillOpacity: 0.5, stroke: C.contextLight}),
@@ -38,8 +51,12 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi �
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
-  return html`${plot}<div style="font-size:14px;min-height:3.6em">Plocha rovnoběžníku (velikost determinantu) <b>${cz(Math.abs(det), 2)}</b>.
-    ${dep ? "Šipky leží na jedné přímce: <b>jsou závislé</b>, kombinace vyplní jen přímku (jeden rozměr)." : "Šipky míří různými směry: <b>jsou nezávislé</b>, kombinace vyplní celou rovinu (dva rozměry)."}</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:13em">${plot}
+    <div style="font-size:15px;min-width:220px">
+      <div>u = ${vec(u, 1)}, v = ${vec(v, 2)}</div>
+      <div style="margin-top:10px">plocha rovnoběžníku = |det ${mat([[u[0], v[0]], [u[1], v[1]]], 2)}| = <b>${cz(Math.abs(det), 2)}</b></div>
+      <div style="margin-top:10px">${dep ? html`Vektory leží na jedné přímce: <b>jsou závislé</b>, kombinace vyplní jen přímku (jeden rozměr).` : html`Vektory míří různými směry: <b>jsou nezávislé</b>, kombinace vyplní celou rovinu (dva rozměry).`}</div>
+    </div></div>`;
 }
 ```
 
@@ -78,9 +95,8 @@ Německý matematik. V knize *Ausdehnungslehre* (1844) zavedl lineární nezávi
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
-  {"q": "Dvě šipky v rovině jsou lineárně závislé, když", "options": ["mají stejnou délku", "leží na jedné přímce", "jsou kolmé"], "correct": 1, "why": "Závislé šipky jsou násobky jedna druhé, tedy míří stejným nebo opačným směrem."},
+  {"q": "Dva vektory v rovině jsou lineárně závislé, když", "options": ["mají stejnou délku", "leží na jedné přímce", "jsou kolmé"], "correct": 1, "why": "Závislé vektory jsou násobky jedna druhé, tedy míří stejným nebo opačným směrem."},
   {"q": "Kolik rozměrů má rovina procházející počátkem v trojrozměrném prostoru?", "options": ["1", "2", "3"], "correct": 1, "why": "Rovina má bázi o dvou vektorech, tedy dimenzi 2."},
   {"q": "Šest pozorování a jejich průměr. Do kolika rozměrů leží odchylky od průměru?", "options": ["6", "5", "1"], "correct": 1, "why": "Odchylky se sečtou na nulu, leží v podprostoru kolmém na přímku stejných hodnot, tedy v 6 − 1 = 5 rozměrech."},
   {"q": "Vektory (1; 2), (2; 4) jsou", "options": ["nezávislé", "závislé", "kolmé"], "correct": 1, "why": "Druhý je dvojnásobek prvního, tedy leží na téže přímce."}
@@ -90,7 +106,7 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Vektory jsou lineárně závislé, když se některý dá poskládat z ostatních; pro dvě šipky v rovině to znamená, že leží na jedné přímce a rovnoběžník má nulovou plochu
+- Vektory jsou lineárně závislé, když se některý dá poskládat z ostatních; pro dva vektory v rovině to znamená, že leží na jedné přímce a rovnoběžník má nulovou plochu
 - Báze je soubor nezávislých vektorů, který vyplní celý prostor; počet vektorů báze je dimenze
 - Počet rozměrů podprostoru je to, co se ve statistice nazývá stupně volnosti
 :::

@@ -23,7 +23,7 @@ Starý název „Havi Notes“ se už nepoužívá.
   Jména osob v textu se píšou kapitálkami s roky v závorce: `[Jméno (1749–1827)]{.smallcaps}` (pomlčka mezi roky).
   Historické osobnosti jsou také v okraji (`::: {.column-margin .osobnost}`, portrét z `assets/portrety/`, jen volná licence);
   v textu vždy stojí věta, proč tam osoba je. Na každé stránce má být aspoň jedna.
-- `_drafts/` – pracovní místo pro rozpracované texty (Quarto složky začínající `_` nerenderuje).
+- `_drafts/` – pracovní místo pro rozpracované texty (teď jen deskriptivní statistika `dskr-*`; rozepsané kapitoly pravděpodobnosti `prst-09`, `10a`, `13` až `17` leží v `01-pravdepodobnost/` mimo `_quarto.yml`) (Quarto složky začínající `_` nerenderuje).
 - `_archiv/` – odložený generátor kapitol (CrewAI), staré podklady a zálohy. Nepoužívá se, nečíst a neupravovat bez pokynu
   (Quarto složku s `_` nerenderuje). Kniha se píše a ladí přímo s Claudem.
 - `docs_for_agents/` – konvence pro Clauda (`animace-konvence.md`, `bloky-a-tmavy-rezim.md`, `pisani-kapitol.md`, `jhrules/README.md`),
@@ -38,7 +38,12 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Necommitovat bez pokynu. Před větší změnou doporučit commit nebo větev.
 - Po změně SCSS, `_quarto.yml` nebo OJS ověřit `quarto render` (bez nových chyb a varování).
 - Nové soubory pojmenovávat ASCII `kebab-case` bez diakritiky a mezer (starší soubory zatím mají smíšené názvy).
-- **Kapitoly mají prefix podle části** (v knize i v `_drafts/`): `prst-NN-…` pravděpodobnost, `dskr-NN-…` deskriptivní statistika,
+- `00-matematika/` – matematický blok (část na začátku knihy, `mat-00-…` až `mat-12-…`): vektory, matice, délka a úhel, kolmost a průměty,
+  kvadratické formy, vlastní vektory, singulární rozklad, metriky a prostory funkcí. Statistické kapitoly se na něj pasivně odkazují.
+  V této části se slovo „šipka“ používá jen v úvodu (`mat-00`), dále se píše **vektor** (šipka je jeho obrázek). Matice se píší v LaTeXu
+  (`pmatrix`), vektory jako sloupce; v OJS výstupech pomůcky `mat()` a `vec()` z `assets/geomtex.js`, na plátně animací `kit.matrix`.
+  U animace s maticí nebo vektorem je vedle obrázku vypsaná matice a čísla vektorů.
+- **Kapitoly mají prefix podle části** (v knize i v `_drafts/`): `mat-NN-…` matematika, `prst-NN-…` pravděpodobnost, `dskr-NN-…` deskriptivní statistika,
   `tst-NN-…` testování hypotéz a inference, `mod-NN-…` modely (regrese, GLM, path analysis). `NN` je pořadí v části,
   při vložení kapitoly se přečíslují následující (odkazy mezi kapitolami je třeba přepsat).
 
@@ -67,7 +72,7 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Kniha se jmenuje „pohledem geometra“ a to musí být vidět v **každé kapitole**: náhodné veličiny jsou vektory (směrodatná odchylka je délka,
   korelace kosinus úhlu, nekorelované veličiny jsou kolmé), regrese a podmíněný průměr jsou kolmé průměty, počet stupňů volnosti je počet rozměrů,
   rozdělení (hustoty) jsou vektory v prostoru funkcí s různými vzdálenostmi, kovarianční matice je metrika, Fisherova informace je metrika na parametrech.
-  Podrobný slovník, pravidla a odkazy na vzorové kapitoly (`prst-10a-…`, `prst-16a-…` v `_drafts/`) jsou v `docs_for_agents/pisani-kapitol.md`.
+  Podrobný slovník, pravidla a odkazy na vzorové kapitoly (`prst-10a-…`, `prst-16a-…` v `01-pravdepodobnost/`, zatím mimo `_quarto.yml`) jsou v `docs_for_agents/pisani-kapitol.md`.
 - Geometrii je třeba **vidět**: vyprávěcí animace po scénách (`assets/scenes.js`, `scene-anova.js`, `scene-geom.js`, postup v `docs_for_agents/animace-konvence.md`)
   zapojit přímo do výkladu kapitoly (zdůvodňující odstavec před, shrnutí po), posuvníkové ukázky jsou hraní navíc. Nic nevkládat uměle: animace musí dávat smysl v toku kapitoly.
 - Geometrie se vykládá **slovy a obrázkem** (ukázka, šipky, průměty), ne dalšími vzorci. Každý další vzorec odvádí pozornost od principu a zužuje okruh čtenářů.

@@ -21,6 +21,21 @@ book:
   site-url: https://jirihaviger.github.io/2026_statistika_pohledem_geometra/
   chapters:
     - index.qmd
+    - part: 00-matematika/intro.qmd
+      chapters:
+        - 00-matematika/mat-00-uvod.qmd
+        - 00-matematika/mat-01-vektory-linearni-kombinace.qmd
+        - 00-matematika/mat-02-zavislost-baze-dimenze.qmd
+        - 00-matematika/mat-03-matice-zobrazeni.qmd
+        - 00-matematika/mat-04-delka-skalarni-soucin-uhel.qmd
+        - 00-matematika/mat-05-kolmost-prumet-na-primku.qmd
+        - 00-matematika/mat-06-prumet-do-podprostoru.qmd
+        - 00-matematika/mat-07-gramova-matice-kvadraticke-formy.qmd
+        - 00-matematika/mat-08-vlastni-vektory.qmd
+        - 00-matematika/mat-09-svd-nizka-hodnost.qmd
+        - 00-matematika/mat-10-normy-metriky.qmd
+        - 00-matematika/mat-11-prostory-funkci.qmd
+        - 00-matematika/mat-12-vzdalenost-rozdeleni.qmd
     - part: 01-pravdepodobnost/intro.qmd    # úvod části, nevyjmenovává kapitoly, aby se nemusel při přidání kapitoly upravovat
       chapters:
         - 01-pravdepodobnost/prst-01-klasicka-prst.qmd

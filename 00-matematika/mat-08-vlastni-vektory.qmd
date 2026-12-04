@@ -1,29 +1,42 @@
-<!-- Fragment pro all_geom.qmd -->
+---
+title: "Směry, které matice nezmění: vlastní vektory a hlavní osy"
+---
 
-# Směry, které matice nezmění: vlastní vektory a hlavní osy {#sec-mat-08}
+Zkuste gumový čtverečkovaný papír natáhnout dvakrát podél jedné úhlopříčky. Většina vektorů na něm změní směr i délku. Ale jeden vektor, ten ležící přesně podél natažení, zůstane na své přímce a jen se prodlouží. Podobně vektor na něj kolmý zůstane stejný. Takové směry, které zobrazení nezmění, se jmenují vlastní vektory a patří k nejdůležitějším pojmům celé lineární algebry: v nich se zobrazení „rozloží na prosté natažení“.
 
-Zkuste gumový čtverečkovaný papír natáhnout dvakrát podél jedné úhlopříčky. Většina šipek na něm změní směr i délku. Ale jedna šipka, ta ležící přesně podél natažení, zůstane na své přímce a jen se prodlouží. Podobně šipka kolmá na ni, která zůstane stejná. Takové směry, které zobrazení nezmění, se jmenují vlastní vektory a patří k nejdůležitějším pojmům celé lineární algebry: v nich se zobrazení „rozloží na prosté natažení“.
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
 
-## Šipka, která zůstane na své přímce
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
 
-Je-li $A$ matice a $\mathbf v$ nenulová šipka, pro kterou $A\mathbf v$ míří stejným (nebo opačným) směrem jako $\mathbf v$, pak se $\mathbf v$ nazývá [vlastní vektor]{.highlight-term} a číslo, kterým se $\mathbf v$ prodlouží, [vlastní číslo]{.highlight-term} $\lambda$: $A\mathbf v=\lambda\mathbf v$. Pro **symetrickou** matici (a těmi jsou všechny kovarianční matice) platí krásná věta: vlastní vektory jsou navzájem kolmé a zobrazení je v nich prosté natažení o hodnoty $\lambda_1,\lambda_2,\dots$. Kolmé směry jsou osy, ve kterých je zobrazení čisté natažení bez zkosení, a nazývají se [hlavní osy]{.highlight-term}.
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Vektor, který zůstane na své přímce
+
+Je-li $A$ matice a $\mathbf v$ nenulový vektor, pro který $A\mathbf v$ míří stejným (nebo opačným) směrem jako $\mathbf v$, pak se $\mathbf v$ nazývá [vlastní vektor]{.highlight-term} a číslo, kterým se $\mathbf v$ prodlouží, [vlastní číslo]{.highlight-term} $\lambda$: $A\mathbf v=\lambda\mathbf v$. Pro **symetrickou** matici (a těmi jsou všechny kovarianční matice) platí krásná věta: vlastní vektory jsou navzájem kolmé a zobrazení je v nich prosté natažení o hodnoty $\lambda_1,\lambda_2,\dots$. Kolmé směry jsou osy, ve kterých je zobrazení čisté natažení bez zkosení, a nazývají se [hlavní osy]{.highlight-term}.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrá šipka $\mathbf x$ je jednotková šipka, kterou otáčíte posuvníkem, a oranžová šipka je její obraz $A\mathbf x$. Pro většinu směrů míří obraz jinak než šipka, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla pod grafem uvádějí úhel mezi $\mathbf x$ a $A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
+Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrý vektor $\mathbf x$ je jednotkový vektor, kterým otáčíte posuvníkem, a oranžový vektor je jeho obraz $A\mathbf x$. Pro většinu směrů míří obraz jinak než vektor, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla pod grafem uvádějí úhel mezi $\mathbf x$ a $A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-3 cols-2
 viewof a_m08 = Inputs.range([0.2, 3], {step: 0.1, value: 2, label: "a"})
 viewof b_m08 = Inputs.range([-1.5, 1.5], {step: 0.1, value: 1, label: "b"})
 viewof c_m08 = Inputs.range([0.2, 3], {step: 0.1, value: 2, label: "c"})
-viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr šipky x (°)"})
+viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr vektoru x (°)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-440
 {
   const a = a_m08, b = b_m08, c = c_m08, ph = ph_m08 * Math.PI / 180;
@@ -39,7 +52,7 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr šipky
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const lim = 4.2;
   const plot = Plot.plot({
-    width: Math.min(width, 560), height: Math.min(width, 560) * 0.8, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480) * 0.85, style: plotStyle, marginLeft: 30, aspectRatio: 1,
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(circle.map((p) => ({x: p[0], y: p[1]})), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),
@@ -52,8 +65,13 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr šipky
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:5.4em">Vlastní čísla λ₁ = <b>${cz(l1, 2)}</b> a λ₂ = <b>${cz(l2, 2)}</b> (délky poloos elipsy), směr osy λ₁ je ${cz(ang * 180 / Math.PI, 0)} °, osy jsou kolmé.<br>
-    Úhel mezi x a Ax: <b>${cz(Math.acos(Math.min(1, cosang)) * 180 / Math.PI, 1)} °</b>${Math.acos(Math.min(1, cosang)) < 0.03 ? " (x leží na ose: je to vlastní vektor)" : ""}.</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:15em">${plot}
+    <div style="font-size:15px;min-width:240px">
+      <div>A = ${mat([[a, b], [b, c]], 1)}</div>
+      <div style="margin-top:10px">x = ${vec(x, 2)}, Ax = ${vec(Ax, 2)}</div>
+      <div style="margin-top:10px">λ₁ = <b>${cz(l1, 2)}</b>, λ₂ = <b>${cz(l2, 2)}</b> (délky poloos), osa λ₁ ve směru ${cz(ang * 180 / Math.PI, 0)} °</div>
+      <div style="margin-top:8px">úhel mezi x a Ax: <b>${cz(Math.acos(Math.min(1, cosang)) * 180 / Math.PI, 1)} °</b>${Math.acos(Math.min(1, cosang)) < 0.03 ? " (x leží na ose: vlastní vektor)" : ""}</div>
+    </div></div>`;
 }
 ```
 
@@ -64,7 +82,7 @@ Vlastní vektor se maticí jen natáhne: $A\mathbf v=\lambda\mathbf v$. Symetric
 
 ::: {.callout-note .priklad}
 ## Příklad: hlavní komponenta
-Dvě veličiny, například výška a váha, mají kovarianční matici s rozptyly $9$ a $4$ a kovariancí $5$. Mrak bodů leží podél úhlopříčky a jeho elipsa má hlavní osu ve směru **prvního vlastního vektoru**: je to směr, ve kterém data nejvíc kolísají a kde je rozptyl roven prvnímu vlastnímu číslu. Druhý vlastní vektor je kolmý a odpovídá směru s nejmenším rozptylem. Přepočet bodů do souřadnic těchto os je analýza hlavních komponent (PCA), a vlastní čísla jsou rozptyly komponent. Součet vlastních čísel je součet rozptylů původních veličin, takže PCA jen rozdělí celkový rozptyl jinak.
+Dvě veličiny, například výška a váha, mají kovarianční matici $\begin{pmatrix}9&5\\5&4\end{pmatrix}$, tedy rozptyly $9$ a $4$ a kovarianci $5$. Mrak bodů leží podél úhlopříčky a jeho elipsa má hlavní osu ve směru **prvního vlastního vektoru**: je to směr, ve kterém data nejvíc kolísají a kde je rozptyl roven prvnímu vlastnímu číslu. Druhý vlastní vektor je kolmý a odpovídá směru s nejmenším rozptylem. Přepočet bodů do souřadnic těchto os je analýza hlavních komponent (PCA), a vlastní čísla jsou rozptyly komponent. Součet vlastních čísel je součet rozptylů původních veličin, takže PCA jen rozdělí celkový rozptyl jinak.
 :::
 
 ::: {.callout-warning}
@@ -102,10 +120,9 @@ vals, vecs = np.linalg.eigh(A)      # vlastní čísla vzestupně a vlastní vek
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
-  {"q": "Vlastní vektor matice je šipka, která se maticí", "options": ["jen natáhne (nebo obrátí), ale nezmění směr přímky", "otočí o 90°", "zkrátí na nulu"], "correct": 0, "why": "A v = λ v: obraz leží na téže přímce."},
-  {"q": "Matice [[2; 0], [0; 5]] má vlastní čísla", "options": ["2 a 5", "0 a 7", "10 a 0"], "correct": 0, "why": "Diagonální matice natahuje osy: 2 podél první a 5 podél druhé, to jsou vlastní čísla."},
+  {"q": "Vlastní vektor matice je vektor, který se maticí", "options": ["jen natáhne (nebo obrátí), ale nezmění směr přímky", "otočí o 90°", "zkrátí na nulu"], "correct": 0, "why": "A v = λ v: obraz leží na téže přímce."},
+  {"q": "Diagonální matice s čísly 2 a 5 na diagonále má vlastní čísla", "options": ["2 a 5", "0 a 7", "10 a 0"], "correct": 0, "why": "Diagonální matice natahuje osy: 2 podél první a 5 podél druhé, to jsou vlastní čísla."},
   {"q": "Součet vlastních čísel kovarianční matice je", "options": ["součet rozptylů veličin", "součet kovariancí", "jedna"], "correct": 0, "why": "Stopa matice (součet diagonály, rozptylů) je rovna součtu vlastních čísel."},
   {"q": "Vlastní vektory symetrické matice jsou", "options": ["navzájem kolmé", "rovnoběžné", "stejně dlouhé"], "correct": 0, "why": "To je spektrální věta: hlavní osy jsou kolmé."},
   {"q": "V PCA odpovídá první hlavní komponenta", "options": ["směru největšího rozptylu", "směru nejmenšího rozptylu", "průměru dat"], "correct": 0, "why": "Je to vlastní vektor příslušný největšímu vlastnímu číslu, tedy hlavní osa elipsy dat."}

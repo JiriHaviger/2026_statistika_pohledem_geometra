@@ -109,7 +109,7 @@ Proč právě odmocnina z $n$, ukazuje geometrie. Odchylky veličin od průměru
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Každá šipka je jedna veličina se směrodatnou odchylkou $\sigma$ (zde $1$). Sledujte, jak se skládá součet: nejdřív úhlopříčka podstavy, pak prostorová úhlopříčka. Poslední obrázek srovnává délku součtu kolmých šipek s délkou součtu šipek, které by mířily stejným směrem.
+Každý vektor je jedna veličina se směrodatnou odchylkou $\sigma$ (zde $1$). Sledujte, jak se skládá součet: nejdřív úhlopříčka podstavy, pak prostorová úhlopříčka. Poslední obrázek srovnává délku součtu kolmých vektorů s délkou součtu vektorů, které by mířily stejným směrem.
 :::
 
 ```{ojs}
@@ -145,7 +145,7 @@ Geometricky je průměr **zkrácený součet**: vektor součtu vydělený $n$. J
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Oranžová šipka je průměr tří veličin: úhlopříčka krychle zkrácená na třetinu. Šedá šipka je jedna z veličin, tedy délka $\sigma$. V posledním obrázku jsou délky průměru pro různé počty veličin: čtvrtina směrodatné odchylky vyžaduje šestnáct veličin.
+Oranžový vektor je průměr tří veličin: úhlopříčka krychle zkrácená na třetinu. Šedý vektor je jedna z veličin, tedy délka $\sigma$. V posledním obrázku jsou délky průměru pro různé počty veličin: čtvrtina směrodatné odchylky vyžaduje šestnáct veličin.
 :::
 
 ```{ojs}
@@ -220,7 +220,7 @@ Geometricky mají korelované veličiny mezi vektory ostrý úhel: vektory míř
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Tři šipky jsou odchylky tří veličin se stejnou směrodatnou odchylkou (délka $1$) a stejnou korelací $\rho$ dvojic, tedy mezi každými dvěma je stejný úhel. Oranžová šipka je jejich součet. Pro $\rho=0$ jsou šipky navzájem kolmé a součet je úhlopříčka krychle o délce $\sqrt3$. Zvětšujte $\rho$: šipky se k sobě přibližují, součet se prodlužuje a při $\rho=1$ by splynuly a součet měl délku $3$. Posuvníkem pohledu otáčíte celou scénu, abyste viděli prostorové uspořádání.
+Tři vektory jsou odchylky tří veličin se stejnou směrodatnou odchylkou (délka $1$) a stejnou korelací $\rho$ dvojic, tedy mezi každými dvěma je stejný úhel. Oranžový vektor je jejich součet. Pro $\rho=0$ jsou vektory navzájem kolmé a součet je úhlopříčka krychle o délce $\sqrt3$. Zvětšujte $\rho$: vektory se k sobě přibližují, součet se prodlužuje a při $\rho=1$ by splynuly a součet měl délku $3$. Posuvníkem pohledu otáčíte celou scénu, abyste viděli prostorové uspořádání.
 :::
 
 ```{ojs}
@@ -253,7 +253,7 @@ viewof fg11 = Inputs.range([0, 360], {step: 5, value: 35, label: "natočení poh
     width, height: Math.min(380, Math.round(width * 0.8)), style: plotStyle, marginLeft: 10, marginRight: 10, marginTop: 10, marginBottom: 10, aspectRatio: 1,
     x: {domain: [-lim, lim], axis: null}, y: {domain: [-lim, lim], axis: null},
     marks: [
-      // čárkovaně postupné skládání: druhá šipka na konec první, třetí na konec druhé
+      // čárkovaně postupné skládání: druhý vektor na konec prvního, třetí na konec druhého
       seg(P[0], [P[0][0] + P[1][0], P[0][1] + P[1][1]], C.contextLight, 1.5, "4,4"),
       seg([P[0][0] + P[1][0], P[0][1] + P[1][1]], Ps, C.contextLight, 1.5, "4,4"),
       ...P.map((p) => seg([0, 0], p, C.primary, 4)),
@@ -265,7 +265,7 @@ viewof fg11 = Inputs.range([0, 360], {step: 5, value: 35, label: "natočení poh
   });
   const len = Math.hypot(S[0], S[1], S[2]);
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:5.6em">ρ = ${f(r)}: délka součtu <b>${f(len)}</b> (kolmé šipky by dávaly ${f(Math.sqrt(3))}, rovnoběžné 3).
+  return html`${plot}<div style="font-size:14px;min-height:5.6em">ρ = ${f(r)}: délka součtu <b>${f(len)}</b> (kolmé vektory by dávaly ${f(Math.sqrt(3))}, rovnoběžné 3).
     Délka průměru, tedy součtu děleného třemi, je <b>${f(len / 3)}</b>: kolísání průměru nikdy neklesne pod √ρ = ${f(Math.sqrt(r))}.</div>`;
 }
 ```

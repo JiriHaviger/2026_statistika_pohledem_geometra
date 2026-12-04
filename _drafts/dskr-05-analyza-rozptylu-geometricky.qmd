@@ -148,7 +148,7 @@ Plot.plot({
 
 ###  Model 
 - model je přímka $p(b_0): b_0\cdot \mathbf{1}$ znázorněna šedou přímkou.
-- Jedničkový vektor $\mathbf{1}$ je znázorněn šipkou, která ukazuje směr přímky.
+- Jedničkový vektor $\mathbf{1}$ ukazuje směr přímky.
 - Data jsou stále reprezentována bodem [7, 3].
 :::
 
@@ -210,7 +210,7 @@ Plot.plot({
 })
 ```
 ### Rozklad na složky
-- Vektor dat $y$ je znázorněn modrou šipkou, která ukazuje od počátku k bodu [7, 3].
+- Vektor dat $y$ ukazuje od počátku k bodu [7, 3].
 - Vektor průměru $b_0\mathbf{1}$ je znázorněn šedou úsečkou od počátku k bodu [5, 5].
 - Vektor odchylek $e$ je znázorněn červenou úsečkou spojující data [7, 3] s projekcí [5, 5].
 - Vektor dat $\mathbf{y}$ je rozložen do dvou složek: složky vysvětlené modelem $b_0\mathbf{1}$ a složky odchylek $\mathbf{e}$.

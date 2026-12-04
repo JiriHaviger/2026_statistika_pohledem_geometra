@@ -1,10 +1,29 @@
-<!-- Fragment pro all_geom.qmd: společné importy (C, plotStyle, width, cz, scenePlayer, kviz) jsou v all_geom.qmd. -->
-
-# Matematika pro geometra: odkud se berou délka, úhel a průmět {#sec-mat-00}
+---
+title: "Matematika pro geometra: odkud se berou délka, úhel a průmět"
+---
 
 Statistika se dá počítat vzorci, ale dá se i **vidět**. Osmnáct měření není jen sloupec čísel, je to jeden bod v osmnáctirozměrném prostoru. Směrodatná odchylka je jeho vzdálenost od přímky stejných hodnot, korelace je úhel mezi dvěma takovými body a regrese je kolmý průmět. Tato část knihy sbírá vše, co je k takovému vidění potřeba: pár pojmů z lineární algebry a geometrie, vysvětlených od známého (šipky v rovině a v prostoru) přes obrázek až k abstrakci v mnoha rozměrech.
 
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
 Počítá se s úrovní dobré střední školy: čtenář viděl šipky v rovině a v prostoru, souřadnice, skalární a vektorový součin. Všechno ostatní se vysvětlí na místě a každý výklad má stejnou stavbu: konkrétní otázka, obrázek nebo animace, abstrakce do $n$ rozměrů a nakonec místo, kde se pojem ve statistice používá. Vzorců je záměrně málo: princip je v obrázku.
+
+## Co je v této knize vektor
+
+Vektor si lze fyzikálně představit jako šipku, která ukazuje směr působení síly nebo směr pohybu. V geometrii chápeme vektor jako směr a délku posunutí. V této knize bude pojímán výrazně obecněji: vektor je uspořádaný seznam čísel, například osmnáct naměřených hodnot, a stejně se s ním budou provádět všechny základní operace. Zobrazení šipkou však bude pro svou názornost využíváno ve vizualizacích. Od dalších kapitol se proto používá výhradně slovo **vektor**, a šipka je jeho obrázek.
 
 ## Jedno měření, jedna souřadnice
 
@@ -12,24 +31,22 @@ Zde je celé tajemství prvního kroku. Dvě pozorování, například body ze d
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Posuvníky nastavují hodnoty dvou pozorování, například počty bodů ze dvou testů. Bod v rovině je celá naše „data“. Šipka z počátku k bodu je vektor a její délka je vzdálenost od počátku. Zkuste nastavit stejné hodnoty obou pozorování: bod leží na úhlopříčce, přímce „stejných hodnot“, a na ní má význam průměr (viz kapitola o průmětu).
+Posuvníky nastavují hodnoty dvou pozorování, například počty bodů ze dvou testů. Bod v rovině jsou celá naše „data“ a vektor z počátku k bodu je zapsán souřadnicemi vedle obrázku. Délka vektoru je vzdálenost bodu od počátku. Zkuste nastavit stejné hodnoty obou pozorování: bod leží na úhlopříčce, přímce „stejných hodnot“, a na ní má význam průměr (viz kapitola o průmětu).
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof x1_m00 = Inputs.range([0, 10], {step: 0.5, value: 7, label: "1. pozorování"})
 viewof x2_m00 = Inputs.range([0, 10], {step: 0.5, value: 4, label: "2. pozorování"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const a = x1_m00, b = x2_m00;
   const seg = (x1, y1, x2, y2, stroke, w, dash) => Plot.link([{x1, y1, x2, y2}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const plot = Plot.plot({
-    width: Math.min(width, 520), height: Math.min(width, 520) * 0.75, style: plotStyle, marginLeft: 44, aspectRatio: 1,
+    width: Math.min(width - 190, 520), height: Math.min(width - 190, 520) * 0.75, style: plotStyle, marginLeft: 44, aspectRatio: 1,
     x: {domain: [0, 10], grid: true, label: "1. pozorování"}, y: {domain: [0, 10], grid: true, label: "2. pozorování"},
     marks: [
       seg(0, 0, 10, 10, C.contextLight, 1.5, "5,4"),
@@ -40,14 +57,18 @@ viewof x2_m00 = Inputs.range([0, 10], {step: 0.5, value: 4, label: "2. pozorová
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:3.6em">Data (${cz(a, 1)}; ${cz(b, 1)}) jsou jeden bod v rovině. Délka šipky z počátku je <b>${cz(Math.hypot(a, b), 2)}</b>
-    (Pythagorova věta), úhel šipky vůči ose je ${cz(Math.atan2(b, a) * 180 / Math.PI, 0)} °.</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:12em">${plot}
+    <div style="font-size:15px;min-width:170px">
+      <div>vektor dat: ${vec([a, b], 1)}</div>
+      <div style="margin-top:12px">délka <b>${cz(Math.hypot(a, b), 2)}</b><br>(Pythagorova věta)</div>
+      <div style="margin-top:8px">úhel vůči ose ${cz(Math.atan2(b, a) * 180 / Math.PI, 0)} °</div>
+    </div></div>`;
 }
 ```
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Pozorování jsou souřadnice: $n$ pozorování je jeden bod (jedna šipka z počátku) v $n$ rozměrech. Všechny geometrické pojmy v této části, délka, úhel, kolmost a průmět, mají v $n$ rozměrech stejný význam jako v rovině.
+Pozorování jsou souřadnice: $n$ pozorování je jeden vektor, tedy jeden bod, v $n$ rozměrech. Všechny geometrické pojmy v této části, délka, úhel, kolmost a průmět, mají v $n$ rozměrech stejný význam jako v rovině.
 :::
 
 ::: {.column-margin .osobnost}
@@ -66,7 +87,7 @@ Tabulka ukazuje, odkud se v knize na které pojmy odkazuje. Statistické kapitol
 
 | Pojem | Kapitola v této části | Kde se používá ve statistice |
 |:---|:---|:---|
-| lineární kombinace | šipky, souřadnice, lineární kombinace | součty a průměry veličin, váhy |
+| lineární kombinace | vektory, souřadnice, lineární kombinace | součty a průměry veličin, váhy |
 | závislost, báze, rozměr | závislost a počet rozměrů | stupně volnosti |
 | matice jako zobrazení | matice přetváří prostor | transformace dat, jednotky |
 | délka, skalární součin, úhel | délka, skalární součin, úhel | směrodatná odchylka, korelace |
@@ -75,7 +96,7 @@ Tabulka ukazuje, odkud se v knize na které pojmy odkazuje. Statistické kapitol
 | vlastní vektory | směry, které matice nezmění | hlavní komponenty (PCA) |
 | singulární rozklad | obraz po vrstvách | PCA, faktorová analýza |
 | metrika, norma | normy a metriky | vzdálenosti dat, shlukování |
-| funkce jako vektory | funkce jako šipky | hustoty, podmíněný průměr |
+| funkce jako vektory | funkce jako vektory | hustoty, podmíněný průměr |
 | vzdálenost rozdělení | vzdálenost mezi rozděleními | porovnání modelů, informace |
 
 : Kde se matematický blok používá {#tbl-mat-pouziti}
@@ -86,10 +107,9 @@ Tabulka ukazuje, odkud se v knize na které pojmy odkazuje. Statistické kapitol
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
-  {"q": "Šest pozorování jedné veličiny je v geometrickém pohledu", "options": ["bod v šestirozměrném prostoru", "šest bodů na přímce", "bod v rovině"], "correct": 0, "why": "Každé pozorování je jedna souřadnice, takže šest pozorování je jeden bod nebo šipka v 6 rozměrech."},
-  {"q": "Data (3; 4) jsou šipka z počátku. Její délka je", "options": ["7", "5", "12"], "correct": 1, "why": "Pythagorova věta: √(3² + 4²) = 5, nikoli součet 3 + 4."},
+  {"q": "Šest pozorování jedné veličiny je v geometrickém pohledu", "options": ["vektor v šestirozměrném prostoru (bod)", "šest bodů na přímce", "bod v rovině"], "correct": 0, "why": "Každé pozorování je jedna souřadnice, takže šest pozorování je jeden vektor v 6 rozměrech."},
+  {"q": "Data (3; 4) jsou vektor v rovině. Jeho délka je", "options": ["7", "5", "12"], "correct": 1, "why": "Pythagorova věta: √(3² + 4²) = 5, nikoli součet 3 + 4."},
   {"q": "Na které přímce leží body se stejnými hodnotami obou pozorování?", "options": ["na úhlopříčce, přímce stejných hodnot", "na ose x", "na ose y"], "correct": 0, "why": "Body (a; a) leží na přímce y = x. Na ní má význam průměr."}
 ])
 ```
@@ -97,7 +117,8 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- $n$ pozorování je jedna šipka v $n$ rozměrech; délka, úhel a kolmost fungují jako v rovině
+- Vektor je v této knize uspořádaný seznam čísel; šipka je jeho obrázek
+- $n$ pozorování je jeden vektor v $n$ rozměrech; délka, úhel a kolmost fungují jako v rovině
 - Obrázky ve dvou a třech rozměrech zachycují totéž, co se děje v mnoha rozměrech
 - Tato část sbírá jen pojmy potřebné pro statistiku a každý vysvětluje od známého k abstraktnímu
 :::

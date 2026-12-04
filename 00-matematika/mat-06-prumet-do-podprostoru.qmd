@@ -1,25 +1,41 @@
-<!-- Fragment pro all_geom.qmd -->
-
-# Nejbližší bod v rovině a v prostoru o mnoha rozměrech {#sec-mat-06}
+---
+title: "Nejbližší bod v rovině a v prostoru o mnoha rozměrech"
+---
 
 Co se stane, když přímku nahradíme rovinou? Nic zásadního: bod mimo rovinu má v ní stále jediný nejbližší bod, patní bod kolmice. Totéž platí pro prostor o libovolném počtu rozměrů, který je celý obsažen v jiném, větším. Kromě toho se najde stejným způsobem: z podmínky, že zbytek je kolmý na všechny směry podprostoru. Tato kapitola ukazuje celý příběh na jednom obrázku a stejný postup pak vysvětluje regresi, analýzu rozptylu i průměr.
 
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {projScenes, projDraw} from "../assets/scene-mat.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
 ## Od přímky k rovině
 
-Přímka měla jeden směr, rovina má dva sloupce. Dvě šipky $\mathbf x_1$ a $\mathbf x_2$ jako sloupce [matice]{.highlight-term} $X$ určují rovinu: všechny jejich lineární kombinace $b_1\mathbf x_1+b_2\mathbf x_2$. Hledáme koeficienty $\mathbf b$, pro které je kombinace nejblíž bodu $\mathbf y$. Nejbližší bod se pozná podle toho, že zbytek $\mathbf e=\mathbf y-X\mathbf b$ je kolmý na **oba** směry, tedy na každý sloupec matice $X$. Tuto podmínku zapíšeme maticově a dostaneme rovnici pro $\mathbf b$.
+Přímka měla jeden směr, rovina má dva sloupce. Dva vektory $\mathbf x_1$ a $\mathbf x_2$ jako sloupce [matice]{.highlight-term} $X$ určují rovinu: všechny jejich lineární kombinace $b_1\mathbf x_1+b_2\mathbf x_2$. Hledáme koeficienty $\mathbf b$, pro které je kombinace nejblíž bodu $\mathbf y$. Nejbližší bod se pozná podle toho, že zbytek $\mathbf e=\mathbf y-X\mathbf b$ je kolmý na **oba** směry, tedy na každý sloupec matice $X$. Tuto podmínku zapíšeme maticově a dostaneme rovnici pro $\mathbf b$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modré šipky $\mathbf x_1$ a $\mathbf x_2$ jsou dva sloupce matice a světlý rovnoběžník je rovina, kterou určují. Šedý bod je $\mathbf y$ mimo rovinu. Animace jde po krocích: nejbližší bod roviny (oranžový), kolmost zbytku na oba sloupce a skládání průmětu ze sloupců s koeficienty $b_1$ a $b_2$, nakonec projekční matice. Obrázek se otáčí, ať je vidět, že zbytek míří z roviny kolmo ven.
+Modré vektory $\mathbf x_1$ a $\mathbf x_2$ jsou dva sloupce matice a světlý rovnoběžník je rovina, kterou určují. Šedý bod je $\mathbf y$ mimo rovinu. Animace jde po krocích: nejbližší bod roviny (oranžový), kolmost zbytku na oba sloupce a skládání průmětu ze sloupců s koeficienty $b_1$ a $b_2$, nakonec projekční matice. Obrázek se otáčí, ať je vidět, že zbytek míří z roviny kolmo ven.
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-440
 scenePlayer({scenes: projScenes, draw: projDraw, invalidation})
 ```
 
-Podmínka kolmosti znamená, že skalární součin zbytku s každým sloupcem je nulový: $X^\top(\mathbf y-X\mathbf b)=\mathbf 0$. Odtud vyjdou [normální rovnice]{.highlight-term} $X^\top X\,\mathbf b=X^\top\mathbf y$. Pokud jsou sloupce $X$ nezávislé, má soustava jediné řešení $\mathbf b=(X^\top X)^{-1}X^\top\mathbf y$ a průmět je $\hat{\mathbf y}=X\mathbf b$. Matice, která šipku $\mathbf y$ promítá, se nazývá [projekční matice]{.highlight-term} $P=X(X^\top X)^{-1}X^\top$. Pro jediný sloupec $X=\mathbf a$ se vzorec změní na známé dělení z kapitoly o průmětu na přímku.
+Podmínka kolmosti znamená, že skalární součin zbytku s každým sloupcem je nulový: $X^\top(\mathbf y-X\mathbf b)=\mathbf 0$. Odtud vyjdou [normální rovnice]{.highlight-term} $X^\top X\,\mathbf b=X^\top\mathbf y$. Pokud jsou sloupce $X$ nezávislé, má soustava jediné řešení $\mathbf b=(X^\top X)^{-1}X^\top\mathbf y$ a průmět je $\hat{\mathbf y}=X\mathbf b$. Matice, která vektor $\mathbf y$ promítá, se nazývá [projekční matice]{.highlight-term} $P=X(X^\top X)^{-1}X^\top$. Pro jediný sloupec $X=\mathbf a$ se vzorec změní na známé dělení z kapitoly o průmětu na přímku.
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
@@ -68,7 +84,6 @@ Německý matematik. Metodu nejmenších čtverců (nejbližší bod kolmým pr�
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
   {"q": "Nejbližší bod roviny k bodu mimo ni se pozná podle toho, že spojnice je", "options": ["kolmá na rovinu", "rovnoběžná s rovinou", "co nejdelší"], "correct": 0, "why": "Nejkratší spojnice bodu a roviny je kolmice, tedy zbytek je kolmý na všechny směry roviny."},
   {"q": "Normální rovnice vyjadřují, že zbytek je kolmý na", "options": ["každý sloupec matice X", "první sloupec matice X", "vektor y"], "correct": 0, "why": "Xᵀ e = 0 znamená nulový skalární součin zbytku s každým sloupcem."},

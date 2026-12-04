@@ -21,11 +21,18 @@ const b1 = (r1 * a22 - r2 * a12) / det, b2 = (a11 * r2 - a12 * r1) / det;
 const yh = [b1 * x1[0] + b2 * x2[0], b1 * x1[1] + b2 * x2[1], b1 * x1[2] + b2 * x2[2]];
 const e = [y[0] - yh[0], y[1] - yh[1], y[2] - yh[2]];
 const n2 = (v) => dot(v, v);
+const Xrows = [[x1[0], x2[0]], [x1[1], x2[1]], [x1[2], x2[2]]];
+// P = X (XᵀX)⁻¹ Xᵀ
+const inv = [[a22 / det, -a12 / det], [-a12 / det, a11 / det]];
+const Pm = [0, 1, 2].map((i) => [0, 1, 2].map((j) => {
+  let s = 0; for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) s += Xrows[i][k] * inv[k][l] * Xrows[j][l];
+  return s;
+}));
 
 export function projDraw(K, scene, t, P) {
-  const {text, rich, line, arrow, poly, rightAngle, unit, ctx} = K;
+  const {text, rich, line, arrow, poly, rightAngle, unit, ctx, matrix} = K;
   const Tg = [1.4, 1.2, 1];
-  const cam = {az: 0.6 + 0.35 * (scene < 4 ? t : 1), el: 0.45, k: 130, ox: 480, oy: 350};
+  const cam = {az: 0.6 + 0.35 * (scene < 4 ? t : 1), el: 0.45, k: 100, ox: 660, oy: 300};
   const A = (p) => project3([p[0] - Tg[0], p[1] - Tg[1], p[2] - Tg[2]], cam);
   const comb = (s, tt) => [s * x1[0] + tt * x2[0], s * x1[1] + tt * x2[1], s * x1[2] + tt * x2[2]];
   const O = [0, 0, 0];
@@ -33,7 +40,7 @@ export function projDraw(K, scene, t, P) {
 
   // rovina jako rovnoběžník
   poly([comb(-0.4, -0.4), comb(3, -0.4), comb(3, 2.6), comb(-0.4, 2.6)].map(A), PAL.blue, 0.1 * planeA, PAL.blue, 0.5 * planeA);
-  text("rovina: všechny lineární kombinace sloupců", 920, 500, 15, PAL.blue, "right", "normal", planeA);
+  text("rovina: všechny lineární kombinace sloupců", 40, 520, 15, PAL.blue, "left", "normal", planeA);
   const pO = A(O), p1 = A(x1), p2 = A(x2), pY = A(y), pH = A(yh);
   arrow(pO, p1, PAL.blue, 4);
   arrow(pO, p2, PAL.blue, 4);
@@ -44,6 +51,39 @@ export function projDraw(K, scene, t, P) {
   ctx.save(); ctx.globalAlpha = scene === 0 ? P(0, 0.6, 0.8) : 1; ctx.fillStyle = PAL.mute; ctx.beginPath(); ctx.arc(pY[0], pY[1], 6, 0, 7); ctx.fill(); ctx.restore();
   rich(["y"], pY[0] + 12, pY[1] - 8, 22, PAL.mute, "left", scene === 0 ? P(0, 0.6, 0.8) : 1);
 
+  // levý panel: čísla, se kterými se v obrázku pracuje (matice a vektory)
+  const col3 = (v) => v.map((q) => [q]);
+  if (scene === 0 || scene === 1) {
+    text("X = (x₁  x₂)", 40, 142, 18, PAL.blue, "left");
+    matrix(Xrows, 40, 152, 20, PAL.blue, 1, 1);
+    text("y", 190, 142, 18, PAL.mute, "left");
+    matrix(col3(y), 175, 152, 20, PAL.mute, 1, 1);
+  }
+  if (scene === 1) {
+    const f = P(1, 0.4, 0.7);
+    text("ŷ", 60, 285, 18, PAL.accent, "left", "normal", f);
+    matrix(col3(yh), 40, 295, 20, PAL.accent, f, 2);
+    text("e = y − ŷ", 160, 285, 18, PAL.fg, "left", "normal", f);
+    matrix(col3(e), 175, 295, 20, PAL.fg, f, 2);
+  }
+  if (scene === 2) {
+    text("XᵀX", 40, 142, 18, PAL.blue, "left");
+    matrix([[a11, a12], [a12, a22]], 40, 152, 20, PAL.blue, 1, 2);
+    text("Xᵀy", 170, 142, 18, PAL.mute, "left");
+    matrix(col3([r1, r2]), 160, 152, 20, PAL.mute, 1, 2);
+    const f = P(2, 0.55, 0.85);
+    text("b = (XᵀX)⁻¹ Xᵀy", 40, 285, 18, PAL.accent, "left", "normal", f);
+    matrix(col3([b1, b2]), 40, 295, 20, PAL.accent, f, 2);
+  }
+  if (scene === 3) {
+    text("P = X (XᵀX)⁻¹ Xᵀ", 40, 142, 18, PAL.blue, "left");
+    matrix(Pm, 40, 152, 20, PAL.blue, 1, 2);
+    const f = P(3, 0.3, 0.6);
+    text("y", 60, 285, 18, PAL.mute, "left", "normal", f);
+    matrix(col3(y), 40, 295, 20, PAL.mute, f, 1);
+    text("P y = ŷ", 150, 285, 18, PAL.accent, "left", "normal", f);
+    matrix(col3(yh), 150, 295, 20, PAL.accent, f, 2);
+  }
   if (scene === 1 || scene === 2 || scene === 3) {
     const f = scene === 1 ? P(1, 0.2, 0.55) : 1;
     line(pY[0], pY[1], pH[0], pH[1], PAL.fg, 2.5, [6, 5], f);

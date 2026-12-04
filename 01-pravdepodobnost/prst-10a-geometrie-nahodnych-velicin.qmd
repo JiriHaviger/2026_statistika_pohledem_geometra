@@ -37,7 +37,7 @@ cz10 = (x, d = 2) => x.toFixed(d).replace(".", ",")
 
 ## Veličina jako vektor
 
-Máme-li třicet pozorování nějaké veličiny, například výšky třiceti studentů, můžeme je brát jako souřadnice jednoho bodu ve třicetirozměrném prostoru, nebo jako šipku z počátku do tohoto bodu. Když od každého pozorování odečteme průměr, dostaneme šipku **odchylek**. Její délka je tím větší, čím víc se pozorování od průměru liší, a délka umocněná na druhou je (až na dělení počtem pozorování) rozptyl. Směrodatná odchylka je tedy **délka vektoru odchylek**. Dvě veličiny, například výška a váha, jsou dvě takové šipky. Jejich skalární součin je kovariance a úhel mezi nimi určuje korelaci: stejný směr znamená korelaci $+1$, kolmé šipky nulovou, opačný směr $-1$.
+Máme-li třicet pozorování nějaké veličiny, například výšky třiceti studentů, můžeme je brát jako souřadnice jednoho bodu ve třicetirozměrném prostoru, nebo jako vektor z počátku do tohoto bodu. Když od každého pozorování odečteme průměr, dostaneme vektor **odchylek**. Její délka je tím větší, čím víc se pozorování od průměru liší, a délka umocněná na druhou je (až na dělení počtem pozorování) rozptyl. Směrodatná odchylka je tedy **délka vektoru odchylek**. Dvě veličiny, například výška a váha, jsou dva takové vektory. Jejich skalární součin je kovariance a úhel mezi nimi určuje korelaci: stejný směr znamená korelaci $+1$, kolmé vektory nulovou, opačný směr $-1$.
 
 Stejné pojmy fungují i pro náhodné veličiny jako celek, nejen pro konkrétní data, jen místo součtu přes pozorování se bere střední hodnota. Slovník překladu je pak úplný a je to **celý obsah tohoto pohledu**:
 
@@ -72,11 +72,11 @@ Německý matematik. Zobecnil geometrii s vektory, délkami a úhly na prostory 
 
 ## Kolmý průmět je nejlepší předpověď
 
-Zeptejme se geometricky: chceme předpovědět veličinu $Y$ z veličiny $X$ pomocí přímky. Která šipka ve směru $X$ je nejblíž šipce $Y$? Animace ukazuje celé uvažování krok za krokem na jedné dvojici veličin, se směrodatnými odchylkami $3$ a $4$ a korelací $0{,}6$.
+Zeptejme se geometricky: chceme předpovědět veličinu $Y$ z veličiny $X$ pomocí přímky. Který vektor ve směru $X$ je nejblíž vektoru $Y$? Animace ukazuje celé uvažování krok za krokem na jedné dvojici veličin, se směrodatnými odchylkami $3$ a $4$ a korelací $0{,}6$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Nejdřív se z odchylek stanou šipky, potom se šipka $Y$ otáčí a ukazuje se, jak se mění korelace. Sledujte hlavně poslední tři kroky: kolmý průmět $Y$ na $X$ (to je nejlepší lineární předpověď), kolmou chybu a čtverce nad stranami pravoúhlého trojúhelníku.
+Nejdřív se z odchylek stanou vektory, potom se vektor $Y$ otáčí a ukazuje se, jak se mění korelace. Sledujte hlavně poslední tři kroky: kolmý průmět $Y$ na $X$ (to je nejlepší lineární předpověď), kolmou chybu a čtverce nad stranami pravoúhlého trojúhelníku.
 :::
 
 ```{ojs}
@@ -91,7 +91,7 @@ import {corrScenes, corrDraw} from "../assets/scene-geom.js"
 scenePlayer({scenes: corrScenes, draw: corrDraw, invalidation})
 ```
 
-Šipka $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a zbytek kolmý na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je čtverec kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
+Vektor $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a zbytek kolmý na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je čtverec kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
 
 Že je nejlepší předpověď právě kolmý průmět, plyne z toho, že nejkratší cesta z bodu k přímce je kolmá. Metoda nejmenších čtverců, kterou v roce 1805 poprvé publikoval [Adrien-Marie Legendre (1752–1833)]{.smallcaps}, hledá právě takovou přímku, aby **délka chyby byla co nejmenší**.
 
@@ -107,7 +107,7 @@ Francouzský matematik. V roce 1805 publikoval metodu nejmenších čtverců pro
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Teď si hrajte sami. Modrá šipka je veličina $X$, šedá veličina $Y$ a oranžová šipka je průmět $Y$ do směru $X$, tedy nejlepší lineární předpověď $Y$ z $X$. Čárkovaná úsečka je chyba předpovědi a je kolmá na $X$. Úhel mezi šipkami určuje korelaci. Zmenšujte úhel: průmět se prodlužuje a chyba zkracuje, $R^2$ roste. Při pravém úhlu je průmět nulový, $X$ o $Y$ nic neříká. Změňte délku $Y$: úhel zůstane, ale všechny délky se přepočtou.
+Teď si hrajte sami. Modrý vektor je veličina $X$, šedý veličina $Y$ a oranžový vektor je průmět $Y$ do směru $X$, tedy nejlepší lineární předpověď $Y$ z $X$. Čárkovaná úsečka je chyba předpovědi a je kolmá na $X$. Úhel mezi vektory určuje korelaci. Zmenšujte úhel: průmět se prodlužuje a chyba zkracuje, $R^2$ roste. Při pravém úhlu je průmět nulový, $X$ o $Y$ nic neříká. Změňte délku $Y$: úhel zůstane, ale všechny délky se přepočtou.
 :::
 
 ```{ojs}

@@ -1,8 +1,23 @@
-<!-- Fragment pro all_geom.qmd -->
-
-# Kolik je daleko: normy a metriky {#sec-mat-10}
+---
+title: "Kolik je daleko: normy a metriky"
+---
 
 V Manhattanu se vzdálenost měří po ulicích: dvě ulice na východ a tři na sever je pět bloků. Vzdušnou čarou je to pouze $\sqrt{13}\approx3{,}6$. Které měření je „správné“? Obě, každé odpovídá na jinou otázku. A jsou i další: vzdálenost, kterou jde zvlášť u veličin s velkým rozptylem, nebo vzdálenost jen podle největší odchylky. Tato kapitola ukazuje, že vzdáleností je mnoho, že se z nich dá vybrat podle toho, co potřebujeme, a že se dají nakreslit stejným způsobem: tvarem „jednotkové kružnice“.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
 
 ## Tři způsoby, jak měřit
 
@@ -16,14 +31,12 @@ Modrá křivka je jednotková kružnice vybrané vzdálenosti (body ve vzdáleno
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof met_m10 = Inputs.radio(["L1 (po osách)", "L2 (vzdušnou čarou)", "L∞ (největší souřadnice)", "Mahalanobis"], {label: "Vzdálenost", value: "L2 (vzdušnou čarou)"})
 viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (jen pro Mahalanobise)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-420
 {
   const r = rho_m10, A = [2, 0], B = [1.5, 1.5];
@@ -47,7 +60,7 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
   const dA = dist[met_m10](A), dB = dist[met_m10](B);
   const lim = 3;
   const plot = Plot.plot({
-    width: Math.min(width, 520), height: Math.min(width, 520) * 0.8, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480) * 0.85, style: plotStyle, marginLeft: 30, aspectRatio: 1,
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(ball, {x: "x", y: "y", stroke: C.primary, strokeWidth: 3}),
@@ -58,14 +71,19 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při přepínání
-  return html`${plot}<div style="font-size:14px;min-height:4.6em">${met_m10}: vzdálenost A od počátku <b>${cz(dA, 2)}</b>, vzdálenost B <b>${cz(dB, 2)}</b>.
-    Dál od počátku je bod <b>${Math.abs(dA - dB) < 0.02 ? "stejně vzdálené jsou oba" : dA > dB ? "A" : "B"}</b>${met_m10 === "Mahalanobis" ? " (jednotková kružnice je elipsa s korelací " + cz(r, 2) + ")" : ""}.</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
+    <div style="font-size:15px;min-width:240px">
+      <div>A = ${vec(A, 1)}, B = ${vec(B, 1)}</div>
+      ${met_m10 === "Mahalanobis" ? html`<div style="margin-top:8px">Σ = ${mat([[1, r], [r, 1]], 2)}</div>` : ""}
+      <div style="margin-top:10px">${met_m10}:<br>vzdálenost A od počátku <b>${cz(dA, 2)}</b><br>vzdálenost B <b>${cz(dB, 2)}</b></div>
+      <div style="margin-top:8px">Dál od počátku je ${Math.abs(dA - dB) < 0.02 ? "oba stejně" : dA > dB ? html`<b>A</b>` : html`<b>B</b>`}.</div>
+    </div></div>`;
 }
 ```
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Norma měří délku šipky, metrika vzdálenost dvou bodů (jako normu rozdílu). Metrika je nezáporná, symetrická a splňuje trojúhelníkovou nerovnost. Nejčastější jsou $L^1$ (po osách), $L^2$ (vzdušnou čarou) a $L^\infty$ (největší souřadnice), každá má svou jednotkovou kružnici. Mahalanobisova vzdálenost je euklidovská vzdálenost po vybělení dat kovarianční maticí.
+Norma měří délku vektoru, metrika vzdálenost dvou bodů (jako normu rozdílu). Metrika je nezáporná, symetrická a splňuje trojúhelníkovou nerovnost. Nejčastější jsou $L^1$ (po osách), $L^2$ (vzdušnou čarou) a $L^\infty$ (největší souřadnice), každá má svou jednotkovou kružnici. Mahalanobisova vzdálenost je euklidovská vzdálenost po vybělení dat kovarianční maticí.
 :::
 
 ::: {.callout-note .priklad}
@@ -94,7 +112,6 @@ Německý matematik. Zabýval se geometrií tvarů a vzdáleností: Minkowského
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
   {"q": "Manhattanská vzdálenost bodu (3; −4) od počátku je", "options": ["7", "5", "4"], "correct": 0, "why": "|3| + |−4| = 7. Euklidovská by byla 5, největší souřadnice 4."},
   {"q": "Jednotková kružnice L∞ je", "options": ["čtverec", "kruh", "kosočtverec"], "correct": 0, "why": "Body, kde největší absolutní souřadnice je 1: čtverec |x| ≤ 1, |y| ≤ 1."},

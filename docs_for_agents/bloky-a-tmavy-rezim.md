@@ -43,7 +43,7 @@ třídou přidanou ke stejnému bloku.
   **Pořadí je důležité.** Quarto bere u vrstev motivu dřívější soubor jako silnější, proto je `hag_dark.scss` před `hag_custom.scss`.
   Co se v `hag_custom.scss` odvozuje (například `$body-bg: $jh-bg`), se v `hag_dark.scss` musí přepsat znovu.
   Výchozí je **první uvedený motiv, tedy tmavý režim**. Přepínač je pod logem v postranním panelu.
-- Návrhy a náhled variant: `_drafts/paleta.qmd`.
+- Návrhy a náhled variant: `docs_for_agents/paleta.qmd`.
 
 ## Tmavý režim a OJS
 

@@ -1,0 +1,11 @@
+---
+title: "Matematika pro geometra"
+---
+
+## K čemu je tato část
+
+Statistika pohledem geometra potřebuje několik pojmů z lineární algebry a geometrie: vektory, jejich délky a úhly, kolmost a průměty, matice a jejich vlastní směry a vzdálenosti mezi body i mezi funkcemi. Tato část je sbírá na jednom místě a vysvětluje je od známého (šipky v rovině a v prostoru, kde je každý pojem vidět) přes obrázek až k abstrakci v mnoha rozměrech, ve kterých se pak pracuje s daty. Je to příprava, ne cíl: statistické kapitoly se na ni jen odkazují a zůstávají srozumitelné i bez ní.
+
+## Jak je část uspořádána
+
+Výklad jde od lineárního prostoru (vektory, lineární kombinace, rozměr a matice jako zobrazení) přes geometrii (délka, úhel, kolmost, průmět), kvadratické formy a rozklady (tabulka skalárních součinů, vlastní vektory, singulární rozklad) až k metrikám a prostorům funkcí, ve kterých se porovnávají i celá rozdělení. Úroveň odpovídá dobré střední škole.

@@ -92,8 +92,8 @@ Dvě až tři věty o tom, čím se proslavil.
 ## Geometrický pohled a úspora vzorců
 
 Kniha se nazývá „pohledem geometra“. Není to jen název: v každé kapitole má být aspoň odstavec, který ukáže, že se téma dá **vidět** jako délky, úhly, průměty nebo vzdálenosti.
-Neobracíme tím látku, jen k obvyklému výkladu přidáváme druhou, vizuální vrstvu. Vzorové kapitoly: `_drafts/prst-10a-geometrie-nahodnych-velicin.qmd`
-(vektory, úhly, průměty) a `_drafts/prst-16a-vzdalenost-rozdeleni.qmd` (funkce jako vektory, metriky).
+Neobracíme tím látku, jen k obvyklému výkladu přidáváme druhou, vizuální vrstvu. Vzorové kapitoly: `01-pravdepodobnost/prst-10a-geometrie-nahodnych-velicin.qmd`
+(vektory, úhly, průměty) a `01-pravdepodobnost/prst-16a-vzdalenost-rozdeleni.qmd` (funkce jako vektory, metriky).
 
 **Slovník překladu (používat jednotně):**
 
@@ -118,7 +118,7 @@ Neobracíme tím látku, jen k obvyklému výkladu přidáváme druhou, vizuáln
 
 **Jak psát:**
 
-- Geometrii vykládat **slovy a obrázkem** (ukázka s šipkami, průměty, rotací os), ne dalšími vzorci. Odstavec „Geometricky:“ může stát v textu,
+- Geometrii vykládat **slovy a obrázkem** (ukázka s vektory, průměty, rotací os), ne dalšími vzorci. Odstavec „Geometricky:“ může stát v textu,
   podrobnější nebo pokročilou verzi dát do rozbalovacího bloku „Pro zájemce“.
 - Kolmost znamená jen **nekorelovanost** (ne nezávislost), úhel měří jen lineární souvislost; tento varovný odstavec patří vždy ke geometrii korelace.
 - Odkazy na kapitoly o geometrii jen pasivně. Každá kapitola musí obsahovat potřebný minimální slovník (co je délka a úhel), ne jen odkaz.

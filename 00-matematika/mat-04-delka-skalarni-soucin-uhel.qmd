@@ -1,31 +1,44 @@
-<!-- Fragment pro all_geom.qmd -->
+---
+title: "Délka, skalární součin a úhel"
+---
 
-# Délka, skalární součin a úhel {#sec-mat-04}
+Jak daleko je od vás škola, když na ni půjdete tři bloky na východ a čtyři na sever? Vzdušnou čarou pět, ne sedm. A jak se pozná, jestli dvě cesty míří zhruba stejným směrem? Dá se to změřit jedním číslem. Tyto dvě otázky, délka a úhel, jsou celá geometrie, kterou budeme ve statistice potřebovat: délka vektoru vyjde z Pythagorovy věty a úhel mezi dvěma vektory z jejich skalárního součinu.
 
-Jak daleko je od vás škola, když na ni půjdete tři bloky na východ a čtyři na sever? Vzdušnou čarou pět, ne sedm. A jak se pozná, jestli dvě cesty míří zhruba stejným směrem? Dá se to změřit jedním číslem. Tyto dvě otázky, délka a úhel, jsou celá geometrie, kterou budeme ve statistice potřebovat: délka šipky vyjde z Pythagorovy věty a úhel mezi dvěma šipkami z jejich skalárního součinu.
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
 
-## Délka šipky
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
 
-Šipka $(3,4)$ má délku $\sqrt{3^2+4^2}=5$. Pro tři rozměry se Pythagorova věta použije dvakrát, a obecně je délka vektoru odmocnina ze součtu čtverců jeho souřadnic. Tento vzorec platí pro libovolný počet souřadnic a nazývá se [euklidovská délka]{.highlight-term}. Právě tak je v statistice směrodatná odchylka (až na dělení počtem pozorování) délkou vektoru odchylek.
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Délka vektoru
+
+Vektor $(3,4)$ má délku $\sqrt{3^2+4^2}=5$. Pro tři rozměry se Pythagorova věta použije dvakrát, a obecně je délka vektoru odmocnina ze součtu čtverců jeho souřadnic. Tento vzorec platí pro libovolný počet souřadnic a nazývá se [euklidovská délka]{.highlight-term}. Právě tak je v statistice směrodatná odchylka (až na dělení počtem pozorování) délkou vektoru odchylek.
 
 ## Skalární součin a kosinus úhlu
 
-Ze střední školy znáte skalární součin dvou šipek: součin jejich délek a kosinu úhlu mezi nimi, nebo (ekvivalentně) součet součinů souřadnic. Zajímavé je, že druhá verze se dá použít bez obrázku, v libovolném počtu rozměrů. Z obou verzí dohromady plyne vzorec pro **úhel**: kosinus úhlu je skalární součin dělený součinem délek. Kosinus je vždy mezi $-1$ a $1$ (Cauchyova–Schwarzova nerovnost) a tak se úhel dá definovat i tam, kde si šipky nenakreslíme.
+Ze střední školy znáte skalární součin dvou vektorů: součin jejich délek a kosinu úhlu mezi nimi, nebo (ekvivalentně) součet součinů souřadnic. Zajímavé je, že druhá verze se dá použít bez obrázku, v libovolném počtu rozměrů. Z obou verzí dohromady plyne vzorec pro **úhel**: kosinus úhlu je skalární součin dělený součinem délek. Kosinus je vždy mezi $-1$ a $1$ (Cauchyova–Schwarzova nerovnost) a tak se úhel dá definovat i tam, kde si vektory nenakreslíme.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrá šipka $\mathbf a$ má pevnou délku $3$ a leží na ose. Šedou šipku $\mathbf b$ otáčíte a prodlužujete posuvníky. Čárkovaná úsečka je kolmý průmět $\mathbf b$ na $\mathbf a$: její délka je $|\mathbf b|\cos\theta$ a skalární součin je právě délka $\mathbf a$ krát tato úsečka. Pro úhel $90^\circ$ je průmět nulový (kolmé šipky), pro $0^\circ$ největší a pro $180^\circ$ záporný (šipky mířící proti sobě).
+Modrý vektor $\mathbf a$ má pevnou délku $3$ a leží na ose. Šedý vektor $\mathbf b$ otáčíte a prodlužujete posuvníky. Čárkovaná úsečka je kolmý průmět $\mathbf b$ na $\mathbf a$: její délka je $|\mathbf b|\cos\theta$ a skalární součin je právě délka $\mathbf a$ krát tato úsečka. Pro úhel $90^\circ$ je průmět nulový (kolmé vektory), pro $0^\circ$ největší a pro $180^\circ$ záporný (vektory mířící proti sobě).
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof th_m04 = Inputs.range([0, 180], {step: 5, value: 50, label: "úhel θ (°)"})
 viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const th = th_m04 * Math.PI / 180, la = 3, lb = lb_m04;
@@ -34,7 +47,7 @@ viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const arc = d3.range(0, th_m04 + 1, 2).map((d) => [0.7 * Math.cos(d * Math.PI / 180), 0.7 * Math.sin(d * Math.PI / 180)]);
   const plot = Plot.plot({
-    width: Math.min(width, 560), height: Math.min(width, 560) * 0.6, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480) * 0.65, style: plotStyle, marginLeft: 20, aspectRatio: 1,
     x: {domain: [-4.2, 4.2], axis: null}, y: {domain: [-0.4, 4.2], axis: null},
     marks: [
       seg([-4, 0], [4, 0], C.contextLight, 1),
@@ -47,8 +60,12 @@ viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:4.6em">Skalární součin a·b = |a|·|b|·cos θ = ${cz(la, 1)} · ${cz(lb, 1)} · ${cz(Math.cos(th), 2)} = <b>${cz(dotp, 2)}</b>.
-    Kosinus úhlu <b>${cz(Math.cos(th), 2)}</b>. Průmět b na a (oranžová) má délku ${cz(Math.abs(lb * Math.cos(th)), 2)}${dotp < 0 ? ", míří proti a" : ""}.</div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:12em">${plot}
+    <div style="font-size:15px;min-width:230px">
+      <div>a = ${vec(a, 1)}, b = ${vec(b, 2)}</div>
+      <div style="margin-top:10px">a · b = ${cz(a[0], 1)}·${cz(b[0], 2)} + ${cz(a[1], 1)}·${cz(b[1], 2)} = <b>${cz(dotp, 2)}</b></div>
+      <div style="margin-top:8px">cos θ = ${cz(Math.cos(th), 2)}${dotp < 0 ? html`, vektory míří proti sobě (záporný součin)` : ""}</div>
+    </div></div>`;
 }
 ```
 
@@ -58,13 +75,13 @@ Délka vektoru je odmocnina ze součtu čtverců souřadnic. Skalární součin 
 :::
 
 ::: {.callout-note .priklad}
-## Příklad: dvě veličiny jako šipky v pěti rozměrech
-Pět studentů má body z testu $(1;3;5;7;9)$ a čas přípravy v hodinách $(0;2;4;6;8)$. Obě řady mají průměr $5$ a $4$. Když průměry odečteme, vzniknou šipky odchylek $(-4;-2;0;2;4)$ a $(-4;-2;0;2;4)$: stejné. Kosinus úhlu mezi nimi je $1$, korelace je $+1$. Kdyby odchylky byly $(-4;-2;0;2;4)$ a $(4;2;0;-2;-4)$, mířily by opačně a kosinus by byl $-1$. Tak se z úhlu mezi šipkami odchylek stane korelace, o které vypráví kapitola o korelaci.
+## Příklad: dvě veličiny jako vektory v pěti rozměrech
+Pět studentů má body z testu $(1;3;5;7;9)$ a čas přípravy v hodinách $(0;2;4;6;8)$. Obě řady mají průměr $5$ a $4$. Když průměry odečteme, vzniknou vektory odchylek $(-4;-2;0;2;4)$ a $(-4;-2;0;2;4)$: stejné. Kosinus úhlu mezi nimi je $1$, korelace je $+1$. Kdyby odchylky byly $(-4;-2;0;2;4)$ a $(4;2;0;-2;-4)$, mířily by opačně a kosinus by byl $-1$. Tak se z úhlu mezi vektory odchylek stane korelace, o které vypráví kapitola o korelaci.
 :::
 
 ::: {.callout-warning}
 ## Pozor: vektorový součin je jen trik pro tři rozměry
-Vektorový součin ze střední školy vrací šipku kolmou na dvě dané a existuje jen ve třech rozměrech. Skalární součin funguje v libovolném počtu rozměrů, proto je pro statistiku důležitější. Velikost vektorového součinu je ovšem plocha rovnoběžníku, a to se uplatní u determinantu.
+Vektorový součin ze střední školy vrací vektor kolmý na dva dané a existuje jen ve třech rozměrech. Skalární součin funguje v libovolném počtu rozměrů, proto je pro statistiku důležitější. Velikost vektorového součinu je ovšem plocha rovnoběžníku, a to se uplatní u determinantu.
 :::
 
 ::: {.column-margin .osobnost}
@@ -83,7 +100,6 @@ Francouzský matematik. V roce 1821 dokázal nerovnost, podle které je skalárn
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 kviz([
   {"q": "Délka vektoru (1; 2; 2) je", "options": ["3", "5", "9"], "correct": 0, "why": "√(1 + 4 + 4) = √9 = 3."},
   {"q": "Skalární součin vektorů (1; 2; 3) a (4; −1; 0)", "options": ["2", "6", "−2"], "correct": 0, "why": "1·4 + 2·(−1) + 3·0 = 4 − 2 + 0 = 2."},

@@ -169,7 +169,7 @@ Geometricky se u $Y=aX+b$ děje toto. Odchylky pozorování od průměru tvoří
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Tři pozorování tvoří vektor odchylek od průměru a ten leží v rovině, kterou tu vidíte. Světlé přímky jsou směry jednotlivých pozorování: posunete-li jedno pozorování, vektor se vychýlí směrem jeho přímky. Šedá šipka je původní vektor (hodnoty $3$, $5$, $10$), modrá je vektor pro $Y=aX+b$. Změňte posun $b$: modrá šipka se ani nehne, mění se jen průměr. Změňte násobek $a$: šipka se natáhne, při záporném $a$ se obrátí přes počátek. Délka šipky je (až na dělení) směrodatná odchylka.
+Tři pozorování tvoří vektor odchylek od průměru a ten leží v rovině, kterou tu vidíte. Světlé přímky jsou směry jednotlivých pozorování: posunete-li jedno pozorování, vektor se vychýlí směrem jeho přímky. Šedý je původní vektor (hodnoty $3$, $5$, $10$), modrá je vektor pro $Y=aX+b$. Změňte posun $b$: modrý vektor se ani nehne, mění se jen průměr. Změňte násobek $a$: vektor se natáhne, při záporném $a$ se obrátí přes počátek. Délka vektoru je (až na dělení) směrodatná odchylka.
 :::
 
 ```{ojs}
@@ -207,7 +207,7 @@ viewof bg10 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
   const len = (v) => Math.hypot(v[0], v[1]);
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
   return html`${plot}<div style="font-size:14px;min-height:5.6em">Nové hodnoty Y: ${y.map((v) => f(v, 1)).join("; ")}, průměr ${f(d3.mean(y), 1)}.<br>
-    Délka šedé šipky (původní vektor) <b>${f(len(o))}</b>, délka modré šipky <b>${f(len(n))}</b> = ${f(Math.abs(ag10), 2)} · ${f(len(o))}.
+    Délka šedého vektoru (původního) <b>${f(len(o))}</b>, délka modrého vektoru <b>${f(len(n))}</b> = ${f(Math.abs(ag10), 2)} · ${f(len(o))}.
     Směrodatná odchylka (délka dělená √3): ${f(len(o) / Math.sqrt(3))} → <b>${f(len(n) / Math.sqrt(3))}</b>.</div>`;
 }
 ```
