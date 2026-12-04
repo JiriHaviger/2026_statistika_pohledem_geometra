@@ -1,5 +1,6 @@
 ---
 title: "Obraz po vrstvách: singulární rozklad a nejlepší zjednodušení"
+description: "Obraz po vrstvách a jeho nejlepší zjednodušení."
 ---
 
 Když se podíváte na fotografii, rozeznáte tvář i v rozmazaném náhledu: hlavní tvary jsou dohromady jen několik vrstev a jemné detaily jen dolaďují. Totéž umí matematika s každou tabulkou čísel. Singulární rozklad ji rozdělí na vrstvy seřazené podle důležitosti, a když necháme jen několik prvních, dostaneme nejlepší možné zjednodušení. Na tom stojí analýza hlavních komponent, faktorová analýza i komprese dat.

@@ -1,6 +1,13 @@
 ---
 title: "Pravděpodobnost"
+description: "Jak číselně popsat šanci: pravidla, rozdělení, součty a limitní věty."
 ---
+
+## Kapitoly
+
+Každá dlaždice vede na jednu kapitolu této části.
+
+{{< include _dlazdice.qmd >}}
 
 ## Kde se s pravděpodobností potkáte
 

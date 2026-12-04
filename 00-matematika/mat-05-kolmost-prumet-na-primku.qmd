@@ -1,5 +1,6 @@
 ---
 title: "Kolmost a nejbližší bod na přímce"
+description: "Nejbližší bod na přímce je patní bod kolmice."
 ---
 
 Stojíte u silnice a chcete se k ní dostat nejkratší cestou. Kam půjdete? Kolmo. Je to jedna z nejstarších geometrických úloh a zároveň základ regrese: „předpověď“ je nejbližší bod na přímce a „chyba“ je kolmá vzdálenost od ní. Tato kapitola ukazuje, jak se tento bod najde jediným dělením a proč se při tom zachovává Pythagorova věta.

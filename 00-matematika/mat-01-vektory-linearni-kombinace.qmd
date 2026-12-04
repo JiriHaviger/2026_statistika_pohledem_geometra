@@ -1,5 +1,6 @@
 ---
 title: "Vektory, souřadnice a lineární kombinace"
+description: "Vektor jako seznam čísel a vše, co se z vektorů dá složit."
 ---
 
 Představte si, že jdete ze startu dvěma pokyny: „dva kroky vpřed a jeden vpravo“ a „jeden vzad a dva vpravo“. Můžete každý pokyn opakovat několikrát, zrušit ho, nebo ho obrátit. Kam se tak dostanete? Odpověď je celý obsah této kapitoly: z pár základních vektorů lze skládáním dostat celé množiny bodů, a to je základ všech součtů, průměrů a vážených průměrů ve statistice.

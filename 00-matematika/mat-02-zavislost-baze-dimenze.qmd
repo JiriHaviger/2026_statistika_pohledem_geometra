@@ -1,5 +1,6 @@
 ---
 title: "Kdy je vektor nadbytečný: závislost, báze a počet rozměrů"
+description: "Kolik rozměrů vektory skutečně zabírají."
 ---
 
 Máte tři pokyny pro cestu po městě: „sto metrů na sever“, „sto metrů na východ“ a „sto metrů na severovýchod“. Třetí pokyn jste mohli vynechat, protože se dá poskládat z prvních dvou. V rovině totiž dva nesouběžné směry stačí na všechno a každý další je jen jejich kombinací. Takový nadbytečný směr se nazývá závislý, a právě počet směrů, které nadbytečné nejsou, je to, čemu se říká počet rozměrů. Ve statistice se z toho stanou stupně volnosti.

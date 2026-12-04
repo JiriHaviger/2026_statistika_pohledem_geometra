@@ -1,6 +1,7 @@
 project:
   type: book
   output-dir: _book
+  pre-render: docs_for_agents/skripty/dlazdice.py   # rozcestníky s dlaždicemi
   resources:
     - assets/   # sdílené moduly pro OJS (assets/jhrules.js), načítají se za běhu
 
@@ -21,6 +22,7 @@ book:
   site-url: https://jirihaviger.github.io/2026_statistika_pohledem_geometra/
   chapters:
     - index.qmd
+    - uvod.qmd
     - part: 00-matematika/intro.qmd
       chapters:
         - 00-matematika/mat-00-uvod.qmd

@@ -1,5 +1,6 @@
 ---
 title: "Nejbližší bod v rovině a v prostoru o mnoha rozměrech"
+description: "Totéž v rovině a v mnoha rozměrech, základ regrese."
 ---
 
 Co se stane, když přímku nahradíme rovinou? Nic zásadního: bod mimo rovinu má v ní stále jediný nejbližší bod, patní bod kolmice. Totéž platí pro prostor o libovolném počtu rozměrů, který je celý obsažen v jiném, větším. Kromě toho se najde stejným způsobem: z podmínky, že zbytek je kolmý na všechny směry podprostoru. Tato kapitola ukazuje celý příběh na jednom obrázku a stejný postup pak vysvětluje regresi, analýzu rozptylu i průměr.

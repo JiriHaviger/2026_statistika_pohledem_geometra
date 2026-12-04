@@ -1,5 +1,6 @@
 ---
 title: "Kolik je daleko: normy a metriky"
+description: "Různé způsoby, jak měřit vzdálenost."
 ---
 
 V Manhattanu se vzdálenost měří po ulicích: dvě ulice na východ a tři na sever je pět bloků. Vzdušnou čarou je to pouze $\sqrt{13}\approx3{,}6$. Které měření je „správné“? Obě, každé odpovídá na jinou otázku. A jsou i další: vzdálenost, kterou jde zvlášť u veličin s velkým rozptylem, nebo vzdálenost jen podle největší odchylky. Tato kapitola ukazuje, že vzdáleností je mnoho, že se z nich dá vybrat podle toho, co potřebujeme, a že se dají nakreslit stejným způsobem: tvarem „jednotkové kružnice“.

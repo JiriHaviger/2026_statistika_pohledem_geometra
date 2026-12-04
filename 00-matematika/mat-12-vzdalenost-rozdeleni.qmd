@@ -1,5 +1,6 @@
 ---
 title: "Vzdálenost mezi rozděleními na trojúhelníku"
+description: "Jak daleko od sebe jsou dvě rozdělení pravděpodobnosti."
 ---
 
 Rozdělení na třech možnostech, třeba podíl studentů, kteří se na zkoušku neučili, učili se trochu a učili se hodně, jsou tři čísla se součtem jedna. Taková trojice je bod v **trojúhelníku**: v každém rohu je jedna možnost se stoprocentní pravděpodobností a těžiště je rovnoměrné rozdělení. Dvě trojice jsou dva body a otázka „jak daleko jsou?“ je zase otázka vzdálenosti. Na trojúhelníku se dá vidět to, co platí pro všechna rozdělení: různé vzdálenosti odpovídají na různé otázky, a jedna z nich dokonce není vzdálenost.

@@ -1,6 +1,13 @@
 ---
-title: "Matematika pro geometra"
+title: "Geometrické základy"
+description: "Vektory, úhly, průměty, matice a vzdálenosti: jazyk, kterým se v knize popisuje statistika."
 ---
+
+## Kapitoly
+
+Každá dlaždice vede na jednu kapitolu této části.
+
+{{< include _dlazdice.qmd >}}
 
 ## K čemu je tato část
 

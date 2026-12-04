@@ -1,5 +1,6 @@
 ---
 title: "Funkce jako vektory"
+description: "Funkce jako body: délka, úhel a vzdálenost funkcí."
 ---
 
 Zkuste popsat průběh teploty během dne. Můžete udat hodnotu v každé hodině: dvacet čtyři čísla, tedy vektor ve dvaceti čtyřech rozměrech. Když měříte po minutách, je vektor ještě delší, a jakmile měříte spojitě, máte nekonečně mnoho souřadnic. Právě tak vypadá funkce: jeden vektor s nekonečně mnoha souřadnicemi. Překvapivě se s ní dá počítat stejně jako s vektory v rovině: má délku, úhly, kolmé směry a průměty. Na tom stojí Fourierova řada i pohled na hustoty pravděpodobnosti.

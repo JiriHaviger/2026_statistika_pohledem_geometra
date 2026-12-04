@@ -1,5 +1,6 @@
 ---
 title: "Tabulka skalárních součinů: Gramova matice a elipsy"
+description: "Tabulka všech skalárních součinů a elipsy, které z ní vznikají."
 ---
 
 Máte tři vektory a chcete znát jejich délky i všechny úhly mezi nimi. Stačí vyplnit jedinou tabulku: na diagonále čtverce délek a mimo ni skalární součiny dvojic. Takové tabulce se říká Gramova matice, a když vektory nahradíme odchylkami veličin od průměru, je to přesně kovarianční matice. Stejná tabulka má druhý význam: určuje, jak se v prostoru měří vzdálenost, a odpovídajícím obrázkem je elipsa.

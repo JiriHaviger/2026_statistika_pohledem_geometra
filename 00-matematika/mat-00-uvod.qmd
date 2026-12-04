@@ -1,5 +1,6 @@
 ---
-title: "Matematika pro geometra: odkud se berou délka, úhel a průmět"
+title: "Geometrické základy: odkud se berou délka, úhel a průmět"
+description: "Co je vektor, proč ho kreslíme šipkou a co s ním v knize budeme dělat."
 ---
 
 Statistika se dá počítat vzorci, ale dá se i **vidět**. Osmnáct měření není jen sloupec čísel, je to jeden bod v osmnáctirozměrném prostoru. Směrodatná odchylka je jeho vzdálenost od přímky stejných hodnot, korelace je úhel mezi dvěma takovými body a regrese je kolmý průmět. Tato část knihy sbírá vše, co je k takovému vidění potřeba: pár pojmů z lineární algebry a geometrie, vysvětlených od známého (šipky v rovině a v prostoru) přes obrázek až k abstrakci v mnoha rozměrech.

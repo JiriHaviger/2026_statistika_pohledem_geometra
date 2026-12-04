@@ -18,11 +18,14 @@ Starý název „Havi Notes“ se už nepoužívá.
   Kapitoly mají jednotnou YAML hlavičku (jen `title:`, bez nadpisu `#`). Společná nastavení složky jsou v `_metadata.yml`
   (u pravděpodobnosti `execute: echo: false`), takže se v buňkách nepíše `//| echo: false`.
   Úvod části (`01-pravdepodobnost/intro.qmd`, zapojený přes `part:` v `_quarto.yml`) je záměrně obecný, **nevyjmenovává kapitoly**
-  (jen průběh části a jak je kapitoly uspořádány; barevná konvence a ovládání ukázek jsou v `index.qmd`), takže přidání kapitoly nevyžaduje jeho úpravu.
+  (jen průběh části a jak je kapitoly uspořádány; barevná konvence a ovládání ukázek jsou v `uvod.qmd`; přehled kapitol jsou generované dlaždice), takže přidání kapitoly nevyžaduje jeho úpravu.
   Texty knihy vykají (ne tykání). Nadpisy jen `##` (bez `###`), po nadpisu vždy text, ne callout; pravidla v `bloky-a-tmavy-rezim.md`.
   Jména osob v textu se píšou kapitálkami s roky v závorce: `[Jméno (1749–1827)]{.smallcaps}` (pomlčka mezi roky).
   Historické osobnosti jsou také v okraji (`::: {.column-margin .osobnost}`, portrét z `assets/portrety/`, jen volná licence);
   v textu vždy stojí věta, proč tam osoba je. Na každé stránce má být aspoň jedna.
+- Rozcestníky s dlaždicemi: `index.qmd` (části knihy) a `intro.qmd` každé části (kapitoly) vkládají `_dlazdice.qmd`, které před renderem
+  generuje `docs_for_agents/skripty/dlazdice.py` (`pre-render`). Soubory `_dlazdice.qmd` se ručně neupravují. Nová kapitola potřebuje
+  `description:` (nebo větu v `POPISY` ve skriptu) a ikonu v `dlazdice_ikony.py`; nová část řádek v `CASTI`.
 - `_drafts/` – pracovní místo pro rozpracované texty (teď jen deskriptivní statistika `dskr-*`; rozepsané kapitoly pravděpodobnosti `prst-09`, `10a`, `13` až `17` leží v `01-pravdepodobnost/` mimo `_quarto.yml`) (Quarto složky začínající `_` nerenderuje).
 - `_archiv/` – odložený generátor kapitol (CrewAI), staré podklady a zálohy. Nepoužívá se, nečíst a neupravovat bez pokynu
   (Quarto složku s `_` nerenderuje). Kniha se píše a ladí přímo s Claudem.
@@ -38,7 +41,7 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Necommitovat bez pokynu. Před větší změnou doporučit commit nebo větev.
 - Po změně SCSS, `_quarto.yml` nebo OJS ověřit `quarto render` (bez nových chyb a varování).
 - Nové soubory pojmenovávat ASCII `kebab-case` bez diakritiky a mezer (starší soubory zatím mají smíšené názvy).
-- `00-matematika/` – matematický blok (část na začátku knihy, `mat-00-…` až `mat-12-…`): vektory, matice, délka a úhel, kolmost a průměty,
+- `00-matematika/` – část „Geometrické základy“, matematický blok (část na začátku knihy, `mat-00-…` až `mat-12-…`): vektory, matice, délka a úhel, kolmost a průměty,
   kvadratické formy, vlastní vektory, singulární rozklad, metriky a prostory funkcí. Statistické kapitoly se na něj pasivně odkazují.
   V této části se slovo „šipka“ používá jen v úvodu (`mat-00`), dále se píše **vektor** (šipka je jeho obrázek). Matice se píší v LaTeXu
   (`pmatrix`), vektory jako sloupce; v OJS výstupech pomůcky `mat()` a `vec()` z `assets/geomtex.js`, na plátně animací `kit.matrix`.

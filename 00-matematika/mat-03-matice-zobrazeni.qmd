@@ -1,5 +1,6 @@
 ---
 title: "Matice přetváří prostor"
+description: "Matice jako předpis, který natáhne, otočí nebo zploští rovinu."
 ---
 
 Představte si čtverečkovaný papír z gumy. Můžete ho otočit, natáhnout, zkosit nebo zrcadlit, a po každé z těchto úprav zůstanou rovné čáry rovnými čárami a počátek na místě. Takovým úpravám se říká lineární zobrazení a každé z nich zapíše čtyři čísla: matice. Matice je tedy především **předpis, který přemění každý vektor na jinou**, a teprve potom tabulka čísel. Kdo ji takto čte, přestane se bát maticového násobení, inverze i determinantu.

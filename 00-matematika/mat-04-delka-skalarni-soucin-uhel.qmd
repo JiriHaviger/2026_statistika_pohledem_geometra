@@ -1,5 +1,6 @@
 ---
 title: "Délka, skalární součin a úhel"
+description: "Jak z čísel spočítat délku vektoru a úhel mezi dvěma vektory."
 ---
 
 Jak daleko je od vás škola, když na ni půjdete tři bloky na východ a čtyři na sever? Vzdušnou čarou pět, ne sedm. A jak se pozná, jestli dvě cesty míří zhruba stejným směrem? Dá se to změřit jedním číslem. Tyto dvě otázky, délka a úhel, jsou celá geometrie, kterou budeme ve statistice potřebovat: délka vektoru vyjde z Pythagorovy věty a úhel mezi dvěma vektory z jejich skalárního součinu.

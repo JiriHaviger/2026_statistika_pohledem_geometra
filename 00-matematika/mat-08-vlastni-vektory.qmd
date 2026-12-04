@@ -1,5 +1,6 @@
 ---
 title: "Směry, které matice nezmění: vlastní vektory a hlavní osy"
+description: "Směry, které matice jen natáhne: hlavní osy dat."
 ---
 
 Zkuste gumový čtverečkovaný papír natáhnout dvakrát podél jedné úhlopříčky. Většina vektorů na něm změní směr i délku. Ale jeden vektor, ten ležící přesně podél natažení, zůstane na své přímce a jen se prodlouží. Podobně vektor na něj kolmý zůstane stejný. Takové směry, které zobrazení nezmění, se jmenují vlastní vektory a patří k nejdůležitějším pojmům celé lineární algebry: v nich se zobrazení „rozloží na prosté natažení“.

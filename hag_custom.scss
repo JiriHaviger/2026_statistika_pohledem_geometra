@@ -339,3 +339,41 @@ html { scrollbar-gutter: stable; }
 .cell.rez-440 .cell-output-display { min-height: 440px; }
 .cell.rez-560 .cell-output-display { min-height: 560px; }
 
+// ---- Dlaždice (rozcestníky částí a kapitol, generuje docs_for_agents/skripty/dlazdice.py) ----
+// Vzhled jako závěrečné bloky kapitol (Klíčové poznatky): plná hlavička v barvě, výrazný okraj, potlačené pozadí.
+.dlazdice { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin: 1.25rem 0 2rem; }
+.dlazdice-casti { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.dlazdice-karta {
+  display: flex; flex-direction: column;
+  border: 1px solid $jh-primary-dark; border-left-width: 6px;
+  background-color: rgba($jh-primary, $callout-solid-tint);
+  color: $body-color !important; text-decoration: none !important;
+}
+a.dlazdice-karta:hover { border-color: $jh-accent; .dlazdice-hlava { background-color: darken($jh-primary-dark, 8%); } }
+.dlazdice-hlava {
+  display: flex; gap: 0.6rem; align-items: baseline; padding: 0.55rem 0.8rem; min-height: 4.2rem;
+  background-color: $jh-primary-dark; color: #fff; font-weight: 700; line-height: 1.25;
+}
+.dlazdice-casti .dlazdice-hlava { min-height: 0; font-size: 1.15rem; }
+.dlazdice-cislo { font-weight: 400; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.dlazdice-telo { display: flex; flex-direction: column; flex: 1; gap: 0.4rem; padding: 0.8rem 0.9rem; }
+.dlazdice-popis { font-size: 0.9rem; line-height: 1.35; }
+.dlazdice-pata { margin-top: auto; font-size: 0.8rem; color: $jh-context; }
+.dlazdice-pripravuje {
+  border-color: $jh-context;
+  background-color: rgba($jh-context, $callout-solid-tint);
+  .dlazdice-hlava { background-color: mix($jh-context, $body-bg, 85%); }
+  .dlazdice-ikona { opacity: 0.55; }
+}
+
+.dlazdice-ikona { width: 100%; height: 64px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dlazdice-casti .dlazdice-ikona { height: 84px; }
+.dlazdice-ikona .i-l { stroke: $body-color; }
+.dlazdice-ikona .i-m { stroke: $jh-context; }
+.dlazdice-ikona .i-a { stroke: $jh-accent; }
+.dlazdice-ikona .i-af { fill: $jh-accent; }
+.dlazdice-ikona .i-af2 { fill: $jh-accent; fill-opacity: 0.35; }
+.dlazdice-ikona .i-tf { fill: $body-color; stroke: none; }
+.dlazdice-ikona polygon.i-af { stroke: $jh-accent; }
+.dlazdice-ikona polygon.i-l.i-af { fill: $body-color; stroke: $body-color; }
+.dlazdice-ikona polygon.i-a.i-af { fill: $jh-accent; }
