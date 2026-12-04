@@ -1,0 +1,102 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Délka, skalární součin a úhel {#sec-mat-04}
+
+Jak daleko je od vás škola, když na ni půjdete tři bloky na východ a čtyři na sever? Vzdušnou čarou pět, ne sedm. A jak se pozná, jestli dvě cesty míří zhruba stejným směrem? Dá se to změřit jedním číslem. Tyto dvě otázky, délka a úhel, jsou celá geometrie, kterou budeme ve statistice potřebovat: délka šipky vyjde z Pythagorovy věty a úhel mezi dvěma šipkami z jejich skalárního součinu.
+
+## Délka šipky
+
+Šipka $(3,4)$ má délku $\sqrt{3^2+4^2}=5$. Pro tři rozměry se Pythagorova věta použije dvakrát, a obecně je délka vektoru odmocnina ze součtu čtverců jeho souřadnic. Tento vzorec platí pro libovolný počet souřadnic a nazývá se [euklidovská délka]{.highlight-term}. Právě tak je v statistice směrodatná odchylka (až na dělení počtem pozorování) délkou vektoru odchylek.
+
+## Skalární součin a kosinus úhlu
+
+Ze střední školy znáte skalární součin dvou šipek: součin jejich délek a kosinu úhlu mezi nimi, nebo (ekvivalentně) součet součinů souřadnic. Zajímavé je, že druhá verze se dá použít bez obrázku, v libovolném počtu rozměrů. Z obou verzí dohromady plyne vzorec pro **úhel**: kosinus úhlu je skalární součin dělený součinem délek. Kosinus je vždy mezi $-1$ a $1$ (Cauchyova–Schwarzova nerovnost) a tak se úhel dá definovat i tam, kde si šipky nenakreslíme.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá šipka $\mathbf a$ má pevnou délku $3$ a leží na ose. Šedou šipku $\mathbf b$ otáčíte a prodlužujete posuvníky. Čárkovaná úsečka je kolmý průmět $\mathbf b$ na $\mathbf a$: její délka je $|\mathbf b|\cos\theta$ a skalární součin je právě délka $\mathbf a$ krát tato úsečka. Pro úhel $90^\circ$ je průmět nulový (kolmé šipky), pro $0^\circ$ největší a pro $180^\circ$ záporný (šipky mířící proti sobě).
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof th_m04 = Inputs.range([0, 180], {step: 5, value: 50, label: "úhel θ (°)"})
+viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const th = th_m04 * Math.PI / 180, la = 3, lb = lb_m04;
+  const a = [la, 0], b = [lb * Math.cos(th), lb * Math.sin(th)];
+  const dotp = a[0] * b[0] + a[1] * b[1];
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const arc = d3.range(0, th_m04 + 1, 2).map((d) => [0.7 * Math.cos(d * Math.PI / 180), 0.7 * Math.sin(d * Math.PI / 180)]);
+  const plot = Plot.plot({
+    width: Math.min(width, 560), height: Math.min(width, 560) * 0.6, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    x: {domain: [-4.2, 4.2], axis: null}, y: {domain: [-0.4, 4.2], axis: null},
+    marks: [
+      seg([-4, 0], [4, 0], C.contextLight, 1),
+      seg([0, 0], a, C.primary, 4), seg([0, 0], b, C.context, 4),
+      seg(b, [b[0], 0], C.contextLight, 1.5, "4,4"),
+      seg([0, 0], [b[0], 0], C.accent, 5),
+      Plot.line(arc, {x: (d) => d[0], y: (d) => d[1], stroke: C.text, strokeWidth: 1.5}),
+      Plot.dot([[0, 0], a, b], {x: (d) => d[0], y: (d) => d[1], r: 4, fill: C.text}),
+      Plot.text([{x: a[0] + 0.3, y: -0.15, t: "a"}, {x: b[0], y: b[1] + 0.25, t: "b"}], {x: "x", y: "y", text: "t", fontSize: 14, fill: C.text})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:4.6em">Skalární součin a·b = |a|·|b|·cos θ = ${cz(la, 1)} · ${cz(lb, 1)} · ${cz(Math.cos(th), 2)} = <b>${cz(dotp, 2)}</b>.
+    Kosinus úhlu <b>${cz(Math.cos(th), 2)}</b>. Průmět b na a (oranžová) má délku ${cz(Math.abs(lb * Math.cos(th)), 2)}${dotp < 0 ? ", míří proti a" : ""}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Délka vektoru je odmocnina ze součtu čtverců souřadnic. Skalární součin je součet součinů souřadnic a rovná se součinu délek krát kosinus úhlu. Kosinus úhlu je tedy skalární součin děleno součinem délek a leží mezi $-1$ a $1$. Vzorce platí pro libovolný počet souřadnic.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: dvě veličiny jako šipky v pěti rozměrech
+Pět studentů má body z testu $(1;3;5;7;9)$ a čas přípravy v hodinách $(0;2;4;6;8)$. Obě řady mají průměr $5$ a $4$. Když průměry odečteme, vzniknou šipky odchylek $(-4;-2;0;2;4)$ a $(-4;-2;0;2;4)$: stejné. Kosinus úhlu mezi nimi je $1$, korelace je $+1$. Kdyby odchylky byly $(-4;-2;0;2;4)$ a $(4;2;0;-2;-4)$, mířily by opačně a kosinus by byl $-1$. Tak se z úhlu mezi šipkami odchylek stane korelace, o které vypráví kapitola o korelaci.
+:::
+
+::: {.callout-warning}
+## Pozor: vektorový součin je jen trik pro tři rozměry
+Vektorový součin ze střední školy vrací šipku kolmou na dvě dané a existuje jen ve třech rozměrech. Skalární součin funguje v libovolném počtu rozměrů, proto je pro statistiku důležitější. Velikost vektorového součinu je ovšem plocha rovnoběžníku, a to se uplatní u determinantu.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/cauchy.jpg)
+
+**Augustin-Louis Cauchy**
+*1789 – 1857, Sceaux*
+
+Francouzský matematik. V roce 1821 dokázal nerovnost, podle které je skalární součin nejvýš součin délek, a proto kosinus úhlu nepřekročí jedničku. Hermann Schwarz ji později zobecnil na funkce.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Délka vektoru (1; 2; 2) je", "options": ["3", "5", "9"], "correct": 0, "why": "√(1 + 4 + 4) = √9 = 3."},
+  {"q": "Skalární součin vektorů (1; 2; 3) a (4; −1; 0)", "options": ["2", "6", "−2"], "correct": 0, "why": "1·4 + 2·(−1) + 3·0 = 4 − 2 + 0 = 2."},
+  {"q": "Skalární součin kolmých vektorů je", "options": ["1", "0", "součin délek"], "correct": 1, "why": "Kosinus pravého úhlu je 0, tedy skalární součin je 0."},
+  {"q": "Dva vektory míří přesně proti sobě. Kosinus úhlu mezi nimi je", "options": ["1", "0", "−1"], "correct": 2, "why": "Úhel je 180°, cos 180° = −1."},
+  {"q": "Může být kosinus úhlu mezi dvěma vektory 1,3?", "options": ["ano", "ne"], "correct": 1, "why": "Cauchyova–Schwarzova nerovnost: skalární součin je nejvýš součin délek, kosinus je vždy v intervalu <−1; 1>."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Délka vektoru je odmocnina ze součtu čtverců souřadnic (Pythagorova věta), v libovolném počtu rozměrů
+- Skalární součin je součet součinů souřadnic a rovná se součinu délek krát kosinus úhlu; kosinus leží mezi −1 a 1
+- Ve statistice je směrodatná odchylka délka vektoru odchylek a korelace kosinus úhlu mezi dvěma takovými vektory
+:::

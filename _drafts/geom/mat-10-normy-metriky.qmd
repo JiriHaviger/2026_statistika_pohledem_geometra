@@ -1,0 +1,112 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Kolik je daleko: normy a metriky {#sec-mat-10}
+
+V Manhattanu se vzdálenost měří po ulicích: dvě ulice na východ a tři na sever je pět bloků. Vzdušnou čarou je to pouze $\sqrt{13}\approx3{,}6$. Které měření je „správné“? Obě, každé odpovídá na jinou otázku. A jsou i další: vzdálenost, kterou jde zvlášť u veličin s velkým rozptylem, nebo vzdálenost jen podle největší odchylky. Tato kapitola ukazuje, že vzdáleností je mnoho, že se z nich dá vybrat podle toho, co potřebujeme, a že se dají nakreslit stejným způsobem: tvarem „jednotkové kružnice“.
+
+## Tři způsoby, jak měřit
+
+Vzdálenost bodu od počátku se v rovině může počítat třemi základními způsoby: **po osách** (součet absolutních hodnot souřadnic, tzv. manhattanská vzdálenost, $L^1$), **vzdušnou čarou** (euklidovská, $L^2$, odmocnina ze součtu čtverců) a **podle největší souřadnice** (Čebyševova, $L^\infty$). Každý předpis je [norma]{.highlight-term}, a vzdálenost dvou bodů je norma jejich rozdílu. Obecně je [metrika]{.highlight-term} předpis vzdálenosti, který splňuje tři rozumné požadavky: je nezáporná a nulová jen mezi stejnými body, je symetrická a platí trojúhelníková nerovnost (obchůzka není kratší než přímá cesta).
+
+Každá norma má svou „jednotkovou kružnici“: množinu bodů ve vzdálenosti jedna. Pro $L^2$ je to kruh, pro $L^1$ kosočtverec, pro $L^\infty$ čtverec. Čtvrtý tvar vznikne, když vzdálenost zvážíme kovarianční maticí: [Mahalanobisova vzdálenost]{.highlight-term} bere v úvahu rozptyly a souvislost veličin a její jednotková kružnice je elipsa z kapitoly o tabulce skalárních součinů. Mahalanobisova vzdálenost je obyčejná vzdálenost po transformaci, která z dat odstraní rozdílné rozptyly a souvislosti.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá křivka je jednotková kružnice vybrané vzdálenosti (body ve vzdálenosti 1). Dva body $A=(2;0)$ a $B=(1{,}5;1{,}5)$ mají u každé vzdálenosti jinou polohu vůči křivce. Čísla pod grafem udávají vzdálenosti obou bodů od počátku. Přepínejte vzdálenosti: pořadí, který z bodů je dál, se mění. Při Mahalanobisově vzdálenosti nastavte posuvníkem korelaci (souvislost veličin): bod $B$, který leží ve směru souvislosti, se tak vzdálenostně „přiblíží“.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof met_m10 = Inputs.radio(["L1 (po osách)", "L2 (vzdušnou čarou)", "L∞ (největší souřadnice)", "Mahalanobis"], {label: "Vzdálenost", value: "L2 (vzdušnou čarou)"})
+viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (jen pro Mahalanobise)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const r = rho_m10, A = [2, 0], B = [1.5, 1.5];
+  const dist = {
+    "L1 (po osách)": (p) => Math.abs(p[0]) + Math.abs(p[1]),
+    "L2 (vzdušnou čarou)": (p) => Math.hypot(p[0], p[1]),
+    "L∞ (největší souřadnice)": (p) => Math.max(Math.abs(p[0]), Math.abs(p[1])),
+    "Mahalanobis": (p) => Math.sqrt((p[0] * p[0] - 2 * r * p[0] * p[1] + p[1] * p[1]) / (1 - r * r))
+  };
+  // body jednotkové kružnice každé vzdálenosti
+  const th = d3.range(0, 361, 2).map((t) => t * Math.PI / 180);
+  const unitBall = (name) => {
+    if (name.startsWith("L1")) return [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]];
+    if (name.startsWith("L∞")) return [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1]];
+    if (name.startsWith("L2")) return th.map((t) => [Math.cos(t), Math.sin(t)]);
+    // Mahalanobis: x = L u, kde L je Choleského faktor kovarianční matice [[1, r], [r, 1]]
+    const s = Math.sqrt(1 - r * r);
+    return th.map((t) => [Math.cos(t), r * Math.cos(t) + s * Math.sin(t)]);
+  };
+  const ball = unitBall(met_m10).map((p) => ({x: p[0], y: p[1]}));
+  const dA = dist[met_m10](A), dB = dist[met_m10](B);
+  const lim = 3;
+  const plot = Plot.plot({
+    width: Math.min(width, 520), height: Math.min(width, 520) * 0.8, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
+    marks: [
+      Plot.line(ball, {x: "x", y: "y", stroke: C.primary, strokeWidth: 3}),
+      Plot.dot([{x: 0, y: 0}], {x: "x", y: "y", r: 4, fill: C.text}),
+      Plot.dot([A], {x: (p) => p[0], y: (p) => p[1], r: 6, fill: C.context}),
+      Plot.dot([B], {x: (p) => p[0], y: (p) => p[1], r: 6, fill: C.accent}),
+      Plot.text([{x: A[0] + 0.15, y: A[1] - 0.2, t: "A"}, {x: B[0] + 0.15, y: B[1] + 0.2, t: "B"}], {x: "x", y: "y", text: "t", fontSize: 15, fill: C.text})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při přepínání
+  return html`${plot}<div style="font-size:14px;min-height:4.6em">${met_m10}: vzdálenost A od počátku <b>${cz(dA, 2)}</b>, vzdálenost B <b>${cz(dB, 2)}</b>.
+    Dál od počátku je bod <b>${Math.abs(dA - dB) < 0.02 ? "stejně vzdálené jsou oba" : dA > dB ? "A" : "B"}</b>${met_m10 === "Mahalanobis" ? " (jednotková kružnice je elipsa s korelací " + cz(r, 2) + ")" : ""}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Norma měří délku šipky, metrika vzdálenost dvou bodů (jako normu rozdílu). Metrika je nezáporná, symetrická a splňuje trojúhelníkovou nerovnost. Nejčastější jsou $L^1$ (po osách), $L^2$ (vzdušnou čarou) a $L^\infty$ (největší souřadnice), každá má svou jednotkovou kružnici. Mahalanobisova vzdálenost je euklidovská vzdálenost po vybělení dat kovarianční maticí.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: který student je odlehlejší
+Studenti mají výšku v centimetrech (rozptyl velký) a známku v rozsahu 1 až 5 (rozptyl malý). Obyčejná vzdálenost od průměru je téměř celá ovlivněna výškou, protože známka se v centimetrech skoro neprojeví. Mahalanobisova vzdálenost každou souřadnici vydělí její směrodatnou odchylkou (a zohlední i souvislost), takže stejná „statistická“ odchylka v obou veličinách váží stejně. Proto se k odhalení odlehlých pozorování používá právě Mahalanobisova vzdálenost.
+:::
+
+::: {.callout-warning}
+## Pozor: vzdálenost závisí na jednotkách
+Euklidovská vzdálenost se po změně jednotek (například metry místo centimetrů u jedné veličiny) změní a pořadí „nejbližších“ pozorování se může obrátit. U veličin v různých jednotkách proto nejdřív data standardizujeme, nebo použijeme Mahalanobisovu vzdálenost, která jednotky vyruší sama.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/minkowski.jpg)
+
+**Hermann Minkowski**
+*1864 – 1909, Göttingen*
+
+Německý matematik. Zabýval se geometrií tvarů a vzdáleností: Minkowského nerovnost popisuje, jak se dá z normy $L^p$ vyrobit vzdálenost, a „Minkowského metrika“ stojí v základu moderního pohledu na prostor a čas.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Manhattanská vzdálenost bodu (3; −4) od počátku je", "options": ["7", "5", "4"], "correct": 0, "why": "|3| + |−4| = 7. Euklidovská by byla 5, největší souřadnice 4."},
+  {"q": "Jednotková kružnice L∞ je", "options": ["čtverec", "kruh", "kosočtverec"], "correct": 0, "why": "Body, kde největší absolutní souřadnice je 1: čtverec |x| ≤ 1, |y| ≤ 1."},
+  {"q": "Trojúhelníková nerovnost říká, že", "options": ["obchůzka přes třetí bod není kratší než přímá cesta", "všechny strany jsou stejně dlouhé", "vzdálenost může být záporná"], "correct": 0, "why": "d(A, C) ≤ d(A, B) + d(B, C). Je to jedna z podmínek metriky."},
+  {"q": "Mahalanobisova vzdálenost se od euklidovské liší tím, že", "options": ["bere v úvahu rozptyly a souvislost veličin", "měří jen po osách", "je vždy větší"], "correct": 0, "why": "Je to euklidovská vzdálenost po vybělení: jednotky a souvislost jsou vyrušeny."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Vzdálenost lze měřit různě: po osách ($L^1$), vzdušnou čarou ($L^2$), podle největší souřadnice ($L^\infty$)
+- Každá norma má jednotkovou kružnici (kosočtverec, kruh, čtverec); metrika musí být nezáporná, symetrická a splňovat trojúhelníkovou nerovnost
+- Mahalanobisova vzdálenost zohledňuje rozptyly a souvislost; její jednotková kružnice je elipsa
+:::

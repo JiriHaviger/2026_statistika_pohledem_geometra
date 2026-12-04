@@ -1,0 +1,129 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Matice přetváří prostor {#sec-mat-03}
+
+Představte si čtverečkovaný papír z gumy. Můžete ho otočit, natáhnout, zkosit nebo zrcadlit, a po každé z těchto úprav zůstanou rovné čáry rovnými čárami a počátek na místě. Takovým úpravám se říká lineární zobrazení a každé z nich zapíše čtyři čísla: matice. Matice je tedy především **předpis, který přemění každou šipku na jinou**, a teprve potom tabulka čísel. Kdo ji takto čte, přestane se bát maticového násobení, inverze i determinantu.
+
+## Čtverce na gumě
+
+Matice $A$ o dvou řádcích a dvou sloupcích přemění šipku $(x,y)$ na $(ax+by,\;cx+dy)$. Sloupce matice jsou obrazy dvou základních šipek: první sloupec je to, kam se zobrazí šipka $(1,0)$, druhý sloupec obraz šipky $(0,1)$. Všechny ostatní body následují: obraz libovolné šipky je lineární kombinace obrazů základních šipek. Tak se **násobí matice s vektorem**.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedý obrys je původní písmeno F v jednotkovém čtverci, modrý tvar je jeho obraz podle matice, jejíž čísla nastavujete. Tlačítka vloží typické matice. Sledujte plochu: obraz čtverce má plochu rovnou absolutní hodnotě determinantu. Při záporném determinantu se písmeno zrcadlí. Singulární matice (determinant nula) srazí celý obrázek na úsečku a už se nedá vrátit zpět.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 side-buttons
+viewof a_m03 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "a"})
+viewof b_m03 = Inputs.range([-2, 2], {step: 0.1, value: 0, label: "b"})
+viewof c_m03 = Inputs.range([-2, 2], {step: 0.1, value: 0, label: "c"})
+viewof d_m03 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "d"})
+{
+  const set = (a, b, c, d) => {
+    for (const [el, v] of [[viewof a_m03, a], [viewof b_m03, b], [viewof c_m03, c], [viewof d_m03, d]]) {
+      el.value = v; el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  };
+  const btn = (txt, ...m) => Inputs.button(txt, {reduce: () => set(...m)});
+  const co = Math.cos(Math.PI / 6), si = Math.sin(Math.PI / 6);
+  return html`<div class="tlacitka-2">
+    ${btn("identita", 1, 0, 0, 1)}${btn("otočení o 30°", co, -si, si, co)}
+    ${btn("natažení v x", 2, 0, 0, 1)}${btn("zkosení", 1, 1, 0, 1)}
+    ${btn("zrcadlení", -1, 0, 0, 1)}${btn("singulární", 1, 1, 1, 1)}
+  </div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-420
+{
+  const a = a_m03, b = b_m03, c = c_m03, d = d_m03;
+  const F = [[0, 0], [0.2, 0], [0.2, 0.7], [0.55, 0.7], [0.55, 0.85], [0.2, 0.85], [0.2, 1], [0.7, 1], [0.7, 1.15], [0, 1.15], [0, 0]];
+  const T = (p) => [a * p[0] + b * p[1], c * p[0] + d * p[1]];
+  const sq = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+  const line = (pts) => pts.map((p) => ({x: p[0], y: p[1]}));
+  const det = a * d - b * c;
+  const lim = 4;
+  const plot = Plot.plot({
+    width: Math.min(width, 520), height: Math.min(width, 520) * 0.8, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
+    marks: [
+      Plot.line(line(sq), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),
+      Plot.line(line(F), {x: "x", y: "y", stroke: C.context, strokeWidth: 2}),
+      Plot.line(line(sq.map(T)), {x: "x", y: "y", stroke: C.primary, strokeWidth: 2, strokeDasharray: "5,4"}),
+      Plot.line(line(F.map(T)), {x: "x", y: "y", stroke: C.primary, strokeWidth: 3, fill: C.primaryLight, fillOpacity: 0.5}),
+      Plot.dot([T([1, 0])], {x: (p) => p[0], y: (p) => p[1], r: 5, fill: C.primary}),
+      Plot.dot([T([0, 1])], {x: (p) => p[0], y: (p) => p[1], r: 5, fill: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:4.6em">Matice [[${cz(a, 1)}; ${cz(b, 1)}], [${cz(c, 1)}; ${cz(d, 1)}]]: první sloupec (${cz(a, 1)}; ${cz(c, 1)}) je obraz šipky (1; 0), druhý (${cz(b, 1)}; ${cz(d, 1)}) obraz šipky (0; 1).<br>
+    Determinant <b>${cz(det, 2)}</b> = plocha obrazu čtverce${det < 0 ? " (záporné znaménko: obrázek je zrcadlově obrácený)" : ""}.
+    ${Math.abs(det) < 0.05 ? "<b>Matice je singulární</b>: obraz leží na přímce a zpět se vrátit nedá." : "Matice je regulární: existuje inverze, která obraz vrátí na původní."}</div>`;
+}
+```
+
+## Skládání a vrácení zpět
+
+Dvě zobrazení za sebou jsou opět zobrazení a odpovídá jim součin matic. Záleží na pořadí: otočit a potom natáhnout není totéž co natáhnout a potom otočit, proto se matice násobí zleva doprava jinak než čísla. [Inverzní matice]{.highlight-term} zobrazení vrací zpět, ale jen pokud se při něm nic nesrazilo. Právě determinant, plocha obrazu jednotkového čtverce (ve dvou rozměrech to je plocha rovnoběžníku ze sloupců, tedy velikost vektorového součinu ze střední školy), říká, jestli se prostor „srazil“. Počtu rozměrů, které obraz zachová, se říká [hodnost]{.highlight-term} matice: regulární matice 2 × 2 má hodnost 2, singulární hodnost 1.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Matice je předpis: sloupce jsou obrazy základních šipek a násobení maticí je lineární kombinace těchto sloupců. Součin matic je zobrazení za sebou (na pořadí záleží), inverze zobrazení vrací, determinant je změna plochy (objemu) a nula znamená, že se prostor srazil a inverze neexistuje.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: změna jednotek a přepočet dat
+Přepočítat výšku z centimetrů na metry a hmotnost z kilogramů na gramy je lineární zobrazení s maticí $\mathrm{diag}(0{,}01;\;1000)$: každou souřadnici natáhne jinak. Vzdálenosti mezi body se tím změní nestejnoměrně, a proto se pro porovnání veličin v různých jednotkách data standardizují. Totéž dělá matice u kovarianční matice (viz kapitola o kvadratických formách), která zachycuje právě takové natažení a zkosení.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Součin matic:** `=SOUČIN.MATIC(A1:B2; D1:E2)` (maticový vzorec)
+* **Inverze:** `=INVERZE(A1:B2)`; **determinant:** `=DETERMINANT(A1:B2)`; **transpozice:** `=TRANSPOZICE(A1:B2)`
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: totéž v Pythonu
+```python
+import numpy as np
+A = np.array([[1, 1], [0, 1]])
+print(A @ [1, 2], np.linalg.det(A), np.linalg.inv(A))
+```
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/cayley.jpg)
+
+**Arthur Cayley**
+*1821 – 1895, Cambridge*
+
+Britský matematik. V roce 1858 vybudoval teorii matic: ukázal, že se s tabulkami čísel dá počítat (sčítat, násobit, invertovat) jako s čísly, až na pořadí při násobení.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Matice zobrazí šipku (1; 0) na (2; 0) a šipku (0; 1) na (0; 3). Obraz šipky (1; 1) je", "options": ["(2; 3)", "(3; 2)", "(1; 1)"], "correct": 0, "why": "Obraz je součet obrazů obou šipek: (2; 0) + (0; 3) = (2; 3)."},
+  {"q": "Determinant matice je 0. Co to znamená?", "options": ["zobrazení se srazí na přímku, inverze neexistuje", "zobrazení je otočení", "zobrazení nic nemění"], "correct": 0, "why": "Nulový determinant je nulová plocha obrazu čtverce: dva rozměry se zhroutily do jednoho."},
+  {"q": "Determinant matice je −1. Plocha obrazu čtverce je", "options": ["−1", "1, ale obrázek je zrcadlově obrácený", "0"], "correct": 1, "why": "Plocha je |det| = 1 a záporné znaménko značí obrácenou orientaci (zrcadlení)."},
+  {"q": "Otočení o 30° a potom natažení v ose x", "options": ["je totéž jako natažení a potom otočení", "obecně není totéž jako natažení a potom otočení", "je vždy identita"], "correct": 1, "why": "Součin matic záleží na pořadí."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Matice je předpis, který přemění každou šipku; sloupce jsou obrazy základních šipek
+- Součin matic je zobrazení za sebou (na pořadí záleží), inverze zobrazení vrací
+- Determinant je změna plochy (objemu); nula znamená zhroucení a neexistenci inverze, hodnost je počet zachovaných rozměrů
+:::

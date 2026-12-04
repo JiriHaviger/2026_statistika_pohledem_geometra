@@ -1,0 +1,151 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Obraz po vrstvách: singulární rozklad a nejlepší zjednodušení {#sec-mat-09}
+
+Když se podíváte na fotografii, rozeznáte tvář i v rozmazaném náhledu: hlavní tvary jsou dohromady jen několik vrstev a jemné detaily jen dolaďují. Totéž umí matematika s každou tabulkou čísel. Singulární rozklad ji rozdělí na vrstvy seřazené podle důležitosti, a když necháme jen několik prvních, dostaneme nejlepší možné zjednodušení. Na tom stojí analýza hlavních komponent, faktorová analýza i komprese dat.
+
+## Matice jako součet jednoduchých vrstev
+
+Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcová šipka krát řádková šipka krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
+
+## Kolik vrstev stačí
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho zjednodušení z prvních $k$ vrstev. Posuvníkem měníte $k$. Sledujte, jak se obrázek zpřesňuje: s jednou vrstvou je to jen hrubá skvrna, ale po několika vrstvách je úsměv rozeznatelný. Číslo pod obrázkem ukazuje, jaký podíl celkové „energie“ (součtu čtverců singulárních čísel) $k$ vrstev zachytí. U dat tomu odpovídá podíl rozptylu vysvětlený prvními komponentami.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof k_m09 = Inputs.range([1, 8], {step: 1, value: 2, label: "k (počet vrstev)"})
+```
+
+```{ojs}
+//| echo: false
+// obrázek 16 × 16 (úsměv) a jeho singulární rozklad jednostranným Jacobiho algoritmem
+smile_m09 = {
+  const n = 16;
+  return Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => {
+    const x = j - 7.5, y = i - 7.5;
+    let v = Math.hypot(x, y) < 7 ? 1 : 0;
+    if (Math.hypot(x + 2.7, y + 2.5) < 1.5 || Math.hypot(x - 2.7, y + 2.5) < 1.5) v = 0.15;     // oči
+    const d = Math.hypot(x, y - 0.5);
+    if (d > 3.8 && d < 5.2 && y > 2) v = 0.15;                                                   // ústa
+    return v;
+  }));
+}
+
+svd_m09 = {
+  const A = smile_m09, m = A.length, n = A[0].length;
+  const U = A.map((r) => r.slice());
+  const V = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1 : 0));
+  for (let sweep = 0; sweep < 40; sweep++) {
+    let off = 0;
+    for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) {
+      let al = 0, be = 0, ga = 0;
+      for (let i = 0; i < m; i++) { al += U[i][p] ** 2; be += U[i][q] ** 2; ga += U[i][p] * U[i][q]; }
+      if (Math.abs(ga) < 1e-14 * Math.sqrt(al * be + 1e-300)) continue;
+      off += Math.abs(ga);
+      const zeta = (be - al) / (2 * ga);
+      const t = Math.sign(zeta || 1) / (Math.abs(zeta) + Math.sqrt(1 + zeta * zeta));
+      const c = 1 / Math.sqrt(1 + t * t), s = c * t;
+      for (let i = 0; i < m; i++) { const up = U[i][p], uq = U[i][q]; U[i][p] = c * up - s * uq; U[i][q] = s * up + c * uq; }
+      for (let i = 0; i < n; i++) { const vp = V[i][p], vq = V[i][q]; V[i][p] = c * vp - s * vq; V[i][q] = s * vp + c * vq; }
+    }
+    if (off < 1e-12) break;
+  }
+  const S = [];
+  for (let j = 0; j < n; j++) {
+    let s2 = 0; for (let i = 0; i < m; i++) s2 += U[i][j] ** 2;
+    S.push(Math.sqrt(s2));
+    for (let i = 0; i < m; i++) U[i][j] = S[j] > 1e-12 ? U[i][j] / S[j] : 0;
+  }
+  const idx = S.map((s, j) => j).sort((a, b) => S[b] - S[a]);
+  return {U: U.map((r) => idx.map((j) => r[j])), S: idx.map((j) => S[j]), V: V.map((r) => idx.map((j) => r[j]))};
+}
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const k = k_m09, {U, S, V} = svd_m09, n = 16;
+  const approx = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => d3.sum(d3.range(k), (r) => S[r] * U[i][r] * V[j][r])));
+  const cells = (M) => M.flatMap((row, i) => row.map((v, j) => ({x: j, y: n - 1 - i, v: Math.max(0, Math.min(1, v))})));
+  const half = Math.max(160, Math.min(width / 2 - 10, 300));
+  const mk = (M) => Plot.plot({
+    width: half, height: half, style: plotStyle, margin: 4, axis: null,
+    x: {axis: null}, y: {axis: null}, color: {type: "linear", domain: [0, 1], range: [C.grid, C.primary]},
+    marks: [Plot.cell(cells(M), {x: "x", y: "y", fill: "v"})]
+  });
+  const tot = d3.sum(S, (s) => s * s), cum = d3.sum(S.slice(0, k), (s) => s * s) / tot;
+  const err = Math.sqrt(d3.sum(S.slice(k), (s) => s * s));
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${mk(smile_m09)}${mk(approx)}</div>
+    <div style="font-size:14px;min-height:4.4em;margin-top:6px">${k} ${k === 1 ? "vrstva" : k < 5 ? "vrstvy" : "vrstev"} zachytí <b>${cz(100 * cum, 1)} %</b> energie (součtu čtverců singulárních čísel), délka zbytku je ${cz(err, 2)}.<br>
+    Singulární čísla: ${S.slice(0, 6).map((s) => cz(s, 2)).join("; ")} …</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Singulární rozklad rozdělí matici na vrstvy seřazené podle síly $\sigma_1\ge\sigma_2\ge\dots$. Prvních $k$ vrstev je nejlepší zjednodušení hodnosti $k$ a délka zbytku vyjde z ostatních singulárních čísel. Podíl energie $k$ vrstev je $\sum_{i\le k}\sigma_i^2$ ku součtu všech.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: sto studentů, deset testů
+Tabulka 100 × 10 (studenti krát testy) má deset singulárních čísel. Pokud první dvě drží $90\,\%$ energie, stačí dvě „vrstvy“ ke shrnutí: každý student má dvě čísla (jak je na tom v první a druhé složce) a každý test dvě čísla. Tak se z desíti sloupců stanou dva a v nich je skoro všechno. Této myšlence se ve statistice říká analýza hlavních komponent (u centrovaných dat) a v psychologii faktorová analýza.
+:::
+
+::: {.callout-warning}
+## Pozor: nejlepší zjednodušení není vždy nejužitečnější
+Singulární rozklad hledá směry největší variability, ne největší vypovídací hodnoty. Veličina s velkým rozptylem (například v jiných jednotkách) hlavní vrstvu zcela převálcuje. Proto se před rozkladem data centrují a obvykle standardizují.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: SVD a vlastní čísla
+Singulární čísla matice $M$ jsou odmocniny vlastních čísel matice $M^\top M$ (Gramovy matice sloupců) a sloupce $V$ jsou její vlastní vektory. Proto PCA z kovarianční matice a SVD centrovaných dat dávají totéž.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: totéž v Pythonu
+```python
+import numpy as np
+U, S, Vt = np.linalg.svd(M, full_matrices=False)
+M_k = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]      # nejlepší aproximace hodnosti k
+```
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/jordan.jpg)
+
+**Camille Jordan**
+*1838 – 1922, Paříž*
+
+Francouzský matematik. V roce 1874 patřil k těm, kdo nezávisle objevili singulární rozklad matic; Eckartova a Youngova věta o nejlepší aproximaci nízkou hodností pochází až z roku 1936.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "První vrstva singulárního rozkladu je", "options": ["nejsilnější a zachycuje hlavní strukturu", "nejslabší", "průměr tabulky"], "correct": 0, "why": "Singulární čísla jsou seřazena sestupně a první vrstva je nejsilnější."},
+  {"q": "Singulární čísla jsou 5, 3, 1. Podíl energie první vrstvy je", "options": ["25/35 ≈ 71 %", "5/9 ≈ 56 %", "5/3 ≈ 167 %"], "correct": 0, "why": "Energie je součet čtverců: 25 + 9 + 1 = 35, první vrstva 25/35."},
+  {"q": "Nejlepší zjednodušení tabulky pomocí k vrstev získáme", "options": ["ponecháním prvních k vrstev", "ponecháním posledních k vrstev", "náhodným výběrem"], "correct": 0, "why": "Eckartova–Youngova věta: prvních k vrstev dává nejlepší aproximaci hodnosti k."},
+  {"q": "V PCA odpovídají singulární čísla centrovaných dat", "options": ["odmocninám rozptylů komponent (až na dělení)", "průměrům veličin", "korelacím"], "correct": 0, "why": "Čtverce singulárních čísel jsou (až na dělení) rozptyly hlavních komponent."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Singulární rozklad rozdělí matici na vrstvy seřazené podle síly (singulárních čísel)
+- Prvních $k$ vrstev je nejlepší zjednodušení hodnosti $k$; podíl energie ukazuje, kolik se zachová
+- Pro centrovaná data je to PCA: komponenty a jejich rozptyly; před rozkladem je třeba data centrovat a standardizovat
+:::

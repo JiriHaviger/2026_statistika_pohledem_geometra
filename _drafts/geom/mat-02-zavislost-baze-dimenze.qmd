@@ -1,0 +1,96 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Kdy je šipka nadbytečná: závislost, báze a počet rozměrů {#sec-mat-02}
+
+Máte tři pokyny pro cestu po městě: „sto metrů na sever“, „sto metrů na východ“ a „sto metrů na severovýchod“. Třetí pokyn jste mohli vynechat, protože se dá poskládat z prvních dvou. V rovině totiž dva nesouběžné směry stačí na všechno a každý další je jen jejich kombinací. Takový nadbytečný směr se nazývá závislý, a právě počet směrů, které nadbytečné nejsou, je to, čemu se říká počet rozměrů. Ve statistice se z toho stanou stupně volnosti.
+
+## Dvě šipky, které se „sloučí“
+
+Dvě šipky v rovině jsou **nezávislé**, pokud míří různými směry: žádná není násobkem druhé. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každá se dá vyjádřit pomocí druhé a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Pro dvě šipky v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Je-li nula, šipky leží v jedné přímce.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá šipka $\mathbf u$ je pevná, šedá šipka $\mathbf v$ má stejnou délku a otáčíte jí posuvníkem. Světlý rovnoběžník je plocha, kterou šipky určují. Zkuste postupně úhel $0^\circ$, $90^\circ$ a $180^\circ$: u kolmých šipek je rovnoběžník největší, a když šipky leží na jedné přímce, zmizí. Pod grafem je vidět, jakou množinu vyplní jejich lineární kombinace.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2
+viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi šipkami (°)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const th = th_m02 * Math.PI / 180;
+  const u = [2.5, 0], v = [2.5 * Math.cos(th), 2.5 * Math.sin(th)];
+  const det = u[0] * v[1] - u[1] * v[0];
+  const dep = Math.abs(det) < 0.05;
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const plot = Plot.plot({
+    width: Math.min(width, 520), height: Math.min(width, 520) * 0.7, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    x: {domain: [-4, 4], axis: null}, y: {domain: [-1, 4], axis: null},
+    marks: [
+      dep ? seg([-4, 0], [4, 0], C.contextLight, 4) : Plot.line([u, [u[0] + v[0], u[1] + v[1]], v, [0, 0], u], {x: (d) => d[0], y: (d) => d[1], fill: C.primaryLight, fillOpacity: 0.5, stroke: C.contextLight}),
+      seg([0, 0], u, C.primary, 4), seg([0, 0], v, C.context, 4),
+      Plot.dot([[0, 0]], {x: (d) => d[0], y: (d) => d[1], r: 4, fill: C.text})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:3.6em">Plocha rovnoběžníku (velikost determinantu) <b>${cz(Math.abs(det), 2)}</b>.
+    ${dep ? "Šipky leží na jedné přímce: <b>jsou závislé</b>, kombinace vyplní jen přímku (jeden rozměr)." : "Šipky míří různými směry: <b>jsou nezávislé</b>, kombinace vyplní celou rovinu (dva rozměry)."}</div>`;
+}
+```
+
+## Báze a počet rozměrů
+
+Soubor nezávislých vektorů, jejichž kombinace dají celý prostor, je [báze]{.highlight-term}. Rovina má bází nekonečně mnoho, ale každá má právě dva vektory. Tomuto počtu se říká [dimenze]{.highlight-term} (počet rozměrů). Přímka má dimenzi jedna, rovina dvě, prostor tři. Podprostor je část prostoru, která je sama lineárním prostorem: v trojrozměrném prostoru jsou to přímky a roviny procházející počátkem.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Vektory jsou **závislé**, když se aspoň jeden dá poskládat z ostatních. Maximální počet nezávislých vektorů v prostoru je jeho **dimenze** a každá báze má právě tolik vektorů.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: kolik je v datech volných rozměrů
+Tři pozorování jsou bod ve trojrozměrném prostoru. Jejich průměr leží na přímce stejných hodnot, to je jeden rozměr. Odchylky od průměru se vždy sečtou na nulu, takže leží v rovině kolmé na tuto přímku: dva rozměry. Z tří nezávislých informací se tedy jedna spotřebovala na průměr a na odchylky zbývají dvě. Proto se při odhadu rozptylu z tří pozorování dělí dvěma, tedy $n-1$.
+:::
+
+::: {.callout-warning}
+## Pozor: závislé vektory neznamenají závislé veličiny
+Slovo „závislé“ má v lineární algebře jiný význam než ve statistice. Lineárně závislé vektory jsou **násobky** nebo kombinace jiných. U veličin se tak říká jen tehdy, když jedna veličina je přesně lineární funkcí druhých, tedy korelace je rovna jedné nebo minus jedné. Statistická závislost (veličiny spolu souvisejí) je mnohem širší pojem.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/grassmann.jpg)
+
+**Hermann Grassmann**
+*1809 – 1877, Štětín*
+
+Německý matematik. V knize *Ausdehnungslehre* (1844) zavedl lineární nezávislost a dimenzi v obecném prostoru, tedy pojmy, ze kterých dnes vychází počet rozměrů i stupně volnosti.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Dvě šipky v rovině jsou lineárně závislé, když", "options": ["mají stejnou délku", "leží na jedné přímce", "jsou kolmé"], "correct": 1, "why": "Závislé šipky jsou násobky jedna druhé, tedy míří stejným nebo opačným směrem."},
+  {"q": "Kolik rozměrů má rovina procházející počátkem v trojrozměrném prostoru?", "options": ["1", "2", "3"], "correct": 1, "why": "Rovina má bázi o dvou vektorech, tedy dimenzi 2."},
+  {"q": "Šest pozorování a jejich průměr. Do kolika rozměrů leží odchylky od průměru?", "options": ["6", "5", "1"], "correct": 1, "why": "Odchylky se sečtou na nulu, leží v podprostoru kolmém na přímku stejných hodnot, tedy v 6 − 1 = 5 rozměrech."},
+  {"q": "Vektory (1; 2), (2; 4) jsou", "options": ["nezávislé", "závislé", "kolmé"], "correct": 1, "why": "Druhý je dvojnásobek prvního, tedy leží na téže přímce."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Vektory jsou lineárně závislé, když se některý dá poskládat z ostatních; pro dvě šipky v rovině to znamená, že leží na jedné přímce a rovnoběžník má nulovou plochu
+- Báze je soubor nezávislých vektorů, který vyplní celý prostor; počet vektorů báze je dimenze
+- Počet rozměrů podprostoru je to, co se ve statistice nazývá stupně volnosti
+:::

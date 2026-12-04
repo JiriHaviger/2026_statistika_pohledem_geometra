@@ -1,0 +1,91 @@
+---
+title: "Geometrie pro statistiku: matematický blok"
+lang: cs
+# jeden dokument se všemi kapitolami matematického bloku (fragmenty v geom/), motiv jako kniha
+format:
+  html:
+    toc: true
+    toc-title: "Obsah"
+    toc-location: left
+    toc-depth: 2
+    toc-expand: 1
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení. Celý matematický blok v jednom dokumentu: fragmenty kapitol jsou ve složce `geom/` (`mat-00` až `mat-12`) a společné importy a pomocné funkce jsou níže.
+Přeložení: `quarto render _drafts/all_geom.qmd`. Při přesunu kapitol do knihy dostane každá vlastní hlavičku s `title:` a úvodní buňku s importy.*
+
+```{ojs}
+//| echo: false
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {projScenes, projDraw} from "../assets/scene-mat.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+//| echo: false
+// šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+# Rozcestník {#sec-rozcestnik}
+
+Všech třináct kapitol je na této stránce pod sebou, v pořadí níže. Do kterékoli se dostanete kliknutím na jednotlivý odkaz v tabulce nebo v obsahu vlevo (v úzkém okně se obsah schová pod tlačítko „Obsah“ nahoře). Každá kapitola je samonosná: dá se číst samostatně a jednotlivé celky na sebe navazují jen tam, kde to tabulka v poslední sloupci uvádí.
+
+| Celek | Kapitola | O čem je | Navazuje na |
+|:---|:---|:---|:---|
+| úvod | [Matematika pro geometra](#sec-mat-00) | pozorování jako souřadnice, co se kde použije | |
+| **I. lineární prostor** | [Šipky, souřadnice a lineární kombinace](#sec-mat-01) | vektory, sčítání, váhy | úvod |
+| | [Kdy je šipka nadbytečná](#sec-mat-02) | závislost, báze, počet rozměrů | šipky |
+| | [Matice přetváří prostor](#sec-mat-03) | matice jako zobrazení, determinant, inverze | šipky, báze |
+| **II. geometrie** | [Délka, skalární součin a úhel](#sec-mat-04) | délka, kosinus úhlu | šipky |
+| | [Kolmost a nejbližší bod na přímce](#sec-mat-05) | kolmý průmět na přímku, Pythagorova věta | délka a úhel |
+| | [Nejbližší bod v rovině a v mnoha rozměrech](#sec-mat-06) | průmět do podprostoru, normální rovnice | průmět na přímku, matice |
+| **III. kvadratické formy** | [Tabulka skalárních součinů](#sec-mat-07) | Gramova matice, elipsa, definitnost | matice, délka a úhel |
+| | [Směry, které matice nezmění](#sec-mat-08) | vlastní vektory, hlavní osy | kvadratické formy |
+| | [Obraz po vrstvách](#sec-mat-09) | singulární rozklad, nejlepší zjednodušení | vlastní vektory |
+| **IV. metriky a funkce** | [Kolik je daleko](#sec-mat-10) | normy, metriky, Mahalanobis | délka a úhel, elipsa |
+| | [Funkce jako šipky](#sec-mat-11) | prostory funkcí, průmět funkce | průmět, skalární součin |
+| | [Vzdálenost mezi rozděleními](#sec-mat-12) | rozdělení jako body, vzdálenosti, divergence | metriky, funkce |
+
+: Kapitoly matematického bloku {#tbl-mat-rozcestnik}
+
+::: {.callout-note}
+## Jak číst tuto část
+Nejrychlejší cesta ke geometrii statistiky vede přes druhý celek (délka, úhel, kolmost, průmět): ostatní jsou rozšíření. Kdo zná základy lineární algebry, může se vrátit až k tabulce skalárních součinů a dále.
+:::
+
+{{< include geom/mat-00-uvod.qmd >}}
+
+{{< include geom/mat-01-vektory-linearni-kombinace.qmd >}}
+
+{{< include geom/mat-02-zavislost-baze-dimenze.qmd >}}
+
+{{< include geom/mat-03-matice-zobrazeni.qmd >}}
+
+{{< include geom/mat-04-delka-skalarni-soucin-uhel.qmd >}}
+
+{{< include geom/mat-05-kolmost-prumet-na-primku.qmd >}}
+
+{{< include geom/mat-06-prumet-do-podprostoru.qmd >}}
+
+{{< include geom/mat-07-gramova-matice-kvadraticke-formy.qmd >}}
+
+{{< include geom/mat-08-vlastni-vektory.qmd >}}
+
+{{< include geom/mat-09-svd-nizka-hodnost.qmd >}}
+
+{{< include geom/mat-10-normy-metriky.qmd >}}
+
+{{< include geom/mat-11-prostory-funkci.qmd >}}
+
+{{< include geom/mat-12-vzdalenost-rozdeleni.qmd >}}

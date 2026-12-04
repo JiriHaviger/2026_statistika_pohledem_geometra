@@ -1,0 +1,102 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Funkce jako šipky {#sec-mat-11}
+
+Zkuste popsat průběh teploty během dne. Můžete udat hodnotu v každé hodině: dvacet čtyři čísla, tedy šipka ve dvaceti čtyřech rozměrech. Když měříte po minutách, je šipka ještě delší, a jakmile měříte spojitě, máte nekonečně mnoho souřadnic. Právě tak vypadá funkce: jedna šipka s nekonečně mnoha souřadnicemi. Překvapivě se s ní dá počítat stejně jako s šipkami v rovině: má délku, úhly, kolmé směry a průměty. Na tom stojí Fourierova řada i pohled na hustoty pravděpodobnosti.
+
+## Souřadnice na každé hodnotě
+
+Funkce $f$ na intervalu je „šipka“, jejíž souřadnice je hodnota $f(x)$ pro každé $x$. Funkce se dají sčítat a násobit číslem, jejich lineární kombinace je opět funkce. Skalární součin dvou funkcí je **součet součinů souřadnic**, to jest [integrál]{.highlight-term} z jejich součinu: $\langle f,g\rangle=\int f(x)g(x)\,dx$. Délka funkce je odmocnina ze skalárního součinu se sebou samou a vzdálenost funkcí je délka jejich rozdílu. Všechno ostatní následuje: dvě funkce jsou **kolmé**, pokud je integrál z jejich součinu nulový. Například sinus s různými frekvencemi jsou na intervalu $\langle0;\pi\rangle$ navzájem kolmé.
+
+## Průmět funkce
+
+Stejně jako se šipka promítá do roviny, funkce se promítá do podprostoru funkcí, například do lineárních kombinací několika sinusovek. Nejbližší funkce podprostoru je kolmý průmět a jeho koeficienty jsou skalární součiny: u kolmých funkcí není třeba řešit rovnice, každý koeficient se spočítá zvlášť (Fourierovy koeficienty). Čím více sinusovek, tím je podprostor větší a průmět blíž k původní funkci.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedá křivka je funkce $f$, modrá křivka je její průmět do podprostoru prvních $m$ sinusovek $\sin x,\sin2x,\dots,\sin mx$ (každá kolmá na ostatní). Posuvníkem zvyšujete $m$: podprostor roste, průmět se přibližuje funkci a vzdálenost (délka zbytku, tedy $L^2$ vzdálenost) klesá. Přepínač vybírá funkci: pro obdélníkovou funkci se konverguje pomalu, pro hladkou parabolu rychle.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-2 cols-2
+viewof fun_m11 = Inputs.radio(["obdélník (1 na celém intervalu)", "parabola x(π − x)"], {label: "Funkce", value: "obdélník (1 na celém intervalu)"})
+viewof m_m11 = Inputs.range([1, 15], {step: 1, value: 3, label: "m (počet sinusovek)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-330
+{
+  const m = m_m11, N = 600, xs = d3.range(0, N + 1).map((i) => i * Math.PI / N);
+  const f = fun_m11.startsWith("obd") ? () => 1 : (x) => 4 * x * (Math.PI - x) / (Math.PI * Math.PI);
+  const h = Math.PI / N, ip = (g1, g2) => { let s = 0; for (let i = 0; i <= N; i++) { const w = (i === 0 || i === N) ? 0.5 : 1; s += w * g1(xs[i]) * g2(xs[i]); } return s * h; };
+  // sinusovky sin(kx) jsou na (0, π) kolmé, ‖sin kx‖² = π/2, koeficient = ⟨f, sin kx⟩ / (π/2)
+  const coef = d3.range(1, 16).map((k) => ip(f, (x) => Math.sin(k * x)) / (Math.PI / 2));
+  const approx = (x, mm) => d3.sum(d3.range(mm), (i) => coef[i] * Math.sin((i + 1) * x));
+  const err = Math.sqrt(ip((x) => (f(x) - approx(x, m)) ** 2, () => 1));
+  const norm = Math.sqrt(ip(f, f));
+  const plot = Plot.plot({
+    width, height: 280, style: plotStyle, marginLeft: 44,
+    x: {domain: [0, Math.PI], ticks: [0, Math.PI / 2, Math.PI], tickFormat: (v) => v === 0 ? "0" : v < 3 ? "π/2" : "π", label: "x"},
+    y: {domain: [-0.3, 1.5], grid: true, label: null},
+    marks: [
+      Plot.line(xs, {x: (x) => x, y: f, stroke: C.context, strokeWidth: 3}),
+      Plot.line(xs, {x: (x) => x, y: (x) => approx(x, m), stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
+  return html`${plot}<div style="font-size:14px;min-height:4.4em">Podprostor má <b>${m}</b> ${m === 1 ? "rozměr" : m < 5 ? "rozměry" : "rozměrů"} (sinusovky 1 až ${m}). Délka zbytku (vzdálenost f od průmětu) <b>${cz(err, 3)}</b>
+    z délky funkce ${cz(norm, 3)}, tedy ${cz(100 * (1 - err * err / (norm * norm)), 1)} % „energie“ funkce je zachyceno.<br>
+    Koeficienty: ${coef.slice(0, 5).map((c, i) => "b" + (i + 1) + " = " + cz(c, 2)).join("; ")} …</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Funkce lze brát jako šipky s nekonečně mnoha souřadnicemi. Skalární součin je integrál ze součinu, délka je odmocnina z integrálu čtverce a funkce jsou kolmé, je-li integrál jejich součinu nula. Průmět do podprostoru kolmých funkcí má koeficienty $\langle f,g_k\rangle/\langle g_k,g_k\rangle$ a čtverec délky se rozloží Pythagorovou větou.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: podmíněný průměr jako průmět funkce
+Rozdělení výsledků v tabulce se promítne do podprostoru funkcí jen hodnoty $x$, tedy funkcí, jejichž hodnota závisí pouze na $x$. Nejbližší funkce je podmíněný průměr $E(Y\mid X)$, a rozklad rozptylu $\operatorname{Var}(Y)=\operatorname{Var}(E(Y\mid X))+E(\operatorname{Var}(Y\mid X))$ je Pythagorova věta pro tento průmět. Stejným slovníkem se čte i Fourierova řada, kde podprostor tvoří sinusovky.
+:::
+
+::: {.callout-warning}
+## Pozor: nekonečně mnoho rozměrů potřebuje „úplnost“
+Pro nekonečné množiny šipek není samozřejmé, že lze funkci libovolně přesně přiblížit lineárními kombinacemi daných funkcí. U sinusovek to platí pro funkce s konečnou délkou (konečným integrálem čtverce). Prostor, ve kterém to platí, se nazývá Hilbertův, a právě jeho vlastnosti (úplnost) dovolují s nekonečně rozměrnými šipkami počítat jako s konečnými.
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fourier.jpg)
+
+**Joseph Fourier**
+*1768 – 1830, Paříž*
+
+Francouzský matematik a fyzik. Při studiu šíření tepla (1822) ukázal, že se funkce dá složit z kolmých sinusovek. Fourierovy koeficienty jsou skalární součiny, tedy kolmé průměty na jednotlivé sinusovky.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Skalární součin dvou funkcí je", "options": ["integrál z jejich součinu", "součin jejich maxim", "rozdíl hodnot"], "correct": 0, "why": "Je to nekonečně mnoho souřadnic: součet součinů hodnot se mění na integrál."},
+  {"q": "Funkce jsou kolmé, když", "options": ["integrál z jejich součinu je nula", "mají stejnou délku", "jedna je násobkem druhé"], "correct": 0, "why": "Kolmost je nulový skalární součin."},
+  {"q": "Vzdálenost dvou funkcí v tomto pohledu je", "options": ["délka jejich rozdílu (odmocnina z integrálu čtverce rozdílu)", "rozdíl jejich průměrů", "největší hodnota součtu"], "correct": 0, "why": "Vzdálenost šipek je délka rozdílu; pro funkce je to L² vzdálenost."},
+  {"q": "S přibývajícími sinusovkami v podprostoru se vzdálenost průmětu od funkce", "options": ["nezvětšuje (klesá nebo zůstane stejná)", "zvětšuje", "nemění"], "correct": 0, "why": "Větší podprostor obsahuje menší, takže nejbližší bod je stejný nebo blíž."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Funkce je šipka s nekonečně mnoha souřadnicemi; skalární součin je integrál ze součinu, délka a vzdálenost se počítají stejně jako u vektorů
+- Kolmé funkce mají nulový integrál ze součinu (například sinusy různých frekvencí); průmět do podprostoru má koeficienty ze skalárních součinů
+- Podmíněný průměr a Fourierova řada jsou průměty: stejný příběh v jiném podprostoru
+:::

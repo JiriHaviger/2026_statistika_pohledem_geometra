@@ -2,6 +2,11 @@
 
 Na této stránce se budou objevovat zdroje a materiály vhodné k pochopení základních i pokročilejších myšlenek z různých obastí. Stránky tedy nejsou rigorózní  učebnicí, jsou zaměřené na **vizualizaci základních myšlenek a ideí**, od které jsou přesné definice, věty a algorimty odvozené. 
 
+::: {.callout-warning}
+## Pro jaké zařízení je kniha určena
+Kniha je určená pro zobrazení na **monitoru nebo tabletu** (nejlépe v okně širokém aspoň 900 pixelů, na tabletu na šířku). Interaktivní ukázky a animace nejsou optimalizované pro mobilní telefony: popisky jsou tam příliš malé a ovládání nepohodlné.
+:::
+
 Autor čerpá inspiraci z různých zdrojů, z některých tu dobrou a z nkterých i tu, kterou zde používat nebudeme. Pro pochopení základních pojmů a ideí doporučuji také následující zdroje: 
 
 Na stránce **Betterexpleined** ukazuje [@azad_betterexplained]  vizuálně pěkně jednotlivé matematické koncepty od běžných operací s čísly přes maticový počet po komplexní čísla a používá velmi srozumitelnou angličtinu.

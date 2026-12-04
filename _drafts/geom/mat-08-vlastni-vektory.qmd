@@ -1,0 +1,121 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Směry, které matice nezmění: vlastní vektory a hlavní osy {#sec-mat-08}
+
+Zkuste gumový čtverečkovaný papír natáhnout dvakrát podél jedné úhlopříčky. Většina šipek na něm změní směr i délku. Ale jedna šipka, ta ležící přesně podél natažení, zůstane na své přímce a jen se prodlouží. Podobně šipka kolmá na ni, která zůstane stejná. Takové směry, které zobrazení nezmění, se jmenují vlastní vektory a patří k nejdůležitějším pojmům celé lineární algebry: v nich se zobrazení „rozloží na prosté natažení“.
+
+## Šipka, která zůstane na své přímce
+
+Je-li $A$ matice a $\mathbf v$ nenulová šipka, pro kterou $A\mathbf v$ míří stejným (nebo opačným) směrem jako $\mathbf v$, pak se $\mathbf v$ nazývá [vlastní vektor]{.highlight-term} a číslo, kterým se $\mathbf v$ prodlouží, [vlastní číslo]{.highlight-term} $\lambda$: $A\mathbf v=\lambda\mathbf v$. Pro **symetrickou** matici (a těmi jsou všechny kovarianční matice) platí krásná věta: vlastní vektory jsou navzájem kolmé a zobrazení je v nich prosté natažení o hodnoty $\lambda_1,\lambda_2,\dots$. Kolmé směry jsou osy, ve kterých je zobrazení čisté natažení bez zkosení, a nazývají se [hlavní osy]{.highlight-term}.
+
+::: {.callout-note}
+## Jak číst ukázku
+Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrá šipka $\mathbf x$ je jednotková šipka, kterou otáčíte posuvníkem, a oranžová šipka je její obraz $A\mathbf x$. Pro většinu směrů míří obraz jinak než šipka, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla pod grafem uvádějí úhel mezi $\mathbf x$ a $A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 cols-2
+viewof a_m08 = Inputs.range([0.2, 3], {step: 0.1, value: 2, label: "a"})
+viewof b_m08 = Inputs.range([-1.5, 1.5], {step: 0.1, value: 1, label: "b"})
+viewof c_m08 = Inputs.range([0.2, 3], {step: 0.1, value: 2, label: "c"})
+viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr šipky x (°)"})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+{
+  const a = a_m08, b = b_m08, c = c_m08, ph = ph_m08 * Math.PI / 180;
+  const T = (p) => [a * p[0] + b * p[1], b * p[0] + c * p[1]];     // symetrická matice [[a, b], [b, c]]
+  const x = [Math.cos(ph), Math.sin(ph)], Ax = T(x);
+  const circle = d3.range(0, 361, 3).map((t) => [Math.cos(t * Math.PI / 180), Math.sin(t * Math.PI / 180)]);
+  const tr = a + c, disc = Math.sqrt(((a - c) / 2) ** 2 + b * b);
+  const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+  // směr vlastního vektoru pro l1 (hlavní osa) z poloviny úhlu
+  const ang = 0.5 * Math.atan2(2 * b, a - c);
+  const v1 = [Math.cos(ang), Math.sin(ang)], v2 = [-Math.sin(ang), Math.cos(ang)];
+  const cosang = (x[0] * Ax[0] + x[1] * Ax[1]) / Math.hypot(Ax[0], Ax[1]);
+  const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
+  const lim = 4.2;
+  const plot = Plot.plot({
+    width: Math.min(width, 560), height: Math.min(width, 560) * 0.8, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
+    marks: [
+      Plot.line(circle.map((p) => ({x: p[0], y: p[1]})), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),
+      Plot.line(circle.map(T).map((p) => ({x: p[0], y: p[1]})), {x: "x", y: "y", stroke: C.primary, strokeWidth: 2.5}),
+      seg([-lim * v1[0], -lim * v1[1]], [lim * v1[0], lim * v1[1]], C.context, 1, "5,4"),
+      seg([-lim * v2[0], -lim * v2[1]], [lim * v2[0], lim * v2[1]], C.context, 1, "5,4"),
+      seg([0, 0], x, C.primary, 4), seg([0, 0], Ax, C.accent, 4),
+      Plot.dot([x], {x: (p) => p[0], y: (p) => p[1], r: 5, fill: C.primary}),
+      Plot.dot([Ax], {x: (p) => p[0], y: (p) => p[1], r: 5, fill: C.accent})
+    ]
+  });
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`${plot}<div style="font-size:14px;min-height:5.4em">Vlastní čísla λ₁ = <b>${cz(l1, 2)}</b> a λ₂ = <b>${cz(l2, 2)}</b> (délky poloos elipsy), směr osy λ₁ je ${cz(ang * 180 / Math.PI, 0)} °, osy jsou kolmé.<br>
+    Úhel mezi x a Ax: <b>${cz(Math.acos(Math.min(1, cosang)) * 180 / Math.PI, 1)} °</b>${Math.acos(Math.min(1, cosang)) < 0.03 ? " (x leží na ose: je to vlastní vektor)" : ""}.</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Vlastní vektor se maticí jen natáhne: $A\mathbf v=\lambda\mathbf v$. Symetrická matice má kolmé vlastní vektory (hlavní osy) a všechna vlastní čísla reálná, a zobrazení je v osách prosté natažení. Obraz jednotkové kružnice je elipsa s poloosami $\lambda_1$ a $\lambda_2$ ve směrech vlastních vektorů.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: hlavní komponenta
+Dvě veličiny, například výška a váha, mají kovarianční matici s rozptyly $9$ a $4$ a kovariancí $5$. Mrak bodů leží podél úhlopříčky a jeho elipsa má hlavní osu ve směru **prvního vlastního vektoru**: je to směr, ve kterém data nejvíc kolísají a kde je rozptyl roven prvnímu vlastnímu číslu. Druhý vlastní vektor je kolmý a odpovídá směru s nejmenším rozptylem. Přepočet bodů do souřadnic těchto os je analýza hlavních komponent (PCA), a vlastní čísla jsou rozptyly komponent. Součet vlastních čísel je součet rozptylů původních veličin, takže PCA jen rozdělí celkový rozptyl jinak.
+:::
+
+::: {.callout-warning}
+## Pozor: vlastní vektory nesymetrické matice nemusí být kolmé
+Kolmost a reálnost platí pro symetrické matice, tedy například pro kovarianční a korelační. U obecné matice (například zkosení) mohou být vlastní vektory šikmé a vlastní čísla dokonce komplexní, když zobrazení obsahuje otáčení.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Excel vlastní čísla přímo nepočítá. Pro matici 2 × 2 se dají vypočítat ze vzorce $\lambda=\frac{a+c}{2}\pm\sqrt{\left(\frac{a-c}{2}\right)^2+b^2}$ (`=(A+C)/2+ODMOCNINA(((A-C)/2)^2+B^2)` a stejně s minus), pro větší matice se používá statistický program.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: totéž v Pythonu
+```python
+import numpy as np
+A = np.array([[9, 5], [5, 4]])
+vals, vecs = np.linalg.eigh(A)      # vlastní čísla vzestupně a vlastní vektory ve sloupcích
+```
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/euler.jpg)
+
+**Leonhard Euler**
+*1707 – 1783, Petrohrad*
+
+Švýcarský matematik. V 18. století studoval hlavní osy kvadratických ploch ve třech rozměrech. Obecnou větu o symetrických maticích (reálná vlastní čísla a kolmé vlastní vektory) dokázal Cauchy v roce 1829.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Vlastní vektor matice je šipka, která se maticí", "options": ["jen natáhne (nebo obrátí), ale nezmění směr přímky", "otočí o 90°", "zkrátí na nulu"], "correct": 0, "why": "A v = λ v: obraz leží na téže přímce."},
+  {"q": "Matice [[2; 0], [0; 5]] má vlastní čísla", "options": ["2 a 5", "0 a 7", "10 a 0"], "correct": 0, "why": "Diagonální matice natahuje osy: 2 podél první a 5 podél druhé, to jsou vlastní čísla."},
+  {"q": "Součet vlastních čísel kovarianční matice je", "options": ["součet rozptylů veličin", "součet kovariancí", "jedna"], "correct": 0, "why": "Stopa matice (součet diagonály, rozptylů) je rovna součtu vlastních čísel."},
+  {"q": "Vlastní vektory symetrické matice jsou", "options": ["navzájem kolmé", "rovnoběžné", "stejně dlouhé"], "correct": 0, "why": "To je spektrální věta: hlavní osy jsou kolmé."},
+  {"q": "V PCA odpovídá první hlavní komponenta", "options": ["směru největšího rozptylu", "směru nejmenšího rozptylu", "průměru dat"], "correct": 0, "why": "Je to vlastní vektor příslušný největšímu vlastnímu číslu, tedy hlavní osa elipsy dat."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Vlastní vektor se maticí jen natáhne o vlastní číslo; symetrická matice má kolmé vlastní vektory
+- Obraz jednotkové kružnice je elipsa, jejíž osy jsou vlastní vektory a poloosy vlastní čísla
+- U kovarianční matice jsou vlastní vektory směry hlavních komponent a vlastní čísla jejich rozptyly; jejich součet je celkový rozptyl
+:::

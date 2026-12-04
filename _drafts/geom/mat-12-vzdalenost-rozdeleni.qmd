@@ -1,0 +1,114 @@
+<!-- Fragment pro all_geom.qmd -->
+
+# Vzdálenost mezi rozděleními na trojúhelníku {#sec-mat-12}
+
+Rozdělení na třech možnostech, třeba podíl studentů, kteří se na zkoušku neučili, učili se trochu a učili se hodně, jsou tři čísla se součtem jedna. Taková trojice je bod v **trojúhelníku**: v každém rohu je jedna možnost se stoprocentní pravděpodobností a těžiště je rovnoměrné rozdělení. Dvě trojice jsou dva body a otázka „jak daleko jsou?“ je zase otázka vzdálenosti. Na trojúhelníku se dá vidět to, co platí pro všechna rozdělení: různé vzdálenosti odpovídají na různé otázky, a jedna z nich dokonce není vzdálenost.
+
+## Rozdělení jako bod trojúhelníku
+
+Pravděpodobnosti $(p_1,p_2,p_3)$ se součtem jedna jsou souřadnice bodu v trojúhelníku. Vlastně je to vektor v trojrozměrném prostoru ležící v rovině $p_1+p_2+p_3=1$. Všechny vzdálenosti z kapitoly o metrikách se dají použít: součet absolutních rozdílů (tzv. celková variace, po vydělení dvěma největší rozdíl pravděpodobnosti libovolného jevu), euklidovská vzdálenost nebo největší rozdíl. Přibývá i vzdálenost **Hellingerova**: odmocniny pravděpodobností $(\sqrt{p_1},\sqrt{p_2},\sqrt{p_3})$ mají čtverce délek se součtem jedna, leží tedy na **jednotkové kouli**, a vzdálenost dvou rozdělení je úhel (oblouk) mezi odpovídajícími body koule. A konečně míra, která vzdáleností není: [Kullbackova–Leiblerova divergence]{.highlight-term} (ztráta informace při záměně rozdělení), která není symetrická.
+
+::: {.callout-note}
+## Jak číst ukázku
+Trojúhelník má rohy pro tři možnosti. Modrý bod $P$ a šedý bod $Q$ jsou dvě rozdělení, jejichž polohu nastavujete posuvníky (každé rozdělení dvěma). Pod grafem jsou vzdálenosti mezi nimi. Přesuňte oba body k sobě: všechny vzdálenosti klesají k nule. Přesuňte jeden z nich k okraji trojúhelníku (pravděpodobnost nějaké možnosti blízko nuly): Kullbackovy–Leiblerovy míry v jednom směru vystřelí vysoko, v druhém zůstanou malé. To je jejich nesymetrie.
+:::
+
+```{ojs}
+//| echo: false
+//| classes: rez-slider-3 cols-2
+viewof u1_m12 = Inputs.range([0.05, 0.9], {step: 0.01, value: 0.5, label: "P: podíl 1. možnosti"})
+viewof v1_m12 = Inputs.range([0.05, 0.95], {step: 0.01, value: 0.4, label: "P: z ostatních podíl 2."})
+viewof u2_m12 = Inputs.range([0.05, 0.9], {step: 0.01, value: 0.2, label: "Q: podíl 1. možnosti"})
+viewof v2_m12 = Inputs.range([0.05, 0.95], {step: 0.01, value: 0.6, label: "Q: z ostatních podíl 2."})
+```
+
+```{ojs}
+//| echo: false
+//| classes: rez-440
+{
+  // rozdělení z dvojice parametrů: (u, (1 − u) v, (1 − u)(1 − v))
+  const mk = (u, v) => [u, (1 - u) * v, (1 - u) * (1 - v)];
+  const P = mk(u1_m12, v1_m12), Q = mk(u2_m12, v2_m12);
+  const V = [[0, 0], [1, 0], [0.5, Math.sqrt(3) / 2]];
+  const pt = (p) => ({x: p[0] * V[0][0] + p[1] * V[1][0] + p[2] * V[2][0], y: p[0] * V[0][1] + p[1] * V[1][1] + p[2] * V[2][1]});
+  const tv = 0.5 * d3.sum(P, (p, i) => Math.abs(p - Q[i]));
+  const hel = Math.sqrt(0.5 * d3.sum(P, (p, i) => (Math.sqrt(p) - Math.sqrt(Q[i])) ** 2));
+  const l2 = Math.sqrt(d3.sum(P, (p, i) => (p - Q[i]) ** 2));
+  const kl = (a, b) => d3.sum(a, (p, i) => p * Math.log(p / b[i]));
+  const tri = [...V, V[0]].map((p) => ({x: p[0], y: p[1]}));
+  const plot = Plot.plot({
+    width: Math.min(width, 480), height: Math.min(width, 480) * 0.9, style: plotStyle, margin: 36, aspectRatio: 1,
+    x: {domain: [-0.1, 1.1], axis: null}, y: {domain: [-0.1, 1], axis: null},
+    marks: [
+      Plot.line(tri, {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),
+      Plot.link([{a: pt(P), b: pt(Q)}], {x1: (d) => d.a.x, y1: (d) => d.a.y, x2: (d) => d.b.x, y2: (d) => d.b.y, stroke: C.context, strokeWidth: 2, strokeDasharray: "5,4"}),
+      Plot.dot([pt(Q)], {x: "x", y: "y", r: 7, fill: C.context}),
+      Plot.dot([pt(P)], {x: "x", y: "y", r: 7, fill: C.primary}),
+      Plot.text([{x: pt(P).x + 0.04, y: pt(P).y + 0.04, t: "P"}, {x: pt(Q).x + 0.04, y: pt(Q).y + 0.04, t: "Q"}, {x: -0.05, y: -0.05, t: "1. možnost"}, {x: 1.05, y: -0.05, t: "2. možnost"}, {x: 0.5, y: 0.92, t: "3. možnost"}], {x: "x", y: "y", text: "t", fill: C.text, fontSize: 13})
+    ]
+  });
+  const cell = (name, val, col) => `<div style="min-width:9em"><div style="font-size:12px;color:${C.context}">${name}</div><div style="font-size:20px;font-weight:bold;color:${col}">${val}</div></div>`;
+  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
+  return html`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">${plot}
+    <div style="display:flex;flex-direction:column;gap:6px;min-height:15em">
+      <div style="font-size:14px">P = (${P.map((p) => cz(p, 2)).join("; ")})<br>Q = (${Q.map((p) => cz(p, 2)).join("; ")})</div>
+      ${html([cell("celková variace", cz(tv, 3), C.text)])}${html([cell("Hellingerova vzdálenost", cz(hel, 3), C.text)])}${html([cell("euklidovská", cz(l2, 3), C.text)])}
+      ${html([cell("K–L (P → Q)", cz(kl(P, Q), 3), C.accent)])}${html([cell("K–L (Q → P)", cz(kl(Q, P), 3), C.accent)])}
+    </div></div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Rozdělení na konečně mnoha možnostech je bod (šipka) a vzdálenost mezi nimi lze měřit celkovou variací, euklidovsky, Hellingerovou vzdáleností (úhel mezi odmocninami pravděpodobností na jednotkové kouli) a dalšími. Kullbackova–Leiblerova divergence vzdálenost není, protože není symetrická. Každá míra odpovídá na jinou otázku.
+:::
+
+::: {.callout-note .priklad}
+## Příklad: dvě skupiny studentů
+Mezi studenty prvního ročníku je $20\,\%$ těch, kdo se neučili, $30\,\%$ kdo se učili trochu a $50\,\%$ kdo hodně, zatímco ve druhém ročníku $10\,\%$, $30\,\%$ a $60\,\%$. Celková variace je $\tfrac12(0{,}1+0+0{,}1)=0{,}1$: nejvýš o $10\,\%$ se u nějakého jevu (například „učil se hodně“) liší podíly. Pokud je druhé rozdělení „ideální“ a zajímá nás, kolik informace ztratíme tím, že použijeme první, spočítáme Kullbackovu–Leiblerovu divergenci, a to v pořadí, které odpovídá otázce. Prohodit pořadí znamená položit jinou otázku.
+:::
+
+::: {.callout-warning}
+## Pozor: vzdálenost parametrů není vzdálenost rozdělení
+Stejný posun parametru (například průměru) znamená větší nebo menší změnu rozdělení podle jeho rozptylu. Zpřesňuje to Fisherova informace: určuje vlastní měřítko vzdálenosti rozdělení (viz kapitola o statistické vzdálenosti rozdělení).
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Celková variace** dvou sloupců pravděpodobností `p` a `q`: `=SUMA(ABS(p-q))/2` (maticový vzorec)
+* **Hellingerova vzdálenost:** `=ODMOCNINA(SUMA((ODMOCNINA(p)-ODMOCNINA(q))^2)/2)` (maticový vzorec)
+* **Kullbackova–Leiblerova divergence P → Q:** `=SUMA(p*LN(p/q))` (maticový vzorec, všechny hodnoty kladné)
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/hilbert.jpg)
+
+**David Hilbert**
+*1862 – 1943, Göttingen*
+
+Německý matematik. Jeho prostory funkcí (Hilbertovy prostory) dávají rozdělením délky, úhly a vzdálenosti. Jeho žák Ernst Hellinger zavedl v roce 1909 vzdálenost, která dnes nese jeho jméno.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+//| echo: false
+kviz([
+  {"q": "Rozdělení na třech možnostech je bod v", "options": ["trojúhelníku se součtem souřadnic 1", "čtverci", "úsečce"], "correct": 0, "why": "Trojice nezáporných čísel se součtem 1 vyplní trojúhelník, jehož rohy jsou jisté jevy."},
+  {"q": "Rozdělení P = (0,5; 0,3; 0,2) a Q = (0,2; 0,3; 0,5). Celková variace je", "options": ["0,3", "0,6", "0,5"], "correct": 0, "why": "½(0,3 + 0 + 0,3) = 0,3."},
+  {"q": "Kullbackova–Leiblerova divergence", "options": ["není vzdálenost, protože není symetrická", "je vždy symetrická", "je vždy nula"], "correct": 0, "why": "KL(P, Q) a KL(Q, P) se obecně liší."},
+  {"q": "Hellingerova vzdálenost je úhel mezi", "options": ["odmocninami pravděpodobností (body na jednotkové kouli)", "pravděpodobnostmi samotnými", "logaritmy pravděpodobností"], "correct": 0, "why": "Odmocniny pravděpodobností mají čtverce délek se součtem 1, leží na jednotkové kouli."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Rozdělení na konečně mnoha možnostech je bod v simplexu (trojúhelník pro tři možnosti); vzdálenost rozdělení je vzdálenost bodů
+- Různé míry (celková variace, euklidovská, Hellingerova) odpovídají na různé otázky; Hellingerova je úhel mezi odmocninami na jednotkové kouli
+- Kullbackova–Leiblerova divergence vzdálenost není: není symetrická a závisí na pořadí
+:::
