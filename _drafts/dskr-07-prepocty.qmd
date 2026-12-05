@@ -1,0 +1,312 @@
+---
+title: "Aritmetika dat: lineární transformace"
+description: "Posun, násobek a standardizace: co se mění a co zůstává."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Ředitel firmy oznámí, že všem zaměstnancům zvýší plat o 1 000 Kč. O rok později přidá všem 10 %. V obou případech si polepší všichni, ale rozdíly mezi nimi se mění různě. Jak se při takových úpravách chovají průměr, medián, rozptyl a celá distribuční funkce?
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {vec} from "../assets/geomtex.js"
+import {vozidla, cetnosti, tabulka, kvantil, prumer, rozptyl, ecdfMarks, volba, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+
+// mezikvartilové rozpětí
+iqr = (d) => kvantil(d, 0.75) - kvantil(d, 0.25)
+
+// úpravy počtu vozidel jako dvojice [a, b] v zápisu y* = a · y + b
+transformace = {
+  const m = prumer(vozidla), s = Math.sqrt(rozptyl(vozidla)), med = kvantil(vozidla, 0.5), r = iqr(vozidla);
+  const min = d3.min(vozidla), rozsah = d3.max(vozidla) - min;
+  return {"beze změny": [1, 0], "y + 5": [1, 5], "2 · y": [2, 0], "12 − y": [-1, 12],
+    "z-skór": [1 / s, -m / s], "robustní": [1 / r, -med / r], "normalizace": [1 / rozsah, -min / rozsah]};
+}
+```
+
+## Posun a násobek
+
+Přičtení stejného čísla ke všem hodnotám se nazývá [posun]{.highlight-term}, vynásobení všech hodnot stejným číslem [změna měřítka]{.highlight-term}. Obojí dohromady je [lineární transformace]{.highlight-term} $y^\ast=a\,y+b$. Na počtu vozidel v deseti domácnostech vypadá takto.
+
+```{ojs}
+//| classes: rez-200
+{
+  const radek = (nazev, f) => [nazev, cz(f(vozidla), 2), cz(f(vozidla.map((v) => v + 2)), 2), cz(f(vozidla.map((v) => 2 * v)), 2)];
+  return tabulka(["statistika", "y", "y + 2", "2 · y"], [
+    radek("průměr", prumer), radek("medián", (d) => kvantil(d, 0.5)),
+    radek("dolní kvartil", (d) => kvantil(d, 0.25)), radek("horní kvartil", (d) => kvantil(d, 0.75)),
+    radek("mezikvartilové rozpětí", iqr),
+    radek("rozptyl", rozptyl), radek("směrodatná odchylka", (d) => Math.sqrt(rozptyl(d)))]);
+}
+```
+
+Posun posune všechny míry polohy a míry rozptýlení nechá být. Násobení dvěma zdvojnásobí polohy, mezikvartilové rozpětí i směrodatnou odchylku, rozptyl ale vzroste čtyřikrát, protože v něm vystupují druhé mocniny.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedé schody jsou původní [empirická distribuční funkce](dskr-02-distribucni-funkce.qmd), modré po transformaci na $a\,y+b$. Měňte $b$: schody se jako celek posouvají. Měňte $a$: roztahují se nebo smršťují. Výšky schodů se nezmění nikdy.
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof a_d07 = Inputs.range([0.5, 2], {step: 0.1, value: 1, label: "násobek a"})
+viewof b_d07 = Inputs.range([-1, 6], {step: 0.5, value: 3, label: "posun b"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const nove = vozidla.map((v) => a_d07 * v + b_d07), po = 29, od = -1;
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [od, po], label: "hodnota", tickFormat: osa}, y: {domain: [0, 1.05], label: "F", grid: true, tickFormat: osa},
+    marks: [
+      ...ecdfMarks(Plot, cetnosti(vozidla), {barva: C.contextLight, pozadi: C.bg, od, po, sirka: 2}),
+      ...ecdfMarks(Plot, cetnosti(nove), {barva: C.primary, pozadi: C.bg, od, po})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">průměr ${cz(prumer(nove), 2)}, směrodatná odchylka ${cz(Math.sqrt(rozptyl(nove)), 2)}</div>`;
+}
+```
+
+## Transformace jako funkce
+
+Každá z těchto úprav je funkce, která původní hodnotě přiřadí novou. Nakreslíme-li ji tak, že původní hodnoty jsou na svislé ose a transformované na vodorovné, vyjde pokaždé **přímka**. Násobek $a$ určuje její sklon, posun $b$ to, kde leží.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedé body na svislé ose jsou původní hodnoty, modré body na vodorovné ose transformované. Od každé hodnoty vede cesta k přímce a dolů, oranžově je zvýrazněn průměr. Čárkovaná přímka je úprava „beze změny“. Přepínejte úpravy a potom si zvolte přiblížení, aby byly vidět i hodnoty po standardizaci.
+:::
+
+```{ojs}
+viewof fce_d07 = volba(["y + 5", "2 · y", "12 − y", "z-skór", "robustní", "normalizace"], "úprava")
+viewof meritko_d07 = volba(["společné měřítko", "přiblížit"], "vodorovná osa")
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const [a, b] = transformace[fce_d07], g = (v) => a * v + b;
+  const m = prumer(vozidla), hodnoty = cetnosti(vozidla);
+  const konce = [g(1), g(11)].sort(d3.ascending), okraj = (konce[1] - konce[0]) * 0.15;
+  const spolecne = meritko_d07 === "společné měřítko";
+  const domena = spolecne ? [-3, 23] : [konce[0] - okraj, konce[1] + okraj];
+  const cesta = (v, barva, sirka) => [
+    Plot.link([0], {x1: () => domena[0], x2: () => g(v), y1: () => v, y2: () => v, stroke: barva, strokeWidth: sirka}),
+    Plot.link([0], {x1: () => g(v), x2: () => g(v), y1: () => 0, y2: () => v, stroke: barva, strokeWidth: sirka})
+  ];
+  const plot = Plot.plot({
+    width: Math.min(width, 680), height: 380, style: plotStyle, marginLeft: 44, marginBottom: 40,
+    x: {domain: domena, label: "transformovaná hodnota y*", tickFormat: osa}, y: {domain: [0, 12], label: "původní hodnota y"},
+    marks: [
+      ...hodnoty.flatMap((r) => cesta(r.x, C.contextLight, 1)),
+      spolecne ? Plot.line([[0, 0], [12, 12]], {stroke: C.context, strokeDasharray: "5,4"}) : null,
+      ...cesta(m, C.accent, 2.5),
+      Plot.line(d3.range(0, 12.01, 0.1), {x: g, y: (v) => v, stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.dot(hodnoty, {x: () => domena[0], y: "x", r: (r) => 3 + 1.5 * r.n, fill: C.context}),
+      Plot.dot(hodnoty, {x: (r) => g(r.x), y: () => 0, r: (r) => 3 + 1.5 * r.n, fill: C.primary}),
+      Plot.dot([m], {x: g, y: (v) => v, r: 5, fill: C.accent})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:3.2em">y* = ${osa(Math.round(a * 1000) / 1000)} · y ${b < 0 ? "−" : "+"} ${osa(Math.round(Math.abs(b) * 1000) / 1000)}<br>průměr ȳ = ${cz(m, 1)} přejde na ȳ* = <b>${cz(Math.abs(g(m)) < 1e-9 ? 0 : g(m), 2)}</b></div>`;
+}
+```
+
+Přímka pokaždé zobrazí průměr na nový průměr, medián na nový medián a zachová pořadí hodnot, jen záporné $a$ ho otočí. Vzájemné poměry mezer mezi body se nezmění.
+
+## Standardizace
+
+Chcete porovnat, co je neobvyklejší: pět vozidel v domácnosti, nebo 80 minut cesty do školy. Surová čísla porovnat nejde. Pomůže převod, který každý soubor posune a přeměří podle jeho vlastní polohy a rozptýlení.
+
+[Z-skór]{.highlight-term} říká, o kolik směrodatných odchylek je hodnota nad průměrem (záporný znamená pod ním). Po převodu má soubor průměr nula a směrodatnou odchylku jedna. [Robustní standardizace]{.highlight-term} dělá totéž s mediánem $\tilde y$ a mezikvartilovým rozpětím $\mathrm{IQR}$, takže ji jedna odlehlá hodnota tolik neovlivní. [Normalizace rozsahu]{.highlight-term} posune nejmenší hodnotu na nulu a největší na jedničku.
+
+$$z=\frac{y-\bar y}{\sigma},\qquad r=\frac{y-\tilde y}{\mathrm{IQR}},\qquad u=\frac{y-y_{\min}}{y_{\max}-y_{\min}}$$
+
+```{ojs}
+//| classes: rez-200
+{
+  const g = (jmeno, v) => cz(transformace[jmeno][0] * v + transformace[jmeno][1], 2);
+  return tabulka(["vozidel y", "z-skór z", "robustní r", "normalizace u"],
+    cetnosti(vozidla).map((q) => [q.x, g("z-skór", q.x), g("robustní", q.x), g("normalizace", q.x)]));
+}
+```
+
+Pro počty vozidel je $\bar y=4{,}1$, $\sigma\doteq 2{,}98$, $\tilde y=3$, $\mathrm{IQR}=3$, $y_{\min}=1$ a $y_{\max}=11$.
+
+Stejnou ukázku pro jednu veličinu najdete v kapitole o [lineárních kombinacích](../01-pravdepodobnost/prst-10-linearni-kombinace-dvou.qmd). Tam se popisuje rozdělení náhodné veličiny, tady soubor dat, princip je tentýž.
+
+::: {.callout-note}
+## Jak číst ukázku
+Horní řada jsou původní počty vozidel, dolní řada po zvolené úpravě, šedé spojnice vedou od hodnoty k její nové podobě. Oranžová svislice je průměr, světlý pruh rozsah průměr $\pm$ směrodatná odchylka, tmavé značky jsou kvartily (medián tučně). Porovnejte z-skór s robustní standardizací: která z nich dá nule průměr a která medián?
+:::
+
+```{ojs}
+viewof rada_d07 = volba(["beze změny", "y + 5", "2 · y", "12 − y", "z-skór", "robustní", "normalizace"], "úprava")
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const [a, b] = transformace[rada_d07], nove = vozidla.map((v) => a * v + b);
+  const nula = (v) => (Math.abs(v) < 1e-9 ? 0 : v);
+  const popis = (d) => ({m: nula(prumer(d)), med: nula(kvantil(d, 0.5)), s: Math.sqrt(rozptyl(d)), q1: kvantil(d, 0.25), q3: kvantil(d, 0.75), iqr: iqr(d)});
+  const p = popis(vozidla), q = popis(nove);
+  const vrstvy = (d) => { const n = new Map(); return d.map((v) => { const i = n.get(v) ?? 0; n.set(v, i + 1); return i; }); };
+  const sx = vrstvy(vozidla), sy = vrstvy(nove);
+  const pruh = (h, rada, barva) => Plot.link([0], {x1: () => h.m - h.s, x2: () => h.m + h.s, y1: () => rada, y2: () => rada, stroke: barva, strokeWidth: 7, strokeOpacity: 0.35});
+  const kvartily = (h, rada) => [[h.q1, 1.5], [h.q3, 1.5], [h.med, 4]].map(([v, w]) => Plot.ruleX([v], {y1: rada - 0.2, y2: rada + 0.2, stroke: C.text, strokeWidth: w}));
+  const plot = Plot.plot({
+    width, height: 230, style: plotStyle, marginLeft: 70,
+    x: {domain: [-3, 23], grid: true, label: null, tickFormat: osa},
+    y: {domain: [-0.9, 1.9], ticks: [0, 1], tickFormat: (d) => (d === 1 ? "původní y" : "nové y*"), label: null},
+    marks: [
+      Plot.ruleX([0], {stroke: C.context, strokeWidth: 1.5}),
+      Plot.link(vozidla.map((v, i) => ({x1: v, x2: nove[i]})), {x1: "x1", x2: "x2", y1: () => 1, y2: () => 0, stroke: C.contextLight}),
+      pruh(p, 1, C.context), pruh(q, 0, C.primary),
+      Plot.dot(vozidla, {x: (v) => v, y: (v, i) => 1 + 0.17 * sx[i], r: 4, fill: C.context}),
+      Plot.dot(nove, {x: (v) => v, y: (v, i) => -0.17 * sy[i], r: 4, fill: C.primary}),
+      ...kvartily(p, 1), ...kvartily(q, 0),
+      Plot.ruleX([p.m], {y1: 0.7, y2: 1.3, stroke: C.accent, strokeWidth: 2.5}),
+      Plot.ruleX([q.m], {y1: -0.3, y2: 0.3, stroke: C.accent, strokeWidth: 2.5})
+    ]
+  });
+  return html`${plot}${tabulka(["statistika", "y", "y*"], [
+    ["průměr", cz(p.m, 2), cz(q.m, 2)], ["medián", cz(p.med, 2), cz(q.med, 2)],
+    ["směrodatná odchylka", cz(p.s, 2), cz(q.s, 2)], ["mezikvartilové rozpětí", cz(p.iqr, 2), cz(q.iqr, 2)]])}`;
+}
+```
+
+Co se s čísly smí dělat, aby si zachovala význam, utřídil v roce 1946 americký psycholog [Stanley Smith Stevens (1906–1973)]{.smallcaps}: u poměrových veličin lze měnit jen jednotku, u intervalových i počátek, u pořadí cokoli, co pořadí zachová.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/stevens-urovne-mereni.jpg){.light-content}
+
+![](../assets/portrety/stevens-urovne-mereni-dark.jpg){.dark-content}
+
+**Stanley Smith Stevens**
+*1906 – 1973, Harvard*
+
+Americký psycholog. V článku z roku 1946 rozlišil čtyři úrovně měření podle toho, jaké přepočty zachovávají význam čísel.
+<small>Portrét není dostupný pod volnou licencí</small>
+:::
+
+## K čemu se transformace používají
+
+Lineární transformace nepřidává ani neubírá informaci o tvaru dat. Používá se tehdy, když čísla potřebujeme dostat do jiných jednotek, na společný počátek nebo na srovnatelné měřítko.
+
+| Situace | Úprava | Příklad |
+|:---|:---|:---|
+| změní se jednotky | násobek | ceny v eurech místo v korunách, minuty na hodiny |
+| všem se stejně přidá nebo ubere | posun | plošné zvýšení mzdy, pevný poplatek |
+| jiná stupnice s jiným počátkem | násobek a posun | teplota ve Fahrenheitech $=1{,}8\cdot$ teplota v Celsiech $+\,32$ |
+| položka dotazníku je položena obráceně | obrácení škály | na škále 1 až 10 se místo $y$ bere $11-y$ |
+| porovnání hodnot z různých souborů | z-skór | body ze dvou různě obtížných testů |
+| výpočet vzdáleností mezi objekty | z-skór nebo normalizace | shlukování zákazníků podle příjmu a počtu dětí, aby příjem nepřevážil jen velikostí čísel |
+| učení neuronových sítí | z-skór nebo normalizace | vstupy v podobném rozsahu, aby hodnoty příliš nelétaly a učení bylo stabilní |
+| složení několika ukazatelů do jednoho skóre | normalizace nebo z-skór | hodnocení kavárny z ceny, čekání a známky hostů |
+| data s odlehlými hodnotami | robustní standardizace | doby vyřízení reklamace s několika extrémně dlouhými případy |
+| pevný rozsah pro zobrazení | normalizace | sytost barvy v mapě nebo délka pruhu v přehledu |
+
+::: {.callout-warning}
+## Pozor: nová data se převádějí starými čísly
+Průměr, směrodatná odchylka, minimum a maximum použité při převodu patří k původnímu souboru. Když přijdou nová data (například do naučeného modelu), převádějí se **stejnými čísly**, jinak by tatáž hodnota dostala pokaždé jinou podobu. Normalizovaná nová hodnota pak může vyjít i pod nulou nebo nad jedničkou.
+:::
+
+## Geometrický pohled: posun podél jedniček
+
+Data jsou vektor, který se skládá z [průměrné části a odchylek](dskr-05-prumer.qmd), $\mathbf y=\bar y\cdot\mathbf 1+\mathbf e$. Přičtení čísla $b$ posune vektor ve směru samých jedniček: změní se jen průměrná část, vektor odchylek se **ani nepohne**. Proto posun nemění rozptýlení. Násobení číslem $a$ natáhne celý vektor, tedy obě části, a délka odchylek se násobí absolutní hodnotou $a$.
+
+Z-skór je pak úprava ve dvou krocích: nejdřív odříznout průmět na přímku stejných hodnot, potom zbytek natáhnout nebo zkrátit na pevnou délku. Zůstane jen **směr** vektoru odchylek. Dva soubory se stejným tvarem, ale v jiných jednotkách, mají po standardizaci totožné vektory.
+
+::: {.callout-note}
+## Jak číst ukázku
+Zvolte úpravu a porovnejte vektor průměrné části a vektor odchylek pro tři hodnoty $2$, $4$, $9$. Vedle délky odchylek se vypisuje průměr, medián a mezikvartilové rozpětí. Všimněte si, co se mění při posunu a co při násobení.
+:::
+
+```{ojs}
+viewof uprava_d07 = volba(["beze změny", "y + 10", "2 · y", "z-skór", "robustní", "normalizace"], "úprava")
+```
+
+```{ojs}
+//| classes: rez-slider-3
+{
+  const y = [2, 4, 9], m0 = prumer(y), s0 = Math.sqrt(rozptyl(y)), med0 = kvantil(y, 0.5), iqr0 = iqr(y);
+  const g = {"beze změny": (v) => v, "y + 10": (v) => v + 10, "2 · y": (v) => 2 * v, "z-skór": (v) => (v - m0) / s0,
+    "robustní": (v) => (v - med0) / iqr0, "normalizace": (v) => (v - 2) / 7}[uprava_d07];
+  const nula = (v) => (Math.abs(v) < 1e-9 ? 0 : v);
+  const w = y.map(g), m = nula(prumer(w)), e = w.map((v) => v - m);
+  const sloupec = (nadpis, hodnoty) => html`<div style="text-align:center"><div style="margin-bottom:6px">${nadpis}</div>${vec(hodnoty, 2)}</div>`;
+  return html`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:15px;min-height:9em">
+    ${sloupec("y*", w)} <span>=</span> ${sloupec("ȳ* · 1", [m, m, m])} <span>+</span> ${sloupec("e*", e)}
+    <div style="margin-left:12px">délka odchylek ‖e*‖ = <b>${cz(Math.hypot(...e), 2)}</b><br>průměr ${cz(m, 2)}<br>medián ${cz(nula(kvantil(w, 0.5)), 2)}<br>mezikvartilové rozpětí ${cz(iqr(w), 2)}</div></div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: plošné a procentní zvýšení
+Přidá-li firma všem stejnou částku, rozdíly mezi platy zůstanou stejné. Zvýší-li všem plat o 10 %, násobí číslem $1{,}1$ a rozdíly se o desetinu zvětší: procentní zvýšení rozevírá nůžky. Stejně tak pevný poplatek sníží všem rozpočet o totéž, procentní daň ubere vyšším příjmům víc korun.
+:::
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Posun mění jen polohu. Násobek mění polohu i rozptýlení. Standardizace obojí sjednotí, takže zbude tvar.
+:::
+
+::: {.callout-warning}
+## Pozor: standardizace nenarovná tvar
+Všechny tři převody jsou lineární. Z-skór posune a přeměří, ale zešikmená data zůstanou zešikmená. Z-skóry samy o sobě nemají normální rozdělení.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Z-skór spočítá `STANDARDIZE(x; průměr; směrodatná_odchylka)`. Robustní standardizaci napíšete jako `(y − MEDIAN(oblast)) / (QUARTIL.INC(oblast; 3) − QUARTIL.INC(oblast; 1))` (Excel kvartily interpoluje), normalizaci jako `(y − MIN(oblast)) / (MAX(oblast) − MIN(oblast))`.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Zaměstnanci firmy mají průměrnou mzdu 40 000 Kč a směrodatnou odchylku 5 000 Kč."},
+  {q: "Všem se plošně přidá 2 000 Kč. Nový průměr a směrodatná odchylka", options: ["42 000 a 5 000", "42 000 a 7 000", "40 000 a 5 000"], correct: 0, why: "Posun mění polohu, rozestupy zůstanou."},
+  {q: "Místo toho se všem zvýší mzda o 10 %. Nová směrodatná odchylka", options: ["5 000", "5 500", "6 050"], correct: 1, why: "Násobí se číslem 1,1."},
+  {q: "Z-skór zaměstnance s původní mzdou 50 000 Kč", options: ["1", "2", "10 000"], correct: 1, why: "(50 000 − 40 000) / 5 000."},
+  {zadani: "Mzdy leží mezi 30 000 Kč (nejnižší) a 60 000 Kč (nejvyšší)."},
+  {q: "Po normalizaci rozsahu má mzda 45 000 Kč hodnotu", options: ["0,25", "0,5", "0,75"], correct: 1, why: "(45 − 30) / 30."},
+  {q: "Medián mezd je 38 000 Kč a mezikvartilové rozpětí 10 000 Kč. Robustně standardizovaná mzda 53 000 Kč je", options: ["1,5", "1,3", "15 000"], correct: 0, why: "(53 − 38) / 10."},
+  {q: "Pro silně zešikmená data se spíš hodí", options: ["z-skór", "robustní standardizace"], correct: 1, why: "Medián a mezikvartilové rozpětí odlehlé hodnoty tolik neovlivní."},
+  {q: "Přičtení čísla ke všem hodnotám posune vektor dat ve směru", options: ["vektoru odchylek", "vektoru samých jedniček", "první souřadnice"], correct: 1, why: "Ke každé složce se přičte totéž."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| lineární transformace | $y^\ast=a\,y+b$, jako funkce je to vždy přímka |
+| posun | polohy se posunou, rozptýlení se nezmění |
+| násobek | polohy a rozpětí se násobí, rozptyl druhou mocninou násobku |
+| standardizace | z-skór (průměr 0, odchylka 1), robustní varianta (medián 0, mezikvartilové rozpětí 1), normalizace rozsahu (od 0 do 1) |
+| použití | změna jednotek, porovnání souborů, společné měřítko pro vzdálenosti a modely |
+| distribuční funkce | posouvá se a roztahuje do stran, výšky schodů zůstávají |
+| geometricky | posun jde podél jedniček, násobek natahuje; po z-skóru zbude směr odchylek |
+:::

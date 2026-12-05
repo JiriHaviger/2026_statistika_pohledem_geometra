@@ -1,0 +1,244 @@
+---
+title: "Rozdíly mezi skupinami a uvnitř nich"
+description: "Rozptyl se rozloží na dvě kolmé složky."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+E-shop porovnává tři dopravce a u každého zaznamenal dobu doručení šesti zásilek ve dnech. Hodnoty kolísají: část kolísání jde na vrub tomu, že dopravci jsou různě rychlí, část je běžné kolísání zásilek u každého z nich. Dá se říct, **kolik z celkového rozptylu je rozdíl mezi dopravci a kolik rozdíl uvnitř každého z nich?** Odpověď je překvapivě přesná: celkový rozptyl je přesně součtem obou částí.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {anovaNumbersScenes, anovaNumbersDraw, anovaVectorsScenes, anovaVectorsDraw} from "../assets/scene-anova.js"
+import {skupinyScenes, skupinyDraw} from "../assets/scene-dskr.js"
+import {tabulka, prislusnost, prumer, rozptyl, volba} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+
+dopravci_d10 = [
+  {n: "A", d: [2.0, 3.2, 4.1, 2.8, 3.6, 4.5]},
+  {n: "B", d: [4.8, 6.0, 7.2, 5.5, 6.6, 5.1]},
+  {n: "C", d: [6.5, 8.0, 9.1, 7.4, 8.6, 9.8]}
+]
+```
+
+## Tabulka skupin
+
+Pro každého dopravce spočítáme [průměr](dskr-05-prumer.qmd) a [rozptyl](dskr-06-rozptyl.qmd) zvlášť, a potom totéž pro všech osmnáct zásilek dohromady.
+
+```{ojs}
+//| classes: rez-120
+{
+  const vse = dopravci_d10.flatMap((g) => g.d);
+  return tabulka(["dopravce", "zásilek", "průměr (dny)", "rozptyl"],
+    dopravci_d10.map((g) => [g.n, g.d.length, cz(prumer(g.d), 2), cz(rozptyl(g.d), 2)]).concat([["všichni", vse.length, cz(prumer(vse), 2), cz(rozptyl(vse), 2)]]));
+}
+```
+
+## Rozklad po číslech
+
+Každá odchylka zásilky od společného průměru se skládá ze dvou částí: z odchylky od průměru **vlastního dopravce** a z odchylky průměru dopravce od společného průměru. [Rozptyl uvnitř skupin]{.highlight-term} průměruje čtverce prvních částí, [rozptyl mezi skupinami]{.highlight-term} čtverce druhých, každou skupinu s váhou podle počtu zásilek.
+
+::: {.callout-note}
+## Jak číst ukázku
+Každý bod je jedna zásilka, řádky jsou dopravci. Animace ukáže společný průměr, potom průměry skupin a rozptyl uvnitř nich, potom rozptyl mezi skupinami. Dolní pruh skládá celkový rozptyl z obou částí. Na konci se skupiny posouvají: když mizí rozdíly mezi nimi, zbývá jen rozptyl uvnitř, a naopak.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: anovaNumbersScenes, draw: anovaNumbersDraw, invalidation})
+```
+
+Celkový rozptyl $4{,}80$ se rozpadá na $0{,}85$ uvnitř skupin a $3{,}95$ mezi nimi. Že to vyjde přesně, není samozřejmé: čtverec součtu dvou čísel obecně není součet čtverců.
+
+Rozklad rozptylu na části podle příčin zavedl a do praxe zemědělských pokusů přivedl britský statistik [Ronald Aylmer Fisher (1890–1962)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Londýn a Cambridge*
+
+Britský statistik a genetik. V roce 1918 zavedl pojem rozptylu, jeho rozklad na části podle příčin rozpracoval při vyhodnocování polních pokusů v Rothamstedu.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## V malém: tabulka příslušnosti a tři zásilky
+
+Rozklad si lze nejdřív prohlédnout na tak malém souboru, že je vidět celý. Do tabulky zapíšeme každé zásilce řádek a každé skupině sloupec s jedničkou u zásilek, které do ní patří. Součty sloupců jsou velikosti skupin. Nahradíme-li každou dobu průměrem její skupiny, dostaneme vektor se stejným počtem složek, ale volných čísel má jen tolik, kolik je skupin.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šest zásilek, dvě od každého dopravce. Tlačítky volíte, jak jsou rozdělené do skupin. Modré jedničky ukazují zařazení, vpravo je průměr skupiny a zbytek. Pod tabulkou se čtverec délky odchylek od společného průměru rozkládá na část uvnitř skupin a mezi nimi: porovnejte jednu skupinu, tři dopravce a šest samostatných zásilek.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof deleni_d10 = {
+  const box = volba(["všechny dohromady", "podle dopravce", "každá zvlášť"], "skupiny");
+  box.querySelectorAll("button")[1].click();   // výchozí je rozdělení podle dopravce
+  return box;
+}
+```
+
+```{ojs}
+//| classes: rez-200
+{
+  const x = [2.0, 3.2, 4.8, 6.0, 6.5, 8.0];
+  const ktera = x.map((_, i) => (deleni_d10 === "všechny dohromady" ? 0 : deleni_d10 === "podle dopravce" ? Math.floor(i / 2) : i));
+  const skupiny = deleni_d10 === "všechny dohromady" ? ["vše"] : deleni_d10 === "podle dopravce" ? ["A", "B", "C"] : x.map((_, i) => `z${i + 1}`);
+  const prumery = x.map((_, i) => prumer(x.filter((__, j) => ktera[j] === ktera[i])));
+  const m = prumer(x), q = (a) => d3.sum(a, (v) => v * v);
+  const tab = prislusnost({
+    popisky: "dny x", hodnoty: x.map((v) => cz(v, 1)), ktera, skupiny,
+    dalsi: [{nadpis: "průměr skupiny", hodnoty: prumery.map((v) => cz(v, 2))}, {nadpis: "zbytek", hodnoty: x.map((v, i) => cz(v - prumery[i], 2))}]
+  });
+  const uvnitr = q(x.map((v, i) => v - prumery[i])), mezi = q(prumery.map((v) => v - m));
+  return html`<div style="overflow-x:auto">${tab}</div><div style="font-size:15px;min-height:3.2em">složek: 6, volných čísel: <b>${skupiny.length}</b><br>celkem ${cz(q(x.map((v) => v - m)), 2)} = uvnitř ${cz(uvnitr, 2)} + mezi ${cz(mezi, 2)}</div>`;
+}
+```
+
+Se třemi zásilkami a dvěma dopravci se dá totéž nakreslit celé.
+
+::: {.callout-note}
+## Jak číst ukázku
+Osy jsou tři zásilky, modrý vektor jsou jejich doby doručení. Modrá rovina obsahuje všechny vektory, které dávají prvním dvěma zásilkám stejné číslo. Oranžový bod jsou průměry dopravců, šedý bod společný průměr. Vpravo jsou vypsané všechny tři vektory a čtverce vzdáleností.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: skupinyScenes, draw: skupinyDraw, invalidation})
+```
+
+Nahradit data průměry skupin znamená [kolmo je promítnout](../00-matematika/mat-06-prumet-do-podprostoru.qmd) do podprostoru vektorů, které jsou uvnitř skupin stálé. Společný průměr v tomto podprostoru leží také, a proto vznikne pravoúhlý trojúhelník.
+
+## Totéž geometricky
+
+Všech osmnáct hodnot je jeden vektor v osmnáctirozměrném prostoru. Společný průměr je jeho [kolmý průmět](../00-matematika/mat-06-prumet-do-podprostoru.qmd) na přímku stejných hodnot. Nahradíme-li každou zásilku průměrem jejího dopravce, dostaneme průmět do většího prostoru: všech vektorů, které jsou uvnitř skupin stálé. Ten má tři rozměry, jeden na dopravce, a přímka stejných hodnot v něm leží. Odchylky od společného průměru se tak rozpadnou na dvě **kolmé** části a platí pro ně Pythagorova věta. Proto žádný křížový člen nevzniká.
+
+Stejná tabulka příslušnosti pro všech osmnáct zásilek vypadá takto.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré jedničky ukazují, kdo zásilku vezl, dole jsou počty zásilek. Sloupec průměrů dopravce je průmět dat, zbytek je to, co dopravce nevysvětlí, a poslední sloupec rozdíl průměru dopravce od celkového průměru. Porovnejte pod tabulkou, že se čtverce délek obou posledních sloupců sečtou na celek.
+:::
+
+```{ojs}
+//| classes: rez-440
+{
+  const x = dopravci_d10.flatMap((g) => g.d), ktera = dopravci_d10.flatMap((g, j) => g.d.map(() => j));
+  const m = prumer(x), pm = ktera.map((j) => prumer(dopravci_d10[j].d));
+  const zbytek = x.map((v, i) => v - pm[i]), mezi = pm.map((v) => v - m);
+  const q = (a) => d3.sum(a, (v) => v * v);
+  const tab = prislusnost({
+    popisky: "dny x", hodnoty: x.map((v) => cz(v, 1)), ktera, skupiny: dopravci_d10.map((g) => g.n),
+    dalsi: [{nadpis: "průměr dopravce", hodnoty: pm.map((v) => cz(v, 2))}, {nadpis: "zbytek", hodnoty: zbytek.map((v) => cz(v, 2))}, {nadpis: "rozdíl od celku", hodnoty: mezi.map((v) => cz(v, 2))}]
+  });
+  return html`<div style="overflow-x:auto">${tab}</div><div style="font-size:15px;min-height:2em">čtverce délek: ${cz(q(x.map((v) => v - m)), 1)} = zbytek ${cz(q(zbytek), 1)} + rozdíl od celku ${cz(q(mezi), 1)}</div>`;
+}
+```
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo je tabulka, ve které je každý sloupec jeden vektor: data, průměr, odchylky, průměry skupin a obě složky. Vpravo je obrázek v rovině, kterou tyto vektory určují. Obrázek se natočí, abyste viděli, že obě složky svírají pravý úhel, a potom se nad stranami trojúhelníku vykreslí čtverce.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: anovaVectorsScenes.slice(0, 5), draw: anovaVectorsDraw, invalidation})
+```
+
+Složka mezi skupinami může mířit jen dvěma nezávislými směry (tři průměry, ale jejich vážené odchylky se sečtou na nulu), složka uvnitř skupin patnácti. Dohromady sedmnáct, o jeden méně než zásilek.
+
+## Kolik vysvětlí skupina
+
+Podíl rozptylu mezi skupinami na celkovém rozptylu se nazývá [poměr determinace]{.highlight-term} a značí se $\eta^2$. U dopravců je $3{,}95/4{,}80\doteq 0{,}82$: když víte, kdo zásilku vezl, zbývá k vysvětlení jen necelá pětina kolísání. Geometricky je to podíl čtverců délek odvěsny a přepony, tedy čtverec kosinu úhlu mezi vektorem odchylek a prostorem skupin.
+
+::: {.callout-note}
+## Jak číst ukázku
+Body jsou zásilky tří dopravců, svislé čárky jejich průměry. Posuvník rozdíly mezi dopravci zesiluje nebo potlačuje, kolísání uvnitř zůstává. Sledujte, jak se mění $\eta^2$.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof k_d10 = Inputs.range([0, 2], {step: 0.1, value: 1, label: "rozdíly mezi dopravci (násobek)"})
+```
+
+```{ojs}
+//| classes: rez-240
+{
+  const vse = dopravci_d10.flatMap((g) => g.d), m = prumer(vse);
+  const g = dopravci_d10.map((s) => { const mg = prumer(s.d), novy = m + k_d10 * (mg - m); return {n: s.n, m: novy, d: s.d.map((v) => v - mg + novy)}; });
+  const body = g.flatMap((s) => s.d.map((v) => ({n: s.n, v})));
+  const W = prumer(g.map((s) => rozptyl(s.d))), B = prumer(g.map((s) => (s.m - m) ** 2));
+  const plot = Plot.plot({
+    width, height: 230, marginLeft: 50, style: plotStyle, x: {domain: [-3, 15], label: "dny"}, y: {domain: ["A", "B", "C"], label: "dopravce"},
+    marks: [Plot.ruleX([m], {stroke: C.context, strokeDasharray: "4,4"}), Plot.dot(body, {x: "v", y: "n", r: 5, fill: C.primary}), Plot.tickX(g, {x: "m", y: "n", stroke: C.accent, strokeWidth: 3})]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">mezi ${cz(B, 2)} + uvnitř ${cz(W, 2)} = celkem ${cz(B + W, 2)}, η² = <b>${cz(B / (B + W), 2)}</b></div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Celkový rozptyl je součet rozptylu uvnitř skupin a rozptylu mezi skupinami. Podíl druhého na celku říká, kolik kolísání vysvětluje příslušnost ke skupině.
+:::
+
+::: {.callout-warning}
+## Pozor: rozklad platí pro čtverce
+Rozptyly se sečtou přesně, směrodatné odchylky ne. Je to jako u pravoúhlého trojúhelníku: sčítají se čtverce stran, ne strany.
+:::
+
+::: {.callout-caution}
+## Upozornění: popis, ne důkaz
+Velké $\eta^2$ popisuje těchto osmnáct zásilek. Zda se dá rozdíl mezi dopravci přenést na všechny jejich zásilky, je otázka pro inferenční statistiku.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Průměry a rozptyly skupin spočítáte funkcemi `AVERAGEIF` a `VAR.P`. Rozptyl mezi skupinami je vážený průměr čtverců odchylek průměrů skupin: `SOUČIN.SKALÁRNÍ` počtů a čtverců dělený celkovým počtem.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Dva studijní kroužky, v každém dva studenti. Body v prvním: 2 a 4. Body ve druhém: 6 a 8."},
+  {q: "Celkový rozptyl (dělení počtem hodnot)", options: ["5", "20", "4"], correct: 0, why: "(9 + 1 + 1 + 9) / 4."},
+  {q: "Rozptyl uvnitř skupin", options: ["1", "2", "4"], correct: 0, why: "V obou kroužcích jsou odchylky od průměru ±1."},
+  {q: "Rozptyl mezi skupinami", options: ["2", "4", "16"], correct: 1, why: "Průměry 3 a 7 jsou od celkového průměru 5 vzdáleny 2."},
+  {q: "Podíl η²", options: ["0,2", "0,5", "0,8"], correct: 2, why: "4 / 5."},
+  {q: "Všechny tři dopravní firmy mají stejný průměr. Rozptyl mezi skupinami je", options: ["nula", "stejný jako uvnitř", "roven celkovému"], correct: 0, why: "Průměry se od společného průměru neliší."},
+  {q: "Obě složky vektoru odchylek jsou", options: ["rovnoběžné", "kolmé", "stejně dlouhé"], correct: 1, why: "Proto se jejich čtverce sčítají."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| rozklad | celkový rozptyl = uvnitř skupin + mezi skupinami |
+| $\eta^2$ | podíl rozptylu vysvětlený příslušností ke skupině |
+| geometricky | průmět do prostoru skupin, dvě kolmé složky a Pythagorova věta |
+| počet rozměrů | mezi skupinami o jeden méně než skupin, uvnitř zbytek |
+:::

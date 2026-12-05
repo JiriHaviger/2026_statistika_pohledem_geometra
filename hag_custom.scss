@@ -330,6 +330,11 @@ html { scrollbar-gutter: stable; }
   .cell.cols-2, .cell.side-buttons { grid-template-columns: 1fr; }
   .cell.side-buttons > .cell-output-display:last-child { grid-column: 1; grid-row: auto; }
 }
+.cell.rez-120 .cell-output-display { min-height: 120px; }
+.cell.rez-160 .cell-output-display { min-height: 160px; }
+.cell.rez-200 .cell-output-display { min-height: 200px; }
+.cell.rez-220 .cell-output-display { min-height: 220px; }
+.cell.rez-240 .cell-output-display { min-height: 240px; }
 .cell.rez-260 .cell-output-display { min-height: 260px; }
 .cell.rez-300 .cell-output-display { min-height: 300px; }
 .cell.rez-320 .cell-output-display { min-height: 320px; }
@@ -337,6 +342,7 @@ html { scrollbar-gutter: stable; }
 .cell.rez-400 .cell-output-display { min-height: 400px; }
 .cell.rez-420 .cell-output-display { min-height: 420px; }
 .cell.rez-440 .cell-output-display { min-height: 440px; }
+.cell.rez-500 .cell-output-display { min-height: 500px; }
 .cell.rez-560 .cell-output-display { min-height: 560px; }
 
 // ---- Dlaždice (rozcestníky částí a kapitol, generuje docs_for_agents/skripty/dlazdice.py) ----

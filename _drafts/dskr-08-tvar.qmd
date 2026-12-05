@@ -1,0 +1,167 @@
+---
+title: "Souměrnost a dlouhé chvosty: šikmost a špičatost"
+description: "Třetí a čtvrté mocniny odchylek popisují tvar rozdělení."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Většina lidí ve firmě má plat pod průměrem. Zní to nemožně, ale stačí několik velmi vysokých platů: ty průměr vytáhnou nahoru a ostatní zůstanou pod ním. Poloha a rozptýlení takovou nesouměrnost nezachytí. Potřebujeme čísla, která popisují tvar.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {vozidla, spokojenost, cetnosti, rozbalit, tabulkaCetnosti, tabulka, kvantil, prumer, rozptyl, volba, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+
+// průměr k-té mocniny z-skórů
+moment_d08 = (data, k) => { const m = prumer(data), s = Math.sqrt(rozptyl(data)); return prumer(data.map((v) => ((v - m) / s) ** k)); }
+```
+
+## Šikmost
+
+Hodnoty nejdřív [převedeme na z-skóry](dskr-07-prepocty.qmd), aby nezáleželo na jednotkách. [Šikmost]{.highlight-term} je průměr jejich třetích mocnin. Třetí mocnina zachovává znaménko a vzdálené hodnoty zesiluje, takže o výsledku rozhoduje, na které straně leží ty nejvzdálenější. Kladná šikmost znamená dlouhý chvost doprava, záporná doleva, u souměrných dat je nula.
+
+[Špičatost]{.highlight-term} je průměr čtvrtých mocnin. Znaménko mizí a vzdálené hodnoty se zesilují ještě víc, takže měří, jak těžké jsou chvosty. Pro [normální rozdělení](../01-pravdepodobnost/prst-07-spojita-typicka.qmd) vychází 3, a proto se často uvádí přebytek nad trojkou.
+
+S těmito čísly je spojen britský statistik [Karl Pearson (1857–1936)]{.smallcaps}, který popis rozdělení pomocí průměrů mocnin rozpracoval a zavedl i pro špičatost odborný název kurtosis.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/pearson.jpg)
+
+**Karl Pearson**
+*1857 – 1936, Londýn*
+
+Britský statistik. Zavedl pojem směrodatné odchylky, momentovou metodu popisu rozdělení a název kurtosis.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Kdo o tvaru rozhoduje
+
+U počtu vozidel vychází šikmost $1{,}24$. Tabulka ukazuje, kolik k ní přispěla každá hodnota.
+
+```{ojs}
+//| classes: rez-240
+{
+  const t = tabulkaCetnosti(cetnosti(vozidla)), m = prumer(vozidla), s = Math.sqrt(rozptyl(vozidla));
+  return tabulka(["x", "p", "z", "z³ · p", "z⁴ · p"],
+    t.map((r) => { const z = (r.x - m) / s; return [r.x, cz(r.p, 1), cz(z, 2), cz(z ** 3 * r.p, 3), cz(z ** 4 * r.p, 3)]; })
+      .concat([["celkem", cz(1, 1), "", cz(moment_d08(vozidla, 3), 3), cz(moment_d08(vozidla, 4), 3)]]));
+}
+```
+
+Jediná domácnost s jedenácti vozidly dodává do šikmosti zhruba celou její hodnotu, příspěvky devíti ostatních se navzájem téměř vyruší. Čím vyšší mocnina, tím víc rozhodují okraje.
+
+::: {.callout-note}
+## Jak číst ukázku
+Vodorovně je z-skór, svisle jeho mocnina, tedy příspěvek jednoho pozorování. Šedé čáry jsou první (čárkovaná) a druhá mocnina, modrá třetí a čára v barvě textu čtvrtá. Oranžové body ukazují příspěvky pro zvolené $z$. Porovnejte $z=1$ a $z=3$.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof z_d08 = Inputs.range([-3, 3], {step: 0.1, value: 2, label: "z-skór"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const xs = d3.range(-3, 3.01, 0.05);
+  const krivka = (k, barva, sirka, dash) => Plot.line(xs, {x: (z) => z, y: (z) => z ** k, stroke: barva, strokeWidth: sirka, strokeDasharray: dash, clip: true});
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [-3, 3], label: "z", tickFormat: osa}, y: {domain: [-30, 85], label: "mocnina z", grid: true, tickFormat: osa},
+    marks: [krivka(1, C.contextLight, 2, "4,4"), krivka(2, C.context, 2), krivka(3, C.primary, 3), krivka(4, C.text, 2),
+      Plot.dot([1, 2, 3, 4], {x: () => z_d08, y: (k) => z_d08 ** k, r: 5, fill: C.accent, clip: true})]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">z = ${cz(z_d08, 1)}: z² = ${cz(z_d08 ** 2, 1)}, z³ = ${cz(z_d08 ** 3, 1)}, z⁴ = ${cz(z_d08 ** 4, 1)}</div>`;
+}
+```
+
+## Tvar v tabulce a v obrázku
+
+U nesouměrných dat se rozcházejí míry polohy. Dlouhý chvost doprava táhne [průměr](dskr-05-prumer.qmd) nad medián, chvost doleva pod něj. Spokojenost zákazníků má chvost k nízkým známkám: šikmost je přibližně $-0{,}83$ a průměr $7{,}37$ leží pod mediánem $8$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré sloupce jsou relativní četnosti, oranžová čára průměr, čárkovaná čára v barvě textu medián. Přepínejte tvary a sledujte pořadí obou čar a čísla pod grafem.
+:::
+
+```{ojs}
+viewof tvar_d08 = volba(["chvost vpravo", "souměrné", "chvost vlevo", "těžké chvosty"], "tvar")
+```
+
+```{ojs}
+//| classes: rez-260
+{
+  const n = {"chvost vpravo": [30, 28, 18, 10, 6, 4, 2, 1, 1], "souměrné": [1, 4, 10, 20, 30, 20, 10, 4, 1],
+    "chvost vlevo": [1, 1, 2, 4, 6, 10, 18, 28, 30], "těžké chvosty": [8, 2, 4, 16, 40, 16, 4, 2, 8]}[tvar_d08];
+  const radky = n.map((k, i) => ({x: i + 1, n: k})), d = rozbalit(radky), t = tabulkaCetnosti(radky);
+  const plot = Plot.plot({
+    width, height: 250, style: plotStyle, x: {domain: [0.4, 9.6], label: "x"}, y: {label: "relativní četnost", grid: true, tickFormat: osa},
+    marks: [Plot.rectY(t, {x1: (r) => r.x - 0.45, x2: (r) => r.x + 0.45, y: "p", fill: C.primary}),
+      Plot.ruleX([prumer(d)], {stroke: C.accent, strokeWidth: 3}), Plot.ruleX([kvantil(d, 0.5)], {stroke: C.text, strokeWidth: 2, strokeDasharray: "5,4"}), Plot.ruleY([0], {stroke: C.context})]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">průměr ${cz(prumer(d), 2)}, medián ${kvantil(d, 0.5)}, šikmost <b>${cz(Math.abs(moment_d08(d, 3)) < 1e-9 ? 0 : moment_d08(d, 3), 2)}</b>, špičatost <b>${cz(moment_d08(d, 4), 2)}</b></div>`;
+}
+```
+
+## Geometrický pohled: směr vektoru odchylek
+
+Po standardizaci mají všechny soubory stejně dlouhý vektor odchylek. Liší se jen jeho **směr**, tedy to, jak se celková délka rozdělila mezi složky. Může být rozprostřena rovnoměrně mezi mnoho pozorování, nebo soustředěna do několika málo velkých složek. Špičatost měří právě toto soustředění: je nejmenší, když mají všechny odchylky stejnou velikost, a roste, když délku nese jen pár složek. Šikmost navíc rozlišuje, na kterou stranu ty velké složky míří.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Šikmost říká, na které straně je dlouhý chvost. Špičatost říká, jak moc o rozptýlení rozhodují vzdálené hodnoty. Obě čísla se vždy dívejte spolu s obrázkem.
+:::
+
+::: {.callout-warning}
+## Pozor: čísla z malého souboru
+U deseti pozorování mění jediná hodnota šikmost i špičatost od základu. Z malého souboru je berte jako popis právě těchto dat, ne jako vlastnost jevu.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+`SKEW` a `KURT` používají opravy pro výběry (`KURT` navíc vrací přebytek nad normálním rozdělením), proto se mohou od výpočtu popsaného zde lišit. `SKEW.P` počítá šikmost celého souboru stejně jako zde.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Ve firmě je průměrný plat 48 000 Kč a medián 39 000 Kč."},
+  {q: "Šikmost rozdělení platů bude nejspíš", options: ["záporná", "nulová", "kladná"], correct: 2, why: "Několik vysokých platů táhne průměr nad medián."},
+  {q: "Pod průměrným platem je", options: ["přesně polovina zaměstnanců", "více než polovina", "méně než polovina"], correct: 1, why: "Medián leží pod průměrem."},
+  {zadani: "Dva studenti mají z-skóry bodů z testu 1 a 3."},
+  {q: "Kolikrát víc přispěje druhý do špičatosti?", options: ["3krát", "9krát", "81krát"], correct: 2, why: "3⁴ = 81."},
+  {q: "Záporný z-skór přispívá do šikmosti", options: ["záporně", "kladně", "vůbec"], correct: 0, why: "Třetí mocnina zachovává znaménko."},
+  {q: "Všechny mzdy se zdvojnásobí. Šikmost", options: ["se zdvojnásobí", "se nezmění", "vzroste osmkrát"], correct: 1, why: "Počítá se ze z-skórů, ty se nezmění."},
+  {q: "Špičatost normálního rozdělení je", options: ["0", "1", "3"], correct: 2, why: "Přebytek špičatosti se proto počítá od trojky."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| šikmost | průměr třetích mocnin z-skórů, znaménko ukazuje stranu delšího chvostu |
+| špičatost | průměr čtvrtých mocnin z-skórů, váha vzdálených hodnot |
+| poloha | dlouhý chvost táhne průměr na svou stranu od mediánu |
+| geometricky | po standardizaci zbývá směr vektoru odchylek a to, jak soustředěný je |
+:::

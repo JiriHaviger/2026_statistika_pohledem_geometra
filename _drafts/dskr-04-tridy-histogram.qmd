@@ -1,0 +1,349 @@
+---
+title: "Když se hodnoty neopakují: třídy, hustota a distribuční funkce"
+description: "Spojitá měření rozdělíme do tříd: výška je hustota, plocha je podíl."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Padesát studentů uvedlo, jak dlouho jim trvá cesta do školy. Kdyby odpovídali na sekundy, nesešli by se dva stejní a tabulka četností by měla padesát řádků s jedničkou. Hodnoty proto spojíme do úseků a ptáme se, kolik jich do kterého padlo.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth, makeButton} from "../assets/anim.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {zastupceScenes, zastupceDraw} from "../assets/scene-dskr.js"
+import {dojizdeni, dojizdeniData, tabulkaCetnosti, tabulka, prislusnost, prumer, kvantil, volba, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Třídy
+
+[Třída]{.highlight-term} je úsek hodnot, jehož pozorování počítáme dohromady. Úseky na sebe navazují a nepřekrývají se, horní mez zde patří do dané třídy. Poslední třída je tu širší než ostatní, protože dlouhých cest je málo.
+
+```{ojs}
+//| classes: rez-160
+tabulka(["minuty", "četnost n", "relativní p", "šířka", "hustota p / šířka", "kumulativní F"],
+  tabulkaCetnosti(dojizdeni).map((r) => [`${r.od}–${r.po}`, r.n, cz(r.p, 2), r.po - r.od, cz(r.p / (r.po - r.od), 4), cz(r.F, 2)]))
+```
+
+## Histogram: plocha, ne výška
+
+Kdyby výška sloupce byla četnost, široká třída by vypadala významnější jen proto, že je široká. [Histogram]{.highlight-term} proto kreslí tak, aby podíl pozorování byla **plocha** sloupce. Výška je pak [hustota četnosti]{.highlight-term}: relativní četnost dělená šířkou třídy. Součet ploch všech sloupců je jedna.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré sloupce jsou třídy doby dojíždění. Přepínač určuje, co je výška sloupce. Zvolte „četnost“ a potom sloučete poslední dvě třídy do jedné: sloupec naroste, ačkoli se v datech nic nestalo. U hustoty se stejné sloučení projeví poctivě, protože zachovává plochu.
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof vyska_d04 = volba(["hustota", "četnost"], "výška sloupce")
+viewof slouc_d04 = Inputs.toggle({label: "sloučit třídy 45–90", value: false})
+```
+
+```{ojs}
+//| classes: rez-260
+{
+  const tridy = slouc_d04 ? dojizdeni.slice(0, 3).concat([{od: 45, po: 90, n: 10}]) : dojizdeni;
+  const t = tabulkaCetnosti(tridy).map((r) => ({...r, h: vyska_d04 === "hustota" ? r.p / (r.po - r.od) : r.n}));
+  return Plot.plot({
+    width, height: 280, style: plotStyle, x: {domain: [0, 90], label: "minuty"},
+    y: {domain: [0, vyska_d04 === "hustota" ? 0.028 : 20], label: vyska_d04, grid: true, tickFormat: osa},
+    marks: [Plot.rectY(t, {x1: "od", x2: "po", y: "h", fill: C.primary, stroke: C.bg}), Plot.ruleY([0], {stroke: C.context})]
+  });
+}
+```
+
+## Kolik tříd
+
+Málo tříd tvar zakryje, mnoho tříd ho rozdrobí. Nejznámější výchozí odhad navrhl v roce 1926 americký statistik [Herbert Sturges]{.smallcaps}: počet tříd roste jen s dvojkovým logaritmem počtu pozorování. Pro padesát studentů vyjde $6{,}6$, tedy šest nebo sedm tříd podle zaokrouhlení.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/sturges-histogram.jpg){.light-content}
+
+![](../assets/portrety/sturges-histogram-dark.jpg){.dark-content}
+
+**Herbert Sturges**
+*americký statistik*
+
+Americký statistik. Své pravidlo pro počet tříd histogramu publikoval v roce 1926 v článku *The Choice of a Class Interval*.
+<small>Portrét není dostupný pod volnou licencí</small>
+:::
+
+Není to jediné doporučení. Některá pravidla určují přímo počet tříd, jiná jejich šířku podle toho, jak jsou data rozptýlená. Počet tříd pak vyjde jako rozsah dělený šířkou. Písmeno $n$ je počet pozorování, $s$ směrodatná odchylka a rozpětí mezi kvartily je šířka prostřední poloviny dat.
+
+| pravidlo | co určuje | pro dojíždění (0 až 90 minut) | kde ho potkáte |
+|:---|:---|:---:|:---|
+| Sturges | počet $1+\log_2 n$, zaokrouhleno nahoru | 7 | výchozí volba funkce `hist` v R (meze pak ještě zaokrouhlí) |
+| odmocninové | počet $\sqrt n$, zaokrouhleno nahoru | 8 | rychlý ruční odhad |
+| Rice | počet $2\sqrt[3]{n}$, zaokrouhleno nahoru | 8 | alternativa ke Sturgesovu pravidlu |
+| Scott | šířka $3{,}49\,s/\sqrt[3]{n}$ | 6 | automatická volba grafu Histogram v Excelu |
+| Freedman a Diaconis | šířka $2\cdot$ rozpětí mezi kvartily $/\sqrt[3]{n}$ | 8 | v R volba `breaks = "FD"` |
+
+Přehled dalších pravidel je na Wikipedii v hesle [Histogram](https://en.wikipedia.org/wiki/Histogram#Number_of_bins_and_width), pravidla dostupná v R popisuje [nápověda k funkcím nclass](https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/nclass.html). Všechna jsou doporučení, ne zákon: srozumitelné meze, například po patnácti minutách, mívají přednost.
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: jak Sturges ke svému pravidlu došel
+
+Sturges si představil ideální histogram s $k$ třídami, ve kterém jsou četnosti rovny kombinačním číslům: pro pět tříd $1, 4, 6, 4, 1$. Takové četnosti dává [binomické rozdělení](../01-pravdepodobnost/prst-05-diskretni.qmd) s pravděpodobností úspěchu jedna polovina a se zvyšujícím se $k$ se jejich tvar blíží normálnímu rozdělení. Součet všech kombinačních čísel v řádku je mocnina dvou, takže ideální histogram obsahuje $n=2^{k-1}$ pozorování. Odtud $k=1+\log_2 n$.
+
+Úvaha má slabé místo, na které upozornil australský statistik Rob Hyndman: tvar normálního rozdělení by měl i dvojnásobek nebo desetinásobek těchto četností, a pak by pro stejný počet tříd vyšlo jiné $n$. Pro soubory do zhruba dvou set pozorování dává Sturgesovo pravidlo podobné výsledky jako ostatní, u velkých souborů navrhuje tříd příliš málo ([Hyndman 1995](https://robjhyndman.com/papers/sturges.pdf)).
+:::
+
+Nejlépe se vliv počtu tříd pozná, když ho měníte na stejných datech. Zároveň je vidět, co to udělá s mediánem, který se z tříd jen odhaduje.
+
+::: {.callout-note}
+## Jak číst ukázku
+Nahoře je histogram padesáti dob dojíždění (čárky u osy jsou jednotlivá měření), dole nasčítaná plocha jako modrá křivka a šedé schody empirické distribuční funkce z původních dat. Čárkovaná svislá čára je medián z dat, oranžová jeho odhad z tříd. Posouvejte počet tříd nebo použijte tlačítka pravidel: tvar histogramu se mění výrazně, křivka dole mnohem méně a odhad mediánu kolísá kolem skutečné hodnoty.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof k_d04 = Inputs.range([2, 30], {step: 1, value: 7, label: "počet tříd"})
+```
+
+```{ojs}
+//| classes: rez-slider-2
+{
+  const n = dojizdeniData.length, m = prumer(dojizdeniData);
+  const s = Math.sqrt(dojizdeniData.reduce((a, v) => a + (v - m) ** 2, 0) / (n - 1));
+  const iqr = kvantil(dojizdeniData, 0.75) - kvantil(dojizdeniData, 0.25), c = Math.cbrt(n);
+  const pravidla = [
+    ["Sturges", Math.ceil(1 + Math.log2(n))], ["odmocnina", Math.ceil(Math.sqrt(n))], ["Rice", Math.ceil(2 * c)],
+    ["Scott (Excel)", Math.ceil(90 / (3.49 * s / c))], ["Freedman–Diaconis", Math.ceil(90 / (2 * iqr / c))]
+  ];
+  const box = html`<div style="display:flex;gap:8px;flex-wrap:wrap"></div>`;
+  pravidla.forEach(([jmeno, k]) => {
+    const b = makeButton(`${jmeno}: ${k}`, () => { viewof k_d04.value = k; viewof k_d04.dispatchEvent(new CustomEvent("input", {bubbles: true})); });
+    if (k === k_d04) { b.style.border = `2px solid ${C.text}`; b.style.fontWeight = "700"; }
+    box.append(b);
+  });
+  return box;
+}
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const data = dojizdeniData, n = data.length, w = 90 / k_d04;
+  const tridy = tabulkaCetnosti(d3.range(k_d04).map((i) => ({od: i * w, po: (i + 1) * w, n: data.filter((v) => v > i * w + 1e-9 && v <= (i + 1) * w + 1e-9).length})))
+    .map((r) => ({...r, h: r.p / w}));
+  const uzly = [{x: 0, F: 0}].concat(tridy.map((r) => ({x: r.po, F: r.F})));
+  const i = tridy.findIndex((r) => r.F >= 0.5 - 1e-9);
+  const odhad = tridy[i].od + w * (0.5 - (tridy[i].F - tridy[i].p)) / tridy[i].p;
+  const med = kvantil(data, 0.5);
+  const schody = tabulkaCetnosti(Array.from(d3.rollup(data, (a) => a.length, (v) => v), ([x, pocet]) => ({x, n: pocet})));
+  const cary = [Plot.ruleX([med], {stroke: C.text, strokeWidth: 2, strokeDasharray: "6,4"}), Plot.ruleX([odhad], {stroke: C.accent, strokeWidth: 2.5})];
+  const nahore = Plot.plot({
+    width, height: 210, style: plotStyle, x: {domain: [0, 90], label: null}, y: {domain: [0, 0.048], label: "hustota", ticks: 4, tickFormat: osa},
+    marks: [
+      Plot.rectY(tridy, {x1: "od", x2: "po", y: "h", fill: C.primaryLight, stroke: C.primary}),
+      Plot.ruleX(data, {y1: 0, y2: 0.0025, stroke: C.context}),
+      Plot.ruleY([0], {stroke: C.context}), ...cary
+    ]
+  });
+  const dole = Plot.plot({
+    width, height: 220, style: plotStyle, x: {domain: [0, 90], label: "minuty"}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      Plot.link(schody.map((r, j) => ({x1: r.x, x2: j + 1 < schody.length ? schody[j + 1].x : 90, F: r.F})), {x1: "x1", x2: "x2", y1: "F", y2: "F", stroke: C.context, strokeWidth: 2}),
+      Plot.line(uzly, {x: "x", y: "F", stroke: C.primary, strokeWidth: 3}),
+      Plot.ruleY([0.5], {stroke: C.contextLight, strokeDasharray: "3,3"}), ...cary
+    ]
+  });
+  return html`${nahore}${dole}<div style="font-size:15px;min-height:3.2em">šířka třídy ${cz(w, 1)} minuty.<br>Skutečnost: medián z dat <b>${cz(med, 1)}</b> (čárkovaná čára).<br><span style="color:${C.accent}">Odhad: medián z tříd <b>${cz(odhad, 1)}</b> (oranžová čára)</span>, rozdíl ${cz(odhad - med, 1)}.</div>`;
+}
+```
+
+## Od hustoty ke kumulativní funkci
+
+Histogram, ve kterém je podíl pozorování plochou, je odhad [hustoty](../01-pravdepodobnost/prst-06-spojita-rozdeleni.qmd) z dat. Nasčítáte-li jeho plochu zleva až do bodu $x$, dostanete podíl pozorování nejvýše $x$, tedy **kumulativní distribuční funkci**. Na horních mezích tříd jsou její hodnoty přesné, protože víme, kolik pozorování tam už leží za námi. Uvnitř třídy předpokládáme rovnoměrné rozložení, a funkce proto roste po úsečce. Z této lomené čáry se čtou podíly i [kvantily](dskr-03-kvantily.qmd).
+
+Lomená čára je ale jen **odhad z tabulky**. Skutečnost je [empirická distribuční funkce](dskr-02-distribucni-funkce.qmd) z původních padesáti měření: skáče u každé naměřené doby. Tabulka tříd si z ní pamatuje jen hodnoty na mezích tříd, tam se obě čáry setkávají. Co se dělo mezi mezemi, tabulka neví, a proto tam lomená čára skutečnost jen napodobuje.
+
+::: {.callout-note}
+## Jak číst ukázku
+Nahoře je hustota z tabulky, dole distribuční funkce nad stejnou osou. Šedé schody a čárkovaný medián jsou skutečnost z padesáti měření. Modrá lomená čára je odhad z tabulky, oranžově je to, co se z ní odečte: plocha, bod nad $x$ a medián. Táhněte posuvník: na mezích tříd se odhad se skutečností shoduje, uvnitř tříd se rozcházejí.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof x_d04 = Inputs.range([0, 90], {step: 1, value: 26, label: "x (minuty)"})
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const t = tabulkaCetnosti(dojizdeni);
+  const uzly = [{x: 0, F: 0}].concat(t.map((r) => ({x: r.po, F: r.F})));
+  const F = d3.scaleLinear(uzly.map((u) => u.x), uzly.map((u) => u.F));
+  const h = t.map((r) => ({...r, h: r.p / (r.po - r.od)}));
+  const n = dojizdeniData.length, med = kvantil(dojizdeniData, 0.5);
+  const i = t.findIndex((r) => r.F >= 0.5 - 1e-9);
+  const odhad = t[i].od + (t[i].po - t[i].od) * (0.5 - (t[i].F - t[i].p)) / t[i].p;
+  const skutecnost = dojizdeniData.filter((v) => v <= x_d04).length / n;
+  const schody = tabulkaCetnosti(Array.from(d3.rollup(dojizdeniData, (a) => a.length, (v) => v), ([x, pocet]) => ({x, n: pocet})));
+  const useky = [{x1: 0, x2: schody[0].x, F: 0}].concat(schody.map((r, j) => ({x1: r.x, x2: j + 1 < schody.length ? schody[j + 1].x : 90, F: r.F})));
+  const mediany = [Plot.ruleX([med], {stroke: C.text, strokeWidth: 2, strokeDasharray: "6,4"}), Plot.ruleX([odhad], {stroke: C.accent, strokeWidth: 2.5})];
+  const nahore = Plot.plot({
+    width, height: 200, style: plotStyle, x: {domain: [0, 90], label: null}, y: {domain: [0, 0.028], label: "hustota", ticks: 3, tickFormat: osa},
+    marks: [
+      Plot.rectY(h, {x1: "od", x2: "po", y: "h", fill: C.primaryLight, stroke: C.primary}),
+      Plot.rectY(h.filter((r) => r.od < x_d04), {x1: "od", x2: (r) => Math.min(r.po, x_d04), y: "h", fill: C.accent}),
+      Plot.ruleX(dojizdeniData, {y1: 0, y2: 0.0015, stroke: C.context}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  const dole = Plot.plot({
+    width, height: 240, style: plotStyle, x: {domain: [0, 90], label: "minuty"}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      Plot.link(useky, {x1: "x1", x2: "x2", y1: "F", y2: "F", stroke: C.context, strokeWidth: 2.5}),
+      Plot.line(uzly, {x: "x", y: "F", stroke: C.primary, strokeWidth: 2.5}),
+      Plot.dot(uzly, {x: "x", y: "F", r: 4, fill: C.primary}),
+      Plot.ruleY([0.5], {stroke: C.contextLight, strokeDasharray: "2,3"}),
+      Plot.ruleX([x_d04], {stroke: C.contextLight, strokeDasharray: "2,3"}),
+      ...mediany,
+      Plot.dot([x_d04], {x: (x) => x, y: () => skutecnost, r: 6, fill: C.text}),
+      Plot.dot([x_d04], {x: (x) => x, y: (x) => F(x), r: 6, fill: C.accent})
+    ]
+  });
+  return html`${nahore}${dole}<div style="font-size:15px;min-height:4.8em">Skutečnost: nejvýše ${x_d04} minut má <b>${cz(skutecnost, 2)}</b> studentů, medián <b>${cz(med, 1)}</b> (čárkovaně).<br><span style="color:${C.accent}">Odhad z tabulky: podíl <b>${cz(F(x_d04), 2)}</b>, medián <b>${cz(odhad, 1)}</b> (oranžově).</span></div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: medián z tříd
+Do 15 minut má cestu $0{,}16$ studentů, do 30 minut $0{,}52$. Polovina se tedy překročí ve druhé třídě. Chybí do ní $0{,}50-0{,}16=0{,}34$ z celkových $0{,}36$, které ve třídě jsou. Medián je proto přibližně $15+15\cdot\dfrac{0{,}34}{0{,}36}\doteq 29{,}2$ minuty. Z původních padesáti hodnot vychází $27$ minut.
+:::
+
+Hustota a distribuční funkce jsou dva popisy téhož: výška hustoty je sklon distribuční funkce a distribuční funkce je nasčítaná plocha pod hustotou. Zvětšujete-li počet pozorování a zužujete třídy, histogram se u mnoha jevů ustaluje v hladké křivce, která už patří k modelu, a dvojice hustota a distribuční funkce zůstává.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Jedno rozdělení má dva popisy: **hustotu** a **kumulativní distribuční funkci**. Plocha pod hustotou do bodu $x$ je hodnota distribuční funkce v $x$, a obráceně sklon distribuční funkce je výška hustoty. Histogram s plochou je první odhad hustoty z dat.
+:::
+
+## Zástupci a četnosti
+
+Máte-li k dispozici jen tabulku tříd, jednotlivé doby neznáte. Každému pozorování proto přiřadíte [zástupce třídy]{.highlight-term}, obvykle její střed: ve třídě 0–15 minut je to $7{,}5$. Vznikne vektor, ve kterém se čísla opakují, a ten se dá bez další ztráty zapsat krátce jako dvojice zástupce a četnost. Z takové tabulky se pak počítá: každý zástupce se vynásobí svou četností, součiny se sečtou a vydělí počtem pozorování. U padesáti dob dojíždění vychází $1605/50=32{,}1$ minuty, z původních měření $32{,}34$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo je šest studentů, modré jedničky ukazují jejich třídu a vedle je zástupce, který nahradil skutečnou dobu. Vpravo je totéž zhuštěné do dvojic zástupce a četnost. Měňte počet tříd: čím méně tříd, tím kratší pravá tabulka a tím větší bývá rozdíl proti skutečnosti.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof z_d04 = Inputs.range([1, 6], {step: 1, value: 3, label: "počet tříd"})
+```
+
+```{ojs}
+//| classes: rez-300
+{
+  const x = [4, 11, 13, 18, 24, 41], w = 45 / z_d04;
+  const ktera = x.map((v) => Math.ceil(v / w - 1e-9) - 1);
+  const zastupci = ktera.map((j) => (j + 0.5) * w);
+  const leva = prislusnost({
+    popisky: "doba x", hodnoty: x, ktera, skupiny: d3.range(z_d04).map((j) => `${osa(+(j * w).toFixed(2))}–${osa(+((j + 1) * w).toFixed(2))}`),
+    dalsi: [{nadpis: "zástupce", hodnoty: zastupci.map((v) => cz(v, 2))}]
+  });
+  const dvojice = d3.range(z_d04).map((j) => ({s: (j + 0.5) * w, n: ktera.filter((k) => k === j).length})).filter((r) => r.n > 0);
+  const soucet = d3.sum(dvojice, (r) => r.s * r.n);
+  const prava = tabulka(["zástupce", "četnost", "součin"],
+    dvojice.map((r) => [cz(r.s, 2), r.n, cz(r.s * r.n, 2)]).concat([["celkem", x.length, cz(soucet, 2)]]));
+  return html`<div style="display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start;overflow-x:auto">${leva}${prava}</div>
+    <div style="font-size:15px;min-height:3.2em">Skutečnost: průměr z dob <b>${cz(prumer(x), 2)}</b>.<br><span style="color:${C.accent}">Odhad ze zástupců: ${cz(soucet, 2)} / ${x.length} = <b>${cz(soucet / x.length, 2)}</b>.</span></div>`;
+}
+```
+
+## Geometrický pohled: funkce a nekolmý průmět
+
+Histogram je funkce, která je na každé třídě stálá, a distribuční funkce v bodě $x$ je plocha pod ní od začátku do $x$. Funkce se přitom chovají jako [vektory s mnoha složkami](../00-matematika/mat-11-prostory-funkci.qmd): lze je sčítat, násobit číslem a měřit mezi nimi vzdálenost. Třídy navíc snižují počet čísel, se kterými se pracuje: místo padesáti dob stačí vektor pěti hustot.
+
+Zástupce má také svůj obraz. Doby studentů z jedné třídy tvoří vektor $\mathbf y$ a vektory se samými stejnými čísly leží na přímce vektoru jedniček $\mathbf 1$. Třída je na této přímce úsek a její střed jeden pevný bod. Nahradit data zástupcem znamená přenést $\mathbf y$ do tohoto bodu. Je to průmět na přímku jedniček, ale **ne kolmý**: cíl je dán třídou předem a na datech nezávisí.
+
+::: {.callout-note}
+## Jak číst ukázku
+Vodorovná přímka patří vektoru jedniček, modrý úsek je třída 10–20 minut. Oranžový vektor jsou doby tří studentů a oranžově se vyznačí i místo, kam se přenesou. V páté scéně srovnejte šikmou oranžovou spojnici s kolmicí, která by vedla k průměru. V poslední scéně se tři čísla slijí do jednoho a data se uvnitř třídy mění, aniž se výsledek pohne.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: zastupceScenes, draw: zastupceDraw, invalidation})
+```
+
+Ze tří čísel tak zbylo jedno, totiž souřadnice na přímce. To je [redukce rozměru]{.highlight-term}. Protože průmět není kolmý, je zástupce od dat dál než nejbližší možný bod: čtverec vzdálenosti se skládá z části kolmé, kterou by ztratil i průměr, a z posunu po přímce od průměru ke středu třídy. Kolmému průmětu na průměry se věnuje kapitola o [rozkladu rozptylu](dskr-10-rozklad-rozptylu.qmd).
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Zástupce třídy nahradí celý vektor dob jedním číslem. Geometricky je to průmět na přímku jedniček, který není kolmý, a proto je odhad z tabulky o něco horší než výpočet z původních dat.
+:::
+
+::: {.callout-warning}
+## Pozor: třídy skrývají hodnoty
+Jakmile data rozdělíte do tříd, jednotlivé hodnoty jsou pryč. Medián i průměr spočtené z tříd jsou jen přibližné. Máte-li původní data, počítejte z nich.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Četnosti ve třídách spočítá funkce `ČETNOSTI(data; horní_meze)`. Vestavěný graf Histogram volí šířku tříd automaticky podle Scottova pravidla a umí jen stejně široké třídy, hustotu pro různé šířky je třeba dopočítat.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Ordinace měřila čekání 20 pacientů v minutách.",
+   tabulka: [["čekání", "0–10", "10–20", "20–40"], ["počet pacientů", "5", "10", "5"]]},
+  {q: "Hustota četnosti třídy 20–40", options: ["0,25", "0,0125", "5"], correct: 1, why: "Relativní četnost 0,25 dělená šířkou 20."},
+  {q: "Třídy 0–10 a 20–40 mají stejný počet pacientů. V histogramu je druhý sloupec", options: ["stejně vysoký", "poloviční výšky", "dvojnásobné výšky"], correct: 1, why: "Stejná plocha, dvojnásobná šířka."},
+  {q: "Podíl pacientů čekajících nejvýše 15 minut (odhad)", options: ["0,25", "0,50", "0,75"], correct: 1, why: "0,25 a polovina z 0,50."},
+  {q: "Horní kvartil čekání", options: ["15", "20", "30"], correct: 1, why: "Na 20 minutách je nasčítáno právě 0,75."},
+  {q: "Kde distribuční funkce z tříd stoupá nejstrměji?", options: ["ve třídě 10–20", "ve třídě 20–40", "všude stejně"], correct: 0, why: "Tam je histogram nejvyšší."},
+  {q: "Součet ploch všech sloupců histogramu s hustotou je", options: ["20", "1", "40"], correct: 1, why: "Plochy jsou relativní četnosti."},
+  {q: "Sturgesovo pravidlo pro 128 měření doporučí tříd", options: ["7", "8", "12"], correct: 1, why: "1 + log₂ 128 = 1 + 7."},
+  {q: "Čekání čtyř pacientů z třídy 0–10 minut nahradí zástupce. Odhad jejich celkového čekání je", options: ["10 minut", "20 minut", "40 minut"], correct: 1, why: "Zástupce 5 krát četnost 4."},
+  {q: "Přenesení dat na střed třídy je kolmý průmět na přímku jedniček?", options: ["ano, vždy", "jen když se průměr dat rovná středu třídy", "ne, nikdy"], correct: 1, why: "Kolmý průmět vede vždy do průměru."},
+  {q: "Kde se distribuční funkce odhadnutá z tabulky přesně shoduje se skutečnou?", options: ["na mezích tříd", "ve středech tříd", "nikde"], correct: 0, why: "Počty pozorování do meze tabulka zná přesně."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| třídy | úseky hodnot, jejichž pozorování počítáme dohromady |
+| hustota | v histogramu je podíl pozorování plocha, výška je hustota |
+| distribuční funkce | nasčítaná plocha pod hustotou, její sklon je výška hustoty |
+| počet tříd | pravidla jsou jen doporučení, tvar histogramu na nich výrazně závisí |
+| zástupce a četnost | třídu zastupuje její střed, počítá se součet součinů dělený počtem |
+| odhady z tříd | medián i průměr z tříd jsou přibližné |
+| geometricky | zástupce je nekolmý průmět na přímku jedniček, z mnoha čísel zbude jedno za třídu |
+:::
+
+## Reference
+
+Původní články a přehledy, o které se text o počtu tříd opírá.
+
+- Sturges, H. A. (1926). The choice of a class interval. *Journal of the American Statistical Association*, 21, 65–66.
+- Scott, D. W. (1979). On optimal and data-based histograms. *Biometrika*, 66, 605–610.
+- Freedman, D., Diaconis, P. (1981). On the histogram as a density estimator: L₂ theory. *Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete*, 57, 453–476.
+- Hyndman, R. J. (1995). [The problem with Sturges' rule for constructing histograms](https://robjhyndman.com/papers/sturges.pdf).

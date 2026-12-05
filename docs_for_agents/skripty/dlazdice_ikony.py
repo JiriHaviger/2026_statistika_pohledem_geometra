@@ -121,3 +121,28 @@ IKONY.update({
     "cast-regrese": IKONY["prst-08-dve-veliciny"],
     "cast-vicerozmerne": IKONY["mat-08-vlastni-vektory"],
 })
+
+# ---- popisná statistika ----
+_schody = "M10 48 H28 V38 H46 V26 H64 V18 H82 V10 H110"
+IKONY.update({
+    "dskr-01-tabulka-cetnosti": IKONY["cast-popisna"],
+    "dskr-02-distribucni-funkce": osy() + cara(_schody, "i-a"),
+    "dskr-03-kvantily":
+        '<line class="i-l" x1="14" y1="28" x2="36" y2="28"/><line class="i-l" x1="76" y1="28" x2="92" y2="28"/>'
+        '<rect class="i-l" x="36" y="14" width="40" height="28"/><line class="i-l" x1="52" y1="14" x2="52" y2="42"/>' + bod(108, 28, "i-af", 3),
+    "dskr-04-tridy-histogram":
+        osy() + '<path class="i-m" d="M14 48 H30 V34 H46 V14 H62 V24 H78 V38 H106 V48"/>' + cara("M14 48 L30 42 L46 28 L62 18 L78 12 L106 8", "i-a"),
+    "dskr-05-prumer":
+        '<line class="i-l" x1="10" y1="28" x2="110" y2="28"/>' + bod(24, 21) + bod(36, 21) + bod(46, 21) + bod(98, 21)
+        + '<polygon class="i-a i-af2" points="51,30 43,46 59,46"/>',
+    "dskr-06-rozptyl":
+        cara("M24 48 L96 12", "i-m") + sip(24, 48, 76, 22, "i-m") + sip(76, 22, 67, 4, "i-a") + sip(24, 48, 67, 4, "i-l")
+        + cara("M69.7 25.1 L66.6 18.8 L72.9 15.7", "i-m"),
+    "dskr-07-prepocty":
+        cara("M8 46 C22 46 26 16 34 16 S46 46 60 46", "i-m") + cara("M50 46 C70 46 74 16 84 16 S98 46 114 46", "i-l") + sip(36, 8, 80, 8, "i-a"),
+    "dskr-08-tvar": cara("M10 48 C20 48 22 8 34 8 C50 8 52 42 110 46", "i-a") + '<line class="i-m" x1="8" y1="48" x2="112" y2="48"/>',
+    "dskr-09-dva-soubory":
+        osy() + cara("M14 48 H34 V36 H54 V22 H74 V12 H108", "i-l") + cara("M14 48 H26 V28 H62 V24 H86 V12 H108", "i-a"),
+    "dskr-10-rozklad-rozptylu":
+        '<polygon class="i-l" points="24,46 96,46 96,10"/><path class="i-m" d="M88 46 V38 H96"/><line class="i-a" x1="24" y1="46" x2="96" y2="10"/>',
+})

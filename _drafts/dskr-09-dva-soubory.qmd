@@ -1,0 +1,172 @@
+---
+title: "Dvě třídy, dvě křivky: jak se liší rozdělení"
+description: "Vzdálenost mezi dvěma soubory: největší mezera a plocha mezi schody."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Dvě seminární skupiny psaly stejný krátký test za nejvýše pět bodů. Obě mají medián 3 a průměry se liší jen o dvě desetiny: 3,0 a 2,8. Psaly tedy stejně? Stačí se podívat na tabulky a je vidět, že ne.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {tabulkaCetnosti, tabulka, rozbalit, prumer, ecdfMarks, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+
+skupinaA_d09 = [0, 2, 4, 8, 4, 2].map((n, x) => ({x, n}))
+skupinaB_d09 = [2, 4, 3, 2, 5, 4].map((n, x) => ({x, n}))
+```
+
+## Dvě tabulky vedle sebe
+
+V každé skupině je dvacet studentů. Skupina A se drží uprostřed, skupina B je rozdělená na slabší a velmi dobré. Porovnávat se vyplatí [kumulativní relativní četnosti](dskr-02-distribucni-funkce.qmd), protože nezávisí na velikosti skupin.
+
+```{ojs}
+//| classes: rez-160
+{
+  const a = tabulkaCetnosti(skupinaA_d09), b = tabulkaCetnosti(skupinaB_d09);
+  return tabulka(["body", "A: n", "B: n", "F v A", "F v B", "rozdíl F"],
+    a.map((r, i) => [r.x, r.n, b[i].n, cz(r.F, 2), cz(b[i].F, 2), cz(r.F - b[i].F, 2)]));
+}
+```
+
+## Dvě křivky v jednom obrázku
+
+Leží-li jedny schody všude pod druhými, má jejich skupina u každé hranice méně slabých výsledků a je celkově lepší. Zde se schody **kříží**: v dolní části má skupina B slabých výsledků víc, v horní má víc výborných. Žádná není prostě lepší a jediné číslo to neřekne.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré schody patří skupině A, šedé skupině B. Oranžová svislá úsečka je rozdíl obou funkcí v místě zvoleném posuvníkem. Projděte všechny hodnoty a najděte největší mezeru.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof x_d09 = Inputs.range([0, 4.9], {step: 0.1, value: 3.5, label: "místo x"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const F = (radky, x) => tabulkaCetnosti(radky).filter((r) => r.x <= x).reduce((s, r) => s + r.p, 0);
+  const a = F(skupinaA_d09, x_d09), b = F(skupinaB_d09, x_d09);
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [-0.5, 6], label: "body x", ticks: 7}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      ...ecdfMarks(Plot, skupinaB_d09, {barva: C.context, pozadi: C.bg, od: -0.5, po: 6}),
+      ...ecdfMarks(Plot, skupinaA_d09, {barva: C.primary, pozadi: C.bg, od: -0.5, po: 6}),
+      Plot.link([0], {x1: x_d09, x2: x_d09, y1: a, y2: b, stroke: C.accent, strokeWidth: 5})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">F v A = ${cz(a, 2)}, F v B = ${cz(b, 2)}, velikost mezery <b>${cz(Math.abs(a - b), 2)}</b></div>`;
+}
+```
+
+## Geometrický pohled: tři vzdálenosti
+
+Tabulky četností jsou vektory, a proto se mezi nimi dá měřit [vzdálenost](../00-matematika/mat-10-normy-metriky.qmd). Nabízí se několik způsobů a každý si všímá něčeho jiného.
+
+- **Největší mezera** mezi schody, zde $0{,}20$. Říká, u které hranice se skupiny v podílech liší nejvíce. Jmenuje se podle Kolmogorova.
+- **Plocha mezi schody**, zde $0{,}70$. Má jednotku bodů a lze ji číst jako nejmenší průměrný posun výsledků, kterým by se z jedné tabulky udělala druhá. Nazývá se Wassersteinova vzdálenost.
+- **Polovina součtu rozdílů relativních četností**, zde $0{,}35$. Je to podíl studentů, které by bylo nutné přemístit do jiného řádku, bez ohledu na to, jak daleko.
+
+První dvě se počítají z distribučních funkcí a vnímají pořadí hodnot, třetí z četností a pořadí nevnímá. Podobné měření vzdáleností mezi celými rozděleními rozebírá [kapitola o vzdálenosti rozdělení](../00-matematika/mat-12-vzdalenost-rozdeleni.qmd).
+
+Obecnou rodinu vzdáleností, do které patří jak součet rozdílů, tak největší rozdíl, popsal německý matematik [Hermann Minkowski (1864–1909)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/minkowski.jpg)
+
+**Hermann Minkowski**
+*1864 – 1909, Göttingen*
+
+Německý matematik. Studoval geometrie s různými způsoby měření vzdálenosti, po něm se jmenuje celá rodina metrik.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Skupina A zůstává, skupinu B vytvoříte posunem všech jejích výsledků o zvolený počet bodů. Posun nula znamená totožné skupiny. Sledujte, jak plocha mezi schody roste přesně s posunem, kdežto největší mezera se brzy zastaví na jedničce.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof posun_d09 = Inputs.range([0, 6], {step: 1, value: 1, label: "posun kopie A"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const B = skupinaA_d09.map((r) => ({x: r.x + posun_d09, n: r.n})).filter((r) => r.n > 0), A = skupinaA_d09.filter((r) => r.n > 0);
+  const F = (radky, x) => tabulkaCetnosti(radky).filter((r) => r.x <= x).reduce((s, r) => s + r.p, 0);
+  const mrizka = d3.range(0, 12);
+  const pruhy = mrizka.map((x) => ({x1: x, x2: x + 1, a: F(A, x), b: F(B, x)}));
+  const plocha = d3.sum(pruhy, (p) => Math.abs(p.a - p.b)), mezera = d3.max(pruhy, (p) => Math.abs(p.a - p.b));
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [0, 12], label: "body x"}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      Plot.rect(pruhy, {x1: "x1", x2: "x2", y1: "a", y2: "b", fill: C.accent, fillOpacity: 0.3}),
+      ...ecdfMarks(Plot, B, {barva: C.context, pozadi: C.bg, od: 0, po: 12}),
+      ...ecdfMarks(Plot, A, {barva: C.primary, pozadi: C.bg, od: 0, po: 12})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">plocha mezi schody <b>${cz(plocha, 2)}</b>, největší mezera <b>${cz(mezera, 2)}</b></div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Dvě rozdělení porovnávejte celá, ne jen jejich průměry. Největší mezera mezi distribučními funkcemi je rozdíl v podílech, plocha mezi nimi rozdíl v jednotkách dat.
+:::
+
+::: {.callout-warning}
+## Pozor: mezera sama nic nedokazuje
+Popsali jsme, jak se liší tyto dvě skupiny studentů. Zda by podobný rozdíl mohl vzniknout jen náhodou, je otázka pro inferenční statistiku.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Spočítejte obě kumulativní relativní četnosti do sloupců vedle sebe a přidejte sloupec `ABS` jejich rozdílu. Největší mezeru dá `MAX`, plochu `SOUČIN.SKALÁRNÍ` rozdílů se šířkami úseků.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Dvě ordinace sledovaly čekání v minutách. U hranice 10 minut je distribuční funkce v ordinaci A rovna 0,3 a v ordinaci B 0,6."},
+  {q: "Kde čeká víc pacientů déle než 10 minut?", options: ["v ordinaci A", "v ordinaci B", "stejně"], correct: 0, why: "V A čeká déle 70 %, v B 40 %."},
+  {q: "Mezera mezi funkcemi u této hranice", options: ["0,3", "0,9", "10"], correct: 0, why: "0,6 − 0,3."},
+  {q: "V ordinaci C čeká každý přesně o 2 minuty déle než odpovídající pacient v A. Plocha mezi distribučními funkcemi je", options: ["2 minuty", "0,2", "1"], correct: 0, why: "Posun celé funkce o 2 vytvoří plochu 2 krát výška 1."},
+  {q: "Dva soubory mají stejný průměr. Jejich distribuční funkce", options: ["musí být stejné", "se mohou lišit", "se nemohou křížit"], correct: 1, why: "Stejný průměr mohou mít velmi rozdílné tvary."},
+  {q: "Která vzdálenost nevnímá pořadí hodnot?", options: ["plocha mezi schody", "polovina součtu rozdílů relativních četností", "největší mezera distribučních funkcí"], correct: 1, why: "Počítá se z jednotlivých řádků, nezáleží na tom, jak jsou od sebe daleko."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| porovnání | dvě distribuční funkce v jednom obrázku |
+| křížení | žádná skupina není lepší u všech hranic |
+| největší mezera | největší rozdíl podílů |
+| plocha mezi schody | rozdíl v jednotkách dat |
+| geometricky | různé vzdálenosti mezi vektory si všímají různých věcí |
+:::

@@ -1,0 +1,192 @@
+---
+title: "Jak daleko od středu: rozptyl a směrodatná odchylka"
+description: "Rozptýlení dat je délka vektoru odchylek."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Dvě pekárny pečou housky o průměrné hmotnosti 60 gramů. V jedné váží skoro všechny 59 až 61 gramů, ve druhé od 50 do 70. Průměr je stejný, a přesto byste si nevybrali náhodně. Potřebujeme druhé číslo: jak daleko hodnoty od středu typicky jsou.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {spreadScenes, spreadDraw} from "../assets/scene-dskr.js"
+import {vozidla, cetnosti, tabulkaCetnosti, tabulka, prumer, rozptyl} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Proč nestačí sčítat odchylky
+
+[Odchylka]{.highlight-term} je rozdíl hodnoty a [průměru](dskr-05-prumer.qmd), $e=y-\bar y$. Sečíst odchylky nemá smysl, protože kladné a záporné se vždy přesně vyruší. Řešením je každou odchylku nejdřív umocnit na druhou. [Rozptyl]{.highlight-term} je průměr těchto druhých mocnin a [směrodatná odchylka]{.highlight-term} je jeho odmocnina, takže má zase stejné jednotky jako data.
+
+$$\sigma^2=\sum_j e_j^2\,p_j,\qquad e_j=y_j-\bar y$$
+
+Z tabulky četností se počítá po sloupcích: odchylka, její druhá mocnina a váha podle relativní četnosti.
+
+```{ojs}
+//| classes: rez-240
+{
+  const t = tabulkaCetnosti(cetnosti(vozidla)), m = prumer(vozidla);
+  return tabulka(["y", "p", "e = y − ȳ", "e²", "e² · p"],
+    t.map((r) => [r.x, cz(r.p, 1), cz(r.x - m, 1), cz((r.x - m) ** 2, 2), cz((r.x - m) ** 2 * r.p, 3)])
+      .concat([["celkem", cz(1, 1), "", "", cz(rozptyl(vozidla), 2)]]));
+}
+```
+
+Rozptyl počtu vozidel je $8{,}89$ a směrodatná odchylka přibližně $2{,}98$ vozidla. Domácnost s jedenácti vozidly sama dodává do součtu $4{,}76$, tedy více než polovinu.
+
+Průměrování druhých mocnin má dlouhou tradici. Německý matematik [Carl Friedrich Gauss (1777–1855)]{.smallcaps} v roce 1821 popisoval přesnost měření „střední chybou“, odmocninou z průměru druhých mocnin chyb.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/gauss.jpg)
+
+**Carl Friedrich Gauss**
+*1777 – 1855, Göttingen*
+
+Německý matematik, astronom a geodet. Přesnost měření popisoval odmocninou z průměru druhých mocnin chyb.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Geometrický pohled: rozptyl v Pythagorově větě
+
+Všechny hodnoty dohromady jsou jeden vektor $\mathbf y$. Jeho kolmý průmět na přímku vektoru jedniček $\mathbf 1$ je [průměrná část](dskr-05-prumer.qmd) $\bar y\cdot\mathbf 1$ a zbytek je vektor odchylek $\mathbf e=\mathbf y-\bar y\cdot\mathbf 1$. Obě části jsou na sebe kolmé, takže pro jejich [délky](../00-matematika/mat-04-delka-skalarni-soucin-uhel.qmd) platí Pythagorova věta. Rozptyl je v ní jedním ze členů:
+
+$$\|\mathbf y\|^2=\|\bar y\cdot\mathbf 1\|^2+\|\mathbf e\|^2=n\,\bar y^2+n\,\sigma^2$$
+
+Ukázka začíná u dvou hodnot, kde je vidět celý obrázek, a končí u tří.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrý vektor jsou data $\mathbf y$, krátký tmavý vektor $\mathbf 1$, šedý vektor průměrná část a oranžový vektor odchylky $\mathbf e$. V dalších krocích se $\mathbf e$ přenese do počátku a data se začnou měnit. Sledujte, kam se oranžový vektor může dostat a kam nikdy.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: spreadScenes, draw: spreadDraw, invalidation})
+```
+
+Směrodatná odchylka je tedy délka vektoru odchylek přepočtená na jednu hodnotu, $\sigma=\|\mathbf e\|/\sqrt n$. Malé rozptýlení znamená krátký vektor $\mathbf e$, nulové rozptýlení vektor nulové délky. Po vydělení Pythagorovy věty počtem hodnot navíc vyjde pohodlný výpočet: **rozptyl je průměr druhých mocnin hodnot minus druhá mocnina průměru**.
+
+::: {.callout-note .priklad}
+## Příklad: dvě cesty k témuž
+Hodnoty $2$, $4$, $9$ mají průměr $5$. Z odchylek $-3$, $-1$, $4$ vyjde rozptyl $(9+1+16)/3\doteq 8{,}67$. Druhá cesta: průměr druhých mocnin je $(4+16+81)/3\doteq 33{,}67$ a po odečtení $5^2=25$ zbude opět $8{,}67$.
+:::
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Rozptyl je průměr druhých mocnin odchylek od průměru, geometricky $\|\mathbf e\|^2/n$. Směrodatná odchylka je jeho odmocnina a má jednotky dat.
+:::
+
+## O rozměr méně
+
+Odchylky se sečtou vždy na nulu, tedy $\mathbf 1^{\mathsf T}\mathbf e=0$. Přenesený do počátku proto vektor $\mathbf e$ nemůže mířit kamkoli: musí být kolmý k vektoru jedniček. U dvou hodnot mu zbývá jedna přímka, u tří jedna rovina, u $n$ hodnot podprostor o $n-1$ rozměrech. Znáte-li devět odchylek z deseti, desátá je daná.
+
+::: {.callout-note}
+## Jak číst ukázku
+Posuvníky nastavují dvě hodnoty. Modrý vektor je $\mathbf y$, šedý $\bar y\cdot\mathbf 1$, oranžový vektor odchylek je nakreslen dvakrát: čárkovaně u dat a plně přenesený do počátku. Zkuste jakékoli nastavení a hledejte takové, při kterém oranžový vektor opustí čárkovanou kolmou přímku.
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof y1_d06 = Inputs.range([0, 10], {step: 0.5, value: 9, label: "y₁"})
+viewof y2_d06 = Inputs.range([0, 10], {step: 0.5, value: 3, label: "y₂"})
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const y = [y1_d06, y2_d06], m = prumer(y), e = y.map((v) => v - m), q = e[0] * e[0] + e[1] * e[1];
+  const side = Math.min(width, 430), nonzero = q > 1e-9;
+  const arrowMark = (x1, y1, x2, y2, stroke, strokeWidth, more = {}) =>
+    Math.hypot(x2 - x1, y2 - y1) > 0.05 ? Plot.arrow([0], {x1: () => x1, y1: () => y1, x2: () => x2, y2: () => y2, stroke, strokeWidth, headLength: 9, ...more}) : null;
+  const label = (x, y, s, fill, more = {}) => Plot.text([s], {x: () => x, y: () => y, text: (d) => d, fill, fontSize: 15, ...more});
+  const plot = Plot.plot({
+    width: side, height: side, style: plotStyle, marginLeft: 36, marginBottom: 36,
+    x: {domain: [-6, 11], label: "1. složka"}, y: {domain: [-6, 11], label: "2. složka"},
+    marks: [
+      Plot.ruleX([0], {stroke: C.contextLight}), Plot.ruleY([0], {stroke: C.contextLight}),
+      Plot.line([[-5.5, -5.5], [10.5, 10.5]], {stroke: C.contextLight, strokeWidth: 2}),
+      Plot.line([[-5.5, 5.5], [5.5, -5.5]], {stroke: C.accent, strokeDasharray: "6,5", strokeOpacity: 0.8}),
+      label(10.4, 9.3, "c · 1", C.context, {textAnchor: "start", dx: -8, dy: 14}),
+      label(-5.5, 6.1, "e₁ + e₂ = 0", C.accent, {textAnchor: "start"}),
+      arrowMark(0, 0, m, m, C.context, 4),
+      arrowMark(0, 0, y[0], y[1], C.primary, 3.5),
+      arrowMark(m, m, y[0], y[1], C.accent, 2.5, {strokeDasharray: "5,4"}),
+      arrowMark(0, 0, e[0], e[1], C.accent, 4),
+      arrowMark(0, 0, 1, 1, C.text, 3),
+      Plot.dot([0], {x: () => e[0], y: () => e[1], r: 5, fill: C.accent}),
+      label(y[0], y[1], "y", C.primary, {dx: 12, dy: -8}),
+      label(1, 1, "1", C.text, {dx: -10, dy: -8}),
+      nonzero ? label(e[0], e[1], "e", C.accent, {dx: 12, dy: -10}) : null
+    ]
+  });
+  const soucet = cz(Math.abs(e[0] + e[1]) < 1e-9 ? 0 : e[0] + e[1], 2);
+  return html`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;min-height:430px">${plot}<div style="font-size:15px;min-width:190px">
+    <div style="display:flex;gap:10px;align-items:center">y = ${vec(y, 1)}</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px">e = ${vec(e, 2)}</div>
+    <div style="margin-top:10px">ȳ = ${cz(m, 2)}<br>e₁ + e₂ = <b>${soucet}</b><br>‖e‖² = ${cz(q, 2)}<br>σ² = ‖e‖² / 2 = <b>${cz(q / 2, 2)}</b></div></div></div>`;
+}
+```
+
+Počet rozměrů, ve kterých se odchylky mohou pohybovat, má praktický důsledek. Někdy se $\|\mathbf e\|^2$ nedělí počtem hodnot $n$, ale počtem volných směrů $n-1$. Dělení $n$ popisuje rozptyl **souboru, který máte před sebou**. Dělení $n-1$ se používá, když se z výběru usuzuje na větší celek, a jeho důvody patří do inferenční statistiky.
+
+::: {.callout-warning}
+## Pozor: směrodatné odchylky se nesčítají
+U nekorelovaných veličin se sčítají rozptyly. Směrodatné odchylky se skládají jako odvěsny do přepony: z $3$ a $4$ vyjde $5$, ne $7$.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+`VAR.P` a `SMODCH.P` dělí počtem hodnot (soubor před vámi), `VAR.S` a `SMODCH.VÝBĚR.S` dělí o jedna méně.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Tři brigádníci odpracovali za týden 2, 4 a 9 směn (hodnoty považujte za celý soubor)."},
+  {q: "Rozptyl (dělení počtem hodnot)", options: ["8,67", "13", "26"], correct: 0, why: "(9 + 1 + 16) / 3."},
+  {q: "Pro tytéž brigádníky je ‖e‖² rovno", options: ["26", "101", "0"], correct: 0, why: "e = (−3; −1; 4), 9 + 1 + 16."},
+  {q: "Kolik volných směrů má vektor tří odchylek?", options: ["3", "2", "1"], correct: 1, why: "Součet odchylek je nula."},
+  {q: "Všichni odpracují o 1 směnu víc. Rozptyl", options: ["vzroste o 1", "se nezmění", "se zdvojnásobí"], correct: 1, why: "Odchylky od nového průměru jsou stejné."},
+  {zadani: "Polovina housek váží 58 g a polovina 62 g."},
+  {q: "Směrodatná odchylka hmotnosti", options: ["2 g", "4 g", "60 g"], correct: 0, why: "Každá houska je od průměru 60 g vzdálena 2 g."},
+  {q: "Průměr druhých mocnin hodnot je 29 a průměr 5. Rozptyl je", options: ["24", "4", "54"], correct: 1, why: "29 − 25."},
+  {zadani: "Dva studenti měli z testu 9 a 3 body."},
+  {q: "Vektor odchylek e je", options: ["(3; −3)", "(3; 3)", "(9; 3)"], correct: 0, why: "Průměr je 6, odchylky 3 a −3 se sečtou na nulu."},
+  {q: "Rozptyl nula znamená, že", options: ["průměr je nula", "všechny hodnoty jsou stejné", "data jsou souměrná"], correct: 1, why: "Vektor odchylek má nulovou délku."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| rozptyl | průměr druhých mocnin odchylek od průměru |
+| směrodatná odchylka | odmocnina z rozptylu, ve stejných jednotkách jako data |
+| výpočet z tabulky | druhé mocniny odchylek vážené relativními četnostmi |
+| geometricky | $\mathbf e$ je jedna odvěsna Pythagorovy věty, druhou je průměrná část |
+| zkrácený výpočet | průměr druhých mocnin hodnot minus druhá mocnina průměru |
+| počet rozměrů | $\mathbf e$ je vždy kolmý k vektoru jedniček, má o jeden rozměr méně než data |
+:::

@@ -1,0 +1,231 @@
+---
+title: "Těžiště tabulky: průměr"
+description: "Průměr jako rovnovážný bod a jako kolmý průmět dat."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Deset domácností má dohromady 41 vozidel. Kdyby se rozdělila rovným dílem, připadlo by na každou 4,1. Nikdo takový počet nemá, a přesto je to nejpoužívanější číslo ve statistice. Co přesně říká a proč právě ono?
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {meanScenes, meanDraw} from "../assets/scene-dskr.js"
+import {vozidla, cetnosti, tabulkaCetnosti, tabulka, kvantil, prumer, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Ze seznamu a z tabulky
+
+[Aritmetický průměr]{.highlight-term} $\bar y$ je součet všech hodnot $y_1,\dots,y_n$ dělený jejich počtem $n$. Máme-li místo seznamu [tabulku četností](dskr-01-tabulka-cetnosti.qmd), nemusíme stejnou hodnotu přičítat opakovaně: vynásobíme ji četností. Po vydělení celkovým počtem vyjde, že každá hodnota se násobí svou **relativní četností** a výsledky se sečtou. Takovému součtu se říká [vážený průměr]{.highlight-term}.
+
+$$\bar y=\sum_j y_j\,p_j$$
+
+```{ojs}
+//| classes: rez-240
+{
+  const t = tabulkaCetnosti(cetnosti(vozidla));
+  return tabulka(["vozidel y", "četnost n", "relativní p", "příspěvek y · p"],
+    t.map((r) => [r.x, r.n, cz(r.p, 1), cz(r.x * r.p, 1)]).concat([["celkem", 10, cz(1, 1), cz(prumer(vozidla), 1)]]));
+}
+```
+
+U dat ve [třídách](dskr-04-tridy-histogram.qmd) se za hodnotu bere střed třídy. U doby dojíždění tak vyjde průměr $32{,}1$ minuty, což je jen odhad toho, co by dala původní měření.
+
+## Těžiště
+
+Představte si osu jako prkno a na každé hodnotě závaží o hmotnosti rovné četnosti. Prkno bude vodorovně, když ho podepřete v průměru. Závaží daleko od podpěry působí na dlouhé páce, a proto jediná velká hodnota průměr znatelně posune. [Mediánu](dskr-03-kvantily.qmd) na vzdálenosti nezáleží.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedé a modré kruhy jsou domácnosti vlevo a vpravo od průměru, jejich plocha odpovídá počtu. Oranžový trojúhelník je podpěra v průměru, svislá čárkovaná čára medián. Posuňte největší hodnotu ke třiceti a porovnejte, co se stane s oběma.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof max_d05 = Inputs.range([5, 30], {step: 1, value: 11, label: "největší hodnota"})
+```
+
+```{ojs}
+//| classes: rez-220
+{
+  const d = vozidla.slice(0, 9).concat([max_d05]), m = prumer(d), med = kvantil(d, 0.5);
+  const plot = Plot.plot({
+    width, height: 190, style: plotStyle, x: {domain: [0, 31], label: "počet vozidel"}, y: {domain: [0, 1], axis: null},
+    marks: [
+      Plot.ruleY([0.5], {stroke: C.context, strokeWidth: 3}),
+      Plot.dot(cetnosti(d), {x: "x", y: () => 0.68, r: (r) => 7 * Math.sqrt(r.n), fill: (r) => (r.x > m ? C.primary : C.context)}),
+      Plot.ruleX([med], {stroke: C.text, strokeDasharray: "4,4"}),
+      Plot.dot([m], {x: (v) => v, y: () => 0.33, symbol: "triangle", r: 13, fill: C.accent})
+    ]
+  });
+  const vlevo = d3.sum(d.filter((v) => v < m), (v) => m - v), vpravo = d3.sum(d.filter((v) => v > m), (v) => v - m);
+  return html`${plot}<div style="font-size:15px;min-height:3.2em">průměr <b>${cz(m, 1)}</b>, medián ${med}. Součet vzdáleností od průměru vlevo ${cz(vlevo, 1)}, vpravo ${cz(vpravo, 1)}: páky jsou v rovnováze.</div>`;
+}
+```
+
+## Nejmenší vzdálenost: hledání minima
+
+Na průměr se dá přijít i bez páky. Hledejme jediné číslo $c$, které deset hodnot nahradí co nejlépe. Odchylky od něj tvoří vektor $\mathbf e=\mathbf y-c\cdot\mathbf 1$ a jeho délka umocněná na druhou, $\|\mathbf e\|^2$, závisí na $c$ jako kvadratická funkce. Její graf je parabola s jediným nejnižším bodem.
+
+Podobně uvažoval francouzský matematik [Adrien-Marie Legendre (1752–1833)]{.smallcaps}, který v roce 1805 uveřejnil metodu nejmenších čtverců: za nejlepší hodnotu vzít tu, u které je součet druhých mocnin odchylek nejmenší. Pro jediné číslo je to právě průměr.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/legendre.jpg)
+
+**Adrien-Marie Legendre**
+*1752 – 1833, Paříž*
+
+Francouzský matematik. V roce 1805 uveřejnil v práci o určování drah komet postup, který hledá nejmenší součet druhých mocnin odchylek.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+Stejným způsobem se v kapitole o [kvantilech](dskr-03-kvantily.qmd) hledá medián. Tam se sčítají vzdálenosti po složkách a vyjde lomená čára, tady druhé mocniny a vyjde hladká křivka.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá parabola udává pro každé $c$ hodnotu $\|\mathbf y-c\cdot\mathbf 1\|^2$, oranžový bod je zvolené $c$. Vpravo jsou vektory: data, vektor ze samých $c$, odchylky a jejich druhé mocniny. Posouvejte $c$ a sledujte součty pod sloupci: kde je křivka nejníž, tam se odchylky sečtou na nulu.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof c_d05 = Inputs.range([0, 9], {step: 0.1, value: 7, label: "hodnota c"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const S = (c) => d3.sum(vozidla, (v) => (v - c) ** 2), m = prumer(vozidla);
+  const e = vozidla.map((v) => v - c_d05), soucet = Math.abs(d3.sum(e)) < 1e-9 ? 0 : d3.sum(e);
+  const vedle = width >= 640;   // na užším displeji půjdou vektory pod graf
+  const plot = Plot.plot({
+    width: vedle ? width - 340 : width, height: 300, style: plotStyle, marginLeft: 44,
+    x: {domain: [0, 9], label: "c", tickFormat: osa}, y: {domain: [0, 340], label: "‖y − c · 1‖²", grid: true},
+    marks: [
+      Plot.line(d3.range(0, 9.01, 0.05), {x: (c) => c, y: S, stroke: C.primary, strokeWidth: 3}),
+      Plot.ruleX([m], {stroke: C.context, strokeDasharray: "4,4"}),
+      Plot.dot(vozidla, {x: (v) => Math.min(v, 9), y: () => 0, r: 4, fill: C.context, filter: (v) => v <= 9}),
+      Plot.dot([c_d05], {x: (c) => c, y: S, r: 7, fill: C.accent})
+    ]
+  });
+  const sloupec = (nadpis, hodnoty, d, barva, pata) => html`<div style="text-align:center;color:${barva}"><div style="margin-bottom:6px;white-space:nowrap">${nadpis}</div>${vec(hodnoty, d)}<div style="margin-top:6px;white-space:nowrap;min-height:1.5em">${pata}</div></div>`;
+  const vektory = html`<div style="display:flex;gap:10px;align-items:flex-start;font-size:13px">
+    ${sloupec("y", vozidla, 0, C.text, "")}
+    ${sloupec("c · 1", vozidla.map(() => c_d05), 1, C.accent, "")}
+    ${sloupec("e = y − c · 1", e, 1, C.text, html`Σ = <b>${cz(soucet, 1)}</b>`)}
+    ${sloupec("e²", e.map((v) => v * v), 2, C.text, html`‖e‖² = <b>${cz(S(c_d05), 1)}</b>`)}
+  </div>`;
+  return html`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">${plot}${vektory}</div>
+    <div style="font-size:15px;min-height:3.2em">‖e‖² = ${cz(S(m), 1)} + 10 · (c − ${cz(m, 1)})² = ${cz(S(m), 1)} + ${cz(10 * (c_d05 - m) ** 2, 1)}. Nejmenší hodnota je pro c = ȳ = ${cz(m, 1)}.</div>`;
+}
+```
+
+Zápis pod grafem je znovu Pythagorova věta. K nejmenší možné hodnotě se přičítá jen to, o kolik se $c$ minulo s průměrem, a to s váhou počtu hodnot.
+
+## Geometrický pohled: průměr je kolmý průmět
+
+Deset hodnot je jeden vektor $\mathbf y$ s deseti složkami. Nahradit je jediným číslem $c$ znamená najít vektor $c\cdot\mathbf 1$, kde $\mathbf 1$ je vektor ze samých jedniček. Všechny takové vektory leží na jedné přímce. Nejbližší bod této přímky k datům je [kolmý průmět](../00-matematika/mat-05-kolmost-prumet-na-primku.qmd) $\bar y\cdot\mathbf 1$. Rozdíl $\mathbf e=\mathbf y-\bar y\cdot\mathbf 1$ je vektor odchylek (písmeno $e$ z anglického *error*). Odchylky si ponechávají znaménko, bez absolutní hodnoty. Protože je $\mathbf e$ na přímku kolmý, platí Pythagorova věta:
+
+$$\|\mathbf y\|^2=\|\bar y\cdot\mathbf 1\|^2+\|\mathbf e\|^2$$
+
+Obrázek to ukazuje pro dvě domácnosti, kde je vidět celé.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrý vektor jsou data $\mathbf y$ dvou domácností, šedá přímka všechny násobky $c\cdot\mathbf 1$. Oranžový vektor $\bar y\cdot\mathbf 1$ je nejbližší bod přímky, čárkovaná úsečka vektor odchylek $\mathbf e$. Vpravo se vypisují vektory a jejich délky umocněné na druhou.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: meanScenes, draw: meanDraw, invalidation})
+```
+
+Kolmost vektoru $\mathbf e$ na vektor jedniček znamená, že jejich skalární součin je nula: $\mathbf 1^{\mathsf T}\mathbf e=\sum e_i=0$. **Součet odchylek je tedy nula**, a to je totéž jako rovnováha na páce.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Průměr je těžiště: odchylky od něj se sečtou na nulu. Vektor $\bar y\cdot\mathbf 1$ je zároveň nejbližší náhrada všech hodnot jediným číslem, protože délka $\|\mathbf e\|$ je pro něj nejmenší.
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Tři posuvníky jsou složky vektoru $\mathbf y$. Pod nimi je rozklad na $\bar y\cdot\mathbf 1$ a $\mathbf e$ a druhé mocniny délek všech tří vektorů. Zkuste nastavit tři stejná čísla: vektor $\mathbf e$ bude nulový. Součet odchylek je nula a Pythagorova věta platí při jakémkoli nastavení.
+:::
+
+```{ojs}
+//| classes: rez-slider-3 cols-2
+viewof h1_d05 = Inputs.range([0, 12], {step: 1, value: 2, label: "y₁"})
+viewof h2_d05 = Inputs.range([0, 12], {step: 1, value: 4, label: "y₂"})
+viewof h3_d05 = Inputs.range([0, 12], {step: 1, value: 9, label: "y₃"})
+```
+
+```{ojs}
+//| classes: rez-slider-3
+{
+  const y = [h1_d05, h2_d05, h3_d05], m = prumer(y), e = y.map((v) => v - m);
+  const norm2 = (v) => d3.sum(v, (a) => a * a);
+  const soucet = Math.abs(d3.sum(e)) < 1e-9 ? 0 : d3.sum(e);
+  return html`<div style="font-size:15px;min-height:9.5em"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">y = ${vec(y, 0)} = ȳ · 1 + e = ${vec([m, m, m], 2)} + ${vec(e, 2)}</div>
+    <div style="margin-top:8px">ȳ = ${cz(m, 2)}, Σ eᵢ = ${cz(soucet, 2)}<br>‖y‖² = <b>${cz(norm2(y), 2)}</b> = ‖ȳ · 1‖² + ‖e‖² = ${cz(3 * m * m, 2)} + ${cz(norm2(e), 2)}</div></div>`;
+}
+```
+
+::: {.callout-warning}
+## Pozor: průměr z pořadí
+Spokojenost na škále 1 až 10 je pořadí. Průměr $7{,}365$ se z ní spočítat dá, ale tváří se, že krok z 1 na 2 je stejný jako z 9 na 10. Pokud ho uvádíte, řekněte to a přidejte medián.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Průměr ze seznamu dá `PRŮMĚR`. Z tabulky četností použijte `SOUČIN.SKALÁRNÍ(hodnoty; četnosti)/SUMA(četnosti)`, název funkce přitom doslova říká, o jakou geometrii jde.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "V kavárně si během hodiny deset hostů objednalo kávu v těchto počtech.",
+   tabulka: [["počet káv x", "1", "2", "3"], ["počet hostů n", "6", "3", "1"]]},
+  {q: "Průměrný počet káv na hosta", options: ["2", "1,5", "1"], correct: 1, why: "(1·6 + 2·3 + 3·1) / 10 = 1,5."},
+  {q: "Součet odchylek všech deseti hostů od průměru", options: ["0", "5", "1,5"], correct: 0, why: "Odchylky jsou kolmé na vektor jedniček."},
+  {q: "Každý host si přiobjedná jednu kávu. Nový průměr", options: ["1,5", "2,5", "3"], correct: 1, why: "Posun všech hodnot posune i průměr."},
+  {zadani: "Doba přípravy objednávky: 40 % objednávek spadá do třídy 0–10 minut a 60 % do třídy 10–20 minut."},
+  {q: "Odhad průměrné doby ze středů tříd", options: ["10", "11", "12"], correct: 1, why: "5 · 0,4 + 15 · 0,6 = 11."},
+  {q: "Kolmým průmětem vektoru y = (2; 4; 9) na přímku vektoru 1 je", options: ["(5; 5; 5)", "(4; 4; 4)", "(15; 15; 15)"], correct: 0, why: "Složky se rovnají průměru 15 / 3 = 5."},
+  {q: "Pro tentýž vektor je ‖e‖² rovno", options: ["0", "26", "101"], correct: 1, why: "e = (−3; −1; 4), 9 + 1 + 16 = 26."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| průměr z tabulky | hodnoty vážené relativními četnostmi |
+| z tříd | za hodnotu se bere střed třídy, výsledek je přibližný |
+| těžiště | odchylky od průměru se sečtou na nulu |
+| nejmenší vzdálenost | $\|\mathbf y-c\cdot\mathbf 1\|^2$ je parabola s nejnižším bodem v $c=\bar y$ |
+| geometricky | $\bar y\cdot\mathbf 1$ je kolmý průmět dat na přímku vektoru jedniček |
+| rozklad | data = průměrná část + odchylky, obě části jsou na sebe kolmé |
+| citlivost | vzdálená hodnota průměr posune, medián skoro ne |
+:::

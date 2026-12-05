@@ -13,8 +13,7 @@ Starý název „Havi Notes“ se už nepoužívá.
 ### Struktura
 
 - `_quarto.yml` – seznam kapitol (`book.chapters`) a téma (`hag_custom.scss`).
-- `01-pravdepodobnost/` – kapitoly knihy (`*.qmd`). Deskriptivní statistika (dříve `02-statistika/`) je přechodně v `_drafts/`
-  (kapitoly `01-typy-promennych` až `05-analyza-rozptylu-geometricky`), neodpovídá nové struktuře a po dokončení pravděpodobnosti se přepíše.
+- `01-pravdepodobnost/` – kapitoly knihy (`*.qmd`).
   Kapitoly mají jednotnou YAML hlavičku (jen `title:`, bez nadpisu `#`). Společná nastavení složky jsou v `_metadata.yml`
   (u pravděpodobnosti `execute: echo: false`), takže se v buňkách nepíše `//| echo: false`.
   Úvod části (`01-pravdepodobnost/intro.qmd`, zapojený přes `part:` v `_quarto.yml`) je záměrně obecný, **nevyjmenovává kapitoly**
@@ -26,7 +25,7 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Rozcestníky s dlaždicemi: `index.qmd` (části knihy) a `intro.qmd` každé části (kapitoly) vkládají `_dlazdice.qmd`, které před renderem
   generuje `docs_for_agents/skripty/dlazdice.py` (`pre-render`). Soubory `_dlazdice.qmd` se ručně neupravují. Nová kapitola potřebuje
   `description:` (nebo větu v `POPISY` ve skriptu) a ikonu v `dlazdice_ikony.py`; nová část řádek v `CASTI`.
-- `_drafts/` – pracovní místo pro rozpracované texty (teď jen deskriptivní statistika `dskr-*`; rozepsané kapitoly pravděpodobnosti `prst-09`, `10a`, `13` až `17` leží v `01-pravdepodobnost/` mimo `_quarto.yml`) (Quarto složky začínající `_` nerenderuje).
+- `_drafts/` – pracovní místo pro rozpracované texty (deskriptivní (popisná) statistika: kapitoly `dskr-01` až `dskr-10` podle `dskr-struktura.md`, společná data a pomůcky v `assets/dskr.js` (včetně tlačítek `volba()` a popisků os `osa`), animace v `assets/scene-dskr.js`; původní texty v `_drafts/puvodni-dskr/`; rozepsané kapitoly pravděpodobnosti `prst-09`, `10a`, `13` až `17` leží v `01-pravdepodobnost/` mimo `_quarto.yml`) (Quarto složky začínající `_` nerenderuje).
 - `_archiv/` – odložený generátor kapitol (CrewAI), staré podklady a zálohy. Nepoužívá se, nečíst a neupravovat bez pokynu
   (Quarto složku s `_` nerenderuje). Kniha se píše a ladí přímo s Claudem.
 - `docs_for_agents/` – konvence pro Clauda (`animace-konvence.md`, `bloky-a-tmavy-rezim.md`, `pisani-kapitol.md`, `jhrules/README.md`),

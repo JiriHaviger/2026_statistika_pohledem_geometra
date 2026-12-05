@@ -1,0 +1,205 @@
+---
+title: "Obrácená otázka: kvantily, medián a krabicový graf"
+description: "Schody čtené pozpátku: která hodnota odděluje danou část souboru."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Nabízíte slevu čtvrtině nejméně spokojených zákazníků. Do jakého hodnocení se ještě počítají? Teď neznáme hodnotu a nehledáme podíl, ale naopak: podíl je dán a hledáme hodnotu. Je to stejná křivka čtená od svislé osy k vodorovné.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {vozidla, spokojenost, cetnosti, rozbalit, kvantil, prumer, ecdfMarks, volba, osa} from "../assets/dskr.js"
+import {vec} from "../assets/geomtex.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Kvantil z tabulky
+
+[Kvantil]{.highlight-term} pro podíl $p$ je první hodnota, u které [empirická distribuční funkce](dskr-02-distribucni-funkce.qmd) dosáhne alespoň $p$. V tabulce se tedy jde sloupcem kumulativních četností shora dolů a zastaví se na prvním řádku, kde číslo není menší než $p$. Některé kvantily mají vlastní jména: [medián]{.highlight-term} je kvantil pro polovinu, [dolní kvartil]{.highlight-term} pro čtvrtinu a [horní kvartil]{.highlight-term} pro tři čtvrtiny. Decily dělí soubor po desetinách a percentily po setinách.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré schody jsou empirická distribuční funkce. Oranžová čárkovaná čára vychází na svislé ose z podílu $p$, dojde ke schodům a spadne na hodnotu kvantilu. Měňte $p$ plynule: kvantil dlouho stojí a potom skočí. Přepněte na vozidla a sledujte, jak široké mezery vznikají u velkých hodnot.
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof soubor_d03 = volba(["spokojenost", "vozidla"], "soubor")
+viewof p_d03 = Inputs.range([0.01, 1], {step: 0.01, value: 0.25, label: "podíl p"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const radky = soubor_d03 === "spokojenost" ? spokojenost : cetnosti(vozidla);
+  const q = kvantil(rozbalit(radky), p_d03), po = 12;
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [0, po], label: "x", ticks: 12}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      ...ecdfMarks(Plot, radky, {barva: C.primary, pozadi: C.bg, od: 0, po}),
+      Plot.link([0], {x1: 0, x2: q, y1: p_d03, y2: p_d03, stroke: C.accent, strokeWidth: 2.5, strokeDasharray: "6,4"}),
+      Plot.link([0], {x1: q, x2: q, y1: p_d03, y2: 0, stroke: C.accent, strokeWidth: 2.5, strokeDasharray: "6,4"})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">kvantil pro p = ${cz(p_d03, 2)}: <b>${q}</b></div>`;
+}
+```
+
+::: {.callout-note .priklad}
+## Příklad: kvartily spokojenosti
+U 200 odpovědí je podíl hodnocení nejvýše 5 roven $0{,}175$ a nejvýše 6 roven $0{,}300$. Čtvrtina se překročí poprvé u šestky, **dolní kvartil je 6**. Medián je **8**, protože nejvýše 7 dalo jen $0{,}45$ zákazníků, nejvýše 8 už $0{,}65$. **Horní kvartil je 9** ($0{,}875$). Sleva pro nejméně spokojenou čtvrtinu se tedy dotkne hodnocení do šestky, a protože se hodnoty opakují, bude to ve skutečnosti 30 % zákazníků.
+:::
+
+::: {.callout-caution}
+## Upozornění: různé definice kvantilu
+Způsob popsaný výše vrací vždy hodnotu, která se v datech vyskytla. Programy často mezi sousedními hodnotami dopočítávají (interpolují) a výsledek se může mírně lišit. U vozidel vychází horní kvartil zde $5$, tabulkový procesor vrátí $4{,}75$. U velkých souborů jsou rozdíly zanedbatelné.
+:::
+
+## Krabice a vousy
+
+Pět čísel, tedy nejmenší hodnota, dolní kvartil, medián, horní kvartil a největší hodnota, dá o souboru dobrou představu. [Mezikvartilové rozpětí]{.highlight-term} je vzdálenost mezi kvartily, tedy šířka prostřední poloviny dat. Hodnota, která leží od bližšího kvartilu dál než jeden a půl tohoto rozpětí, se označuje jako [odlehlá]{.highlight-term}. Z toho všeho se skládá [krabicový graf]{.highlight-term}, který zpopularizoval americký statistik [John W. Tukey (1915–2000)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/tukey-boxplot.jpg){.light-content}
+
+![](../assets/portrety/tukey-boxplot-dark.jpg){.dark-content}
+
+**John W. Tukey**
+*1915 – 2000, USA*
+
+Americký statistik. Krabicový graf zpopularizoval v knize *Exploratory Data Analysis* (1977).
+<small>Portrét není dostupný pod volnou licencí</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedé body jsou deset domácností, modrá krabice sahá od dolního ke hornímu kvartilu, silná čára v ní je medián. Vousy vedou k nejvzdálenějším hodnotám, které ještě nejsou odlehlé, odlehlá hodnota je oranžová. Posuňte největší hodnotu: krabice se vůbec nepohne, ale průměr ve výpisu ano.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof max_d03 = Inputs.range([5, 30], {step: 1, value: 11, label: "největší hodnota"})
+```
+
+```{ojs}
+//| classes: rez-260
+{
+  const d = vozidla.slice(0, 9).concat([max_d03]);
+  const q1 = kvantil(d, 0.25), med = kvantil(d, 0.5), q3 = kvantil(d, 0.75), iqr = q3 - q1;
+  const dh = q1 - 1.5 * iqr, hh = q3 + 1.5 * iqr;
+  const uvnitr = d.filter((v) => v >= dh && v <= hh), venku = d.filter((v) => v < dh || v > hh);
+  const pocet = {};
+  const body = d.map((v) => ({v, y: 0.15 + 0.09 * ((pocet[v] = (pocet[v] || 0) + 1) - 1)}));
+  const plot = Plot.plot({
+    width, height: 230, style: plotStyle, x: {domain: [0, 31], label: "počet vozidel"}, y: {domain: [0, 1.1], axis: null},
+    marks: [
+      Plot.dot(body, {x: "v", y: "y", r: 4.5, fill: C.context}),
+      Plot.rect([0], {x1: q1, x2: q3, y1: 0.58, y2: 0.92, fill: C.primaryLight, stroke: C.primary}),
+      Plot.link([0], {x1: med, x2: med, y1: 0.58, y2: 0.92, stroke: C.primary, strokeWidth: 4}),
+      Plot.link([0], {x1: d3.min(uvnitr), x2: q1, y1: 0.75, y2: 0.75, stroke: C.primary, strokeWidth: 2}),
+      Plot.link([0], {x1: q3, x2: d3.max(uvnitr), y1: 0.75, y2: 0.75, stroke: C.primary, strokeWidth: 2}),
+      Plot.dot(venku, {x: (v) => v, y: () => 0.75, r: 6, fill: C.accent}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:3.2em">Q₁ = ${q1}, medián = ${med}, Q₃ = ${q3}, mezikvartilové rozpětí ${iqr}, hradby ${cz(dh, 1)} a ${cz(hh, 1)}. Průměr: <b>${cz(prumer(d), 2)}</b>.</div>`;
+}
+```
+
+::: {.callout-warning}
+## Pozor: odlehlá hodnota není automaticky chyba
+Domácnost s jedenácti vozidly může být překlep, ale také rodina, která opravuje motocykly. Odlehlá hodnota je výzva podívat se, ne důvod mazat.
+:::
+
+## Geometrický pohled: medián a součet vzdáleností
+
+Hledejme na ose bod, od kterého je to ke všem pozorováním dohromady nejblíž, tedy s nejmenším součtem vzdáleností. Posunete-li bod o kousek doprava, vzdálí se od všech pozorování vlevo a přiblíží ke všem vpravo. Dokud je vpravo víc pozorování než vlevo, vyplatí se jít dál. Zastavíte se tam, kde se počty vyrovnají, a to je medián. V jazyce vzdáleností: data jsou vektor $\mathbf x$, hledáme vektor ze stejných čísel $c\cdot\mathbf 1$, který je k němu nejblíž v **manhattanské vzdálenosti**. Ta sčítá absolutní rozdíly po jednotlivých složkách, jako když se po městě s pravoúhlými ulicemi nedá jít šikmo; značí se také $L^1$ (viz kapitola [Kolik je daleko: normy a metriky](../00-matematika/mat-10-normy-metriky.qmd)).
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá lomená čára udává pro každý bod $c$ součet vzdáleností od deseti pozorování (šedé body na ose). Oranžový bod je zvolené $c$. Vpravo jsou tři vektory: data, vektor ze samých $c$ (oranžový) a absolutní odchylky, jejichž součet je výška oranžového bodu. Posouvejte $c$ a najděte dno: součet je tam nejmenší a $c$ se rovná mediánu.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof c_d03 = Inputs.range([0, 12], {step: 0.1, value: 7, label: "bod c"})
+```
+
+```{ojs}
+//| classes: rez-300
+{
+  const S = (c) => d3.sum(vozidla, (v) => Math.abs(v - c));
+  const vedle = width >= 600;   // na užším displeji půjdou vektory pod graf
+  const plot = Plot.plot({
+    width: vedle ? width - 280 : width, height: 280, style: plotStyle, x: {domain: [0, 12], label: "c"}, y: {domain: [0, 85], label: "součet vzdáleností", grid: true},
+    marks: [
+      Plot.line(d3.range(0, 12.01, 0.05), {x: (c) => c, y: S, stroke: C.primary, strokeWidth: 3}),
+      Plot.dot(vozidla, {x: (v) => v, y: () => 0, r: 4, fill: C.context}),
+      Plot.dot([c_d03], {x: (c) => c, y: S, r: 7, fill: C.accent})
+    ]
+  });
+  // tabulka vektorů: data, proměnlivý vektor stejných čísel a absolutní odchylky
+  const sloupec = (nadpis, hodnoty, d, barva) => html`<div style="text-align:center;color:${barva}"><div style="margin-bottom:6px;white-space:nowrap">${nadpis}</div>${vec(hodnoty, d)}</div>`;
+  const vektory = html`<div style="font-size:14px"><div style="display:flex;gap:14px;align-items:flex-start">
+    ${sloupec("data x", vozidla, 0, C.text)}
+    ${sloupec("c · 1", vozidla.map(() => c_d03), 1, C.accent)}
+    ${sloupec("|x − c · 1|", vozidla.map((v) => Math.abs(v - c_d03)), 1, C.text)}
+  </div><div style="text-align:right;margin-top:6px">součet <b>${cz(S(c_d03), 1)}</b></div></div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${plot}${vektory}</div><div style="font-size:15px;min-height:2em">c = ${cz(c_d03, 1)}: součet vzdáleností <b>${cz(S(c_d03), 1)}</b> (nejmenší je 21 pro medián 3)</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Medián je bod s nejmenším součtem vzdáleností od všech pozorování, geometricky nejbližší vektor stejných čísel v manhattanské vzdálenosti. Proto ho jedna vzdálená hodnota skoro nepohne: záleží jen na tom, na které straně leží, ne jak daleko.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Medián spočítá `MEDIAN`, kvartily a percentily `QUARTIL.INC` a `PERCENTIL.INC` (obě funkce interpolují). Krabicový graf je v nabídce statistických grafů.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Devět studentů získalo v zápočtovém testu tyto body (seřazeno): 3, 5, 6, 6, 7, 8, 9, 10, 10."},
+  {q: "Medián", options: ["6", "7", "7,1"], correct: 1, why: "Pátá hodnota z devíti je první, u které podíl dosáhne poloviny."},
+  {q: "Dolní a horní kvartil", options: ["5 a 10", "6 a 9", "6 a 8"], correct: 1, why: "Čtvrtina se překročí u třetí hodnoty, tři čtvrtiny u sedmé."},
+  {q: "Mezikvartilové rozpětí", options: ["3", "7", "9"], correct: 0, why: "9 − 6 = 3."},
+  {q: "Která hodnota by už byla odlehlá?", options: ["12", "13", "14"], correct: 2, why: "Horní hradba je 9 + 1,5 · 3 = 13,5."},
+  {q: "Nejlepší výsledek se opraví z 10 na 100 bodů. Medián", options: ["vzroste o 10", "se nezmění", "vzroste na 17"], correct: 1, why: "Pořadí a počty po obou stranách zůstaly stejné."},
+  {q: "Který bod na ose má nejmenší součet vzdáleností od všech výsledků?", options: ["průměr", "medián", "modus"], correct: 1, why: "Vyrovnávají se u něj počty pozorování vlevo a vpravo."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| kvantil | první hodnota, u které distribuční funkce dosáhne zadaného podílu |
+| medián a kvartily | kvantily pro polovinu, čtvrtinu a tři čtvrtiny |
+| krabicový graf | prostřední polovina dat, medián, vousy a odlehlé hodnoty |
+| geometricky | medián dává vektor stejných čísel nejbližší datům v manhattanské vzdálenosti |
+:::

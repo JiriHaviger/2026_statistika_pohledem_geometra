@@ -1,0 +1,185 @@
+---
+title: "Kolik jich je nejvýše: empirická distribuční funkce"
+description: "Nasčítané četnosti vytvoří schody, ze kterých se přečte skoro všechno."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Vedoucí služby se neptá, kolik zákazníků dalo přesně šestku. Ptá se, kolik jich dalo **šestku nebo méně**, protože to jsou ti, o které může přijít. Takovou otázku lze položit u každé hodnoty a odpovědi dohromady tvoří funkci, která popisuje celý soubor jedinou čárou.
+
+Jedna podmínka je přitom nutná: slova „nebo méně“ musí dávat smysl. Proměnná proto musí být alespoň **ordinální**, tedy mít hodnoty s přirozeným uspořádáním, jako spokojenost nebo známka ze zkoušky. Totéž samozřejmě splňují čísla, například počet vozidel nebo doba dojíždění. U nominální proměnné, třeba kraje nebo barvy očí, si pořadí můžeme zvolit jakkoli a s každou volbou by vyšla jiná funkce, která nic neříká o datech. Rozdíly mezi typy vysvětluje [kapitola o typech proměnných](../01-pravdepodobnost/prst-03-typy-promennych.qmd).
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {ecdfScenes, ecdfDraw} from "../assets/scene-dskr.js"
+import {spokojenost, tabulkaCetnosti, tabulka, ecdfMarks, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Sčítáme odspodu
+
+Stačí [tabulku četností](dskr-01-tabulka-cetnosti.qmd), ve které jsou hodnoty seřazené od nejmenší, a relativní četnosti postupně přičítat. [Kumulativní relativní četnost]{.highlight-term} u hodnoty $x$ je podíl pozorování, která jsou nejvýše $x$.
+
+```{ojs}
+//| classes: rez-260
+tabulka(["hodnocení x", "četnost n", "relativní p", "kumulativní F"],
+  tabulkaCetnosti(spokojenost).map((r) => [r.x, r.n, cz(r.p, 3), cz(r.F, 3)]))
+```
+
+## Schody
+
+Jako funkce všech čísel, nejen těch z tabulky, se kumulativní relativní četnost nazývá [empirická distribuční funkce]{.highlight-term}: každému $x$ přiřadí podíl pozorování, která jsou menší nebo rovna $x$. Slovo empirická znamená „spočtená z dat“. Jak taková funkce vzniká, ukazuje animace na malém souboru: počet vozidel v deseti domácnostech.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré puntíky jsou domácnosti, modré schody empirická distribuční funkce. Oranžová čárkovaná čára je nejdřív hranice, která postupně zahrnuje další domácnosti, a nakonec ukazuje čtení funkce opačným směrem. Plné kolečko říká, kterou hodnotu funkce v místě skoku skutečně má, prázdné, kterou už nemá.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: ecdfScenes, draw: ecdfDraw, invalidation})
+```
+
+Schody nikdy neklesají, začínají v nule a končí v jedničce. Skáčou jen v hodnotách, které se v datech vyskytly, a výška skoku je jejich relativní četnost. Z obrázku se tak dá zpětně sestavit celá tabulka četností.
+
+Kumulativní křivky kreslil v 70. letech 19. století britský vědec [Francis Galton (1822–1911)]{.smallcaps} a dal jim jméno ogiva, podle tvaru gotického oblouku.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/galton.jpg)
+
+**Francis Galton**
+*1822 – 1911, Londýn*
+
+Britský vědec, který měřil lidské vlastnosti a hledal způsoby, jak soubory měření popsat. Kumulativní křivce začal říkat ogiva.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Pravděpodobnost úseku je rozdíl dvou výšek
+
+Otázka na libovolný úsek hodnot se řeší jedním odečtením: podíl pozorování větších než $a$ a nejvýše $b$ je výška schodů v $b$ minus výška v $a$. Podíl pozorování větších než $a$ je jedna minus výška v $a$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré schody jsou empirická distribuční funkce spokojenosti. Dvě tenké vodorovné čáry ukazují její výšku v $a$ a v $b$, oranžová svislá úsečka je jejich rozdíl, tedy podíl zákazníků s hodnocením větším než $a$ a nejvýše $b$. Posouvejte hranice a zkuste najít úsek, ve kterém je polovina zákazníků.
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof a_d02 = Inputs.range([0, 9], {step: 1, value: 5, label: "a"})
+viewof b_d02 = Inputs.range([1, 10], {step: 1, value: 8, label: "b"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const t = tabulkaCetnosti(spokojenost);
+  const F = (x) => t.filter((r) => r.x <= x).reduce((s, r) => s + r.p, 0);
+  const lo = Math.min(a_d02, b_d02), hi = Math.max(a_d02, b_d02);
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [-0.5, 11], label: "hodnocení x", ticks: 11}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      Plot.link([{x: lo, F: F(lo)}, {x: hi, F: F(hi)}], {x1: "x", x2: () => 10.6, y1: "F", y2: "F", stroke: C.context, strokeDasharray: "3,3"}),
+      ...ecdfMarks(Plot, spokojenost, {barva: C.primary, pozadi: C.bg, od: -0.5, po: 11}),
+      Plot.link([0], {x1: 10.6, x2: 10.6, y1: F(lo), y2: F(hi), stroke: C.accent, strokeWidth: 6})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">F(${hi}) − F(${lo}) = ${cz(F(hi), 3)} − ${cz(F(lo), 3)} = <b>${cz(F(hi) - F(lo), 3)}</b></div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Empirická distribuční funkce v bodě $x$ je podíl pozorování nejvýše $x$. Podíl pozorování v úseku nad $a$ až po $b$ včetně je rozdíl jejích hodnot v $b$ a v $a$.
+:::
+
+::: {.callout-warning}
+## Pozor: krajní hodnota
+„Méně než 6“ a „nejvýše 6“ je u dat, která se opakují, něco jiného: liší se o celou relativní četnost šestky. Funkce v bodě 6 šestky započítává, těsně před ním ještě ne.
+:::
+
+## Geometrický pohled: sčítání jako matice
+
+Sčítání odspodu je předpis, který z jednoho vektoru udělá jiný, a lze ho zapsat [maticí](../00-matematika/mat-03-matice-zobrazeni.qmd). Pro čtyři hodnoty má jedničky na diagonále a pod ní:
+
+$$\begin{pmatrix}1&0&0&0\\1&1&0&0\\1&1&1&0\\1&1&1&1\end{pmatrix}\begin{pmatrix}p_1\\p_2\\p_3\\p_4\end{pmatrix}=\begin{pmatrix}F_1\\F_2\\F_3\\F_4\end{pmatrix}.$$
+
+Žádná informace se přitom neztrácí, protože odečtením sousedních složek se vrátíte k původním relativním četnostem. Vektor četností a vektor kumulativních četností jsou dva popisy téhož souboru v různých souřadnicích. Který zvolit, záleží na otázce: „kolik přesně“ se čte z prvního, „kolik nejvýše“ z druhého.
+
+::: {.callout-note}
+## Jak číst ukázku
+Posuvníky mění četnosti čtyř odpovědí. Vlevo je vektor relativních četností, uprostřed sčítací matice, vpravo výsledné kumulativní četnosti. Všimněte si, že poslední složka vpravo je vždy jedna.
+:::
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof n1_d02 = Inputs.range([0, 30], {step: 1, value: 4, label: "četnost 1"})
+viewof n2_d02 = Inputs.range([0, 30], {step: 1, value: 10, label: "četnost 2"})
+viewof n3_d02 = Inputs.range([0, 30], {step: 1, value: 20, label: "četnost 3"})
+viewof n4_d02 = Inputs.range([1, 30], {step: 1, value: 6, label: "četnost 4"})
+```
+
+```{ojs}
+//| classes: rez-slider-3
+{
+  const n = [n1_d02, n2_d02, n3_d02, n4_d02], s = d3.sum(n), p = n.map((v) => v / s), F = d3.cumsum(p);
+  const L = [[1, 0, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0], [1, 1, 1, 1]];
+  return html`<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px;min-height:8em">${mat(L, 0)} · ${vec(p, 2)} = ${vec(Array.from(F), 2)}</div>`;
+}
+```
+
+## Od dat k modelu
+
+Empirická distribuční funkce se počítá z dat, která máme. Teorie pravděpodobnosti zná stejně definovanou funkci pro model: místo podílu pozorování udává pravděpodobnost, viz [kapitola o rozdělení diskrétní veličiny](../01-pravdepodobnost/prst-04-rozdeleni-diskretni-veliciny.qmd). Při velkém počtu pozorování se schody z dat k funkci modelu přibližují.
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Kumulativní četnost u hodnoty v buňce `D2` dá `COUNTIF(oblast; "<="&D2)/POČET(oblast)`. Graf schodů se nakreslí jako bodový graf s úsečkami.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Pojišťovna sledovala u 100 smluv cestovního pojištění počet nahlášených událostí za rok.",
+   tabulka: [["počet událostí x", "0", "1", "2", "3"], ["počet smluv n", "60", "25", "10", "5"]]},
+  {q: "Hodnota distribuční funkce v bodě 1", options: ["0,25", "0,60", "0,85"], correct: 2, why: "Nejvýše jednu událost mělo 60 + 25 = 85 smluv ze 100."},
+  {q: "Hodnota distribuční funkce v bodě 1,5", options: ["0,85", "0,90", "není definována"], correct: 0, why: "Mezi 1 a 2 žádné pozorování nepřibude."},
+  {q: "Podíl smluv se dvěma a více událostmi", options: ["0,10", "0,15", "0,85"], correct: 1, why: "1 − F(1) = 0,15."},
+  {q: "Jak vysoký je skok v bodě 2?", options: ["0,10", "0,95", "2"], correct: 0, why: "Skok je relativní četnost hodnoty 2."},
+  {q: "Hodnota distribuční funkce v bodě −1", options: ["0", "0,60", "1"], correct: 0, why: "Žádná smlouva nemá méně než nula událostí."},
+  {q: "Pro kterou proměnnou distribuční funkce nedává smysl?", options: ["známka z testu", "kraj bydliště", "doba čekání"], correct: 1, why: "Kraje nemají pořadí, „nejvýše“ u nich nic neznamená."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| empirická distribuční funkce | pro každé $x$ podíl pozorování nejvýše $x$ |
+| tvar | schody od nuly do jedné, nikdy neklesají |
+| skok | jeho výška je relativní četnost hodnoty |
+| úsek hodnot | rozdíl dvou výšek |
+| geometricky | sčítací matice; četnosti a kumulativní četnosti jsou dva popisy téhož |
+:::

@@ -1,0 +1,185 @@
+---
+title: "Od seznamu k tabulce: kolikrát co nastalo"
+description: "Dlouhý seznam hodnot se stane krátkým vektorem četností."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Služba se zeptá dvou set zákazníků, jak jsou spokojeni, na škále od 1 do 10. Přijde dvě stě čísel pod sebou. Kdo je má přečíst? Přitom různých odpovědí je nejvýše deset. Stačí tedy ke každé možné odpovědi zapsat, kolikrát nastala, a z dlouhého seznamu je krátká tabulka, ve které se nic z odpovědí neztratilo (jen pořadí, v jakém přišly).
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {simplexScenes, simplexDraw} from "../assets/scene-dskr.js"
+import {vozidla, spokojenost, cetnosti, tabulkaCetnosti, tabulka, volba, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Co se zaznamenává
+
+To, co u každého zákazníka, domácnosti nebo studenta zjišťujeme, se nazývá [proměnná]{.highlight-term}. Jednomu zjištění se říká pozorování a celé hromadě pozorování datový soubor. Podle toho, jaké hodnoty proměnná má, se s ní smí různě zacházet: pojmenování bez pořadí (kraj), pořadí bez rozestupů (spokojenost), skutečná čísla s rozestupy (počet vozidel). Podrobně to rozebírá [kapitola o typech proměnných](../01-pravdepodobnost/prst-03-typy-promennych.qmd).
+
+Zapisovat hromadná data do tabulek a hledat v nich pravidelnosti začal v 17. století londýnský obchodník [John Graunt (1620–1674)]{.smallcaps}, který takto zpracoval záznamy o úmrtích.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/graunt-tabulka.jpg){.light-content}
+
+![](../assets/portrety/graunt-tabulka-dark.jpg){.dark-content}
+
+**John Graunt**
+*1620 – 1674, Londýn*
+
+Anglický obchodník, který v knize o úmrtnostních tabulkách (1662) jako jeden z prvních zpracoval data do tabulek četností.
+<small>Portrét není dostupný pod volnou licencí</small>
+:::
+
+## Tabulka četností
+
+[Absolutní četnost]{.highlight-term} je počet, kolikrát hodnota nastala. [Relativní četnost]{.highlight-term} je podíl z celku, tedy absolutní četnost dělená počtem pozorování. Relativní četnosti dovolují porovnat soubory různé velikosti a jejich součet je vždy jedna.
+
+```{ojs}
+//| classes: rez-320
+{
+  const t = tabulkaCetnosti(spokojenost);
+  return tabulka(["hodnocení x", "četnost n", "relativní četnost p"],
+    t.map((r) => [r.x, r.n, cz(r.p, 3)]).concat([["celkem", 200, cz(1, 3)]]));
+}
+```
+
+Tatáž tabulka jako obrázek je [sloupcový graf]{.highlight-term}: na vodorovné ose hodnoty, výška sloupce je četnost. Nejvyšší sloupec ukazuje [modus]{.highlight-term}, nejčastější hodnotu. Modus lze určit u jakékoli proměnné, i u barvy očí.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré sloupce jsou četnosti z dat, oranžový je nejčastější hodnota. Přepněte mezi absolutními a relativními četnostmi: tvar obrázku se vůbec nezmění, mění se jen čísla na svislé ose. Potom přepněte na vozidla v domácnostech a všimněte si, že u hodnot 6, 7, 9 a 10 žádný sloupec není.
+:::
+
+```{ojs}
+viewof data_d01 = volba(["spokojenost", "vozidla v domácnostech"])
+viewof mira_d01 = volba(["četnosti", "relativní četnosti"])
+```
+
+```{ojs}
+//| classes: rez-260
+{
+  const radky = tabulkaCetnosti(data_d01 === "spokojenost" ? spokojenost : cetnosti(vozidla));
+  const rel = mira_d01 === "relativní četnosti";
+  const modus = radky.reduce((a, b) => (b.n > a.n ? b : a)).x;
+  const hodnoty = d3.range(1, data_d01 === "spokojenost" ? 11 : 12);
+  return Plot.plot({
+    width, height: 280, style: plotStyle,
+    x: {domain: hodnoty, label: data_d01 === "spokojenost" ? "hodnocení" : "počet vozidel", type: "band"},
+    y: {label: rel ? "relativní četnost" : "četnost", grid: true, tickFormat: osa},
+    marks: [Plot.barY(radky, {x: "x", y: rel ? "p" : "n", fill: (r) => (r.x === modus ? C.accent : C.primary)}), Plot.ruleY([0], {stroke: C.context})]
+  });
+}
+```
+
+## Četnosti jako vektor
+
+Geometricky: tabulka četností je seznam čísel v pevném pořadí, tedy [vektor]{.highlight-term}. U tří možných odpovědí (ano, nevím, ne) má tři složky a lze si ho představit jako bod v prostoru. Relativní četnosti mají navíc dvě vlastnosti: žádná není záporná a jejich součet je jedna. Body s těmito vlastnostmi nevyplní celý prostor, ale jen rovnostranný trojúhelník, jehož rohy jsou případy „všichni odpověděli stejně“. Tři čísla, ale jen dva volné rozměry: dvě relativní četnosti určují třetí.
+
+Kde ten trojúhelník v prostoru leží, je nejlépe vidět v pravoúhlé axonometrii. Vektor absolutních četností může mířit kamkoli do části prostoru s nezápornými souřadnicemi a s velikostí souboru se prodlužuje. Teprve dělení počtem pozorování ho přenese na jednu pevnou rovinu.
+
+::: {.callout-note}
+## Jak číst ukázku
+Tři osy jsou četnosti odpovědí ano, nevím a ne. Modrý vektor jsou absolutní četnosti, modře podbarvený trojúhelník je výřez roviny, kde je součet složek jedna, a oranžový vektor jsou relativní četnosti. Vpravo jsou vypsané oba vektory. Ve čtvrté scéně sledujte, jak se mění složky, zatímco jejich součet zůstává.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: simplexScenes, draw: simplexDraw, invalidation})
+```
+
+Z trojrozměrného prostoru se tedy pohybujeme jen v útvaru o rozměr nižším, v rovině. Ta neprochází počátkem, je to posunutý [podprostor](../00-matematika/mat-02-zavislost-baze-dimenze.qmd). Rozdíl dvou tabulek relativních četností má součet složek nula a leží v rovnoběžné rovině, která počátkem prochází, a to už je podprostor v přesném smyslu, o rozměru dva. Převod na relativní četnosti není kolmý průmět, ale posun po paprsku z počátku: poměry zachová a velikost souboru zapomene.
+
+::: {.callout-note}
+## Jak číst ukázku
+Tentýž trojúhelník při pohledu kolmo na rovinu. Každý bod trojúhelníku je jedna možná tabulka tří relativních četností. V rohu má daná odpověď četnost 1, na protější straně 0. Oranžový bod je tabulka nastavená posuvníky. Zkuste dát všem odpovědím stejný počet: bod se postaví přesně doprostřed.
+:::
+
+```{ojs}
+//| classes: rez-slider-3 cols-2
+viewof ano_d01 = Inputs.range([0, 60], {step: 1, value: 20, label: "ano"})
+viewof nevim_d01 = Inputs.range([0, 60], {step: 1, value: 30, label: "nevím"})
+viewof ne_d01 = Inputs.range([1, 60], {step: 1, value: 10, label: "ne"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const n = [ano_d01, nevim_d01, ne_d01], s = n[0] + n[1] + n[2], p = n.map((v) => v / s);
+  const roh = [[0, 0], [0.5, Math.sqrt(3) / 2], [1, 0]];
+  const bod = [0, 1].map((j) => p.reduce((a, pi, i) => a + pi * roh[i][j], 0));
+  const w = Math.min(width - 230, 380);
+  const plot = Plot.plot({
+    width: w, height: w * 0.9, style: plotStyle, aspectRatio: 1, x: {domain: [-0.15, 1.15], axis: null}, y: {domain: [-0.12, 0.98], axis: null},
+    marks: [
+      Plot.line(roh.concat([roh[0]]), {x: (d) => d[0], y: (d) => d[1], stroke: C.context, strokeWidth: 2}),
+      Plot.text(["ano"], {x: 0, y: -0.07}), Plot.text(["nevím"], {x: 0.5, y: 0.93}), Plot.text(["ne"], {x: 1, y: -0.07}),
+      Plot.dot([bod], {x: (d) => d[0], y: (d) => d[1], r: 7, fill: C.accent})
+    ]
+  });
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${plot}<div style="font-size:15px">p = ${vec(p, 2)}<div style="margin-top:8px">součet složek: ${cz(p[0] + p[1] + p[2], 2)}</div></div></div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Tabulka relativních četností je vektor, jehož složky jsou nezáporné a dávají dohromady jedna. Pro $k$ možných hodnot má $k$ složek, ale jen $k-1$ volných rozměrů.
+:::
+
+::: {.callout-warning}
+## Pozor: relativní četnost bez počtu
+„Dvě třetiny zákazníků“ mohou být dva ze tří i dva tisíce ze tří tisíc. K relativním četnostem vždy uveďte, z kolika pozorování vznikly.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+Absolutní četnost hodnoty spočítá funkce `COUNTIF(oblast; hodnota)`, relativní četnost je její podíl s `POČET(oblast)`. Totéž najednou udělá kontingenční tabulka.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Praktická lékařka zapsala u 40 pacientů, kolikrát byli za rok na preventivní prohlídce nebo kontrole.",
+   tabulka: [["počet návštěv x", "0", "1", "2", "3"], ["počet pacientů n", "12", "18", "6", "4"]]},
+  {q: "Relativní četnost jedné návštěvy", options: ["0,18", "0,45", "0,60"], correct: 1, why: "18 / 40 = 0,45."},
+  {q: "Modus počtu návštěv", options: ["18", "1", "3"], correct: 1, why: "Modus je hodnota s největší četností, ne ta četnost."},
+  {q: "Podíl pacientů s alespoň dvěma návštěvami", options: ["0,15", "0,25", "0,75"], correct: 1, why: "(6 + 4) / 40 = 0,25."},
+  {q: "Součet všech relativních četností v tabulce", options: ["40", "1", "záleží na datech"], correct: 1, why: "Jsou to podíly z celku."},
+  {q: "Kolik volných rozměrů má vektor čtyř relativních četností?", options: ["4", "3", "2"], correct: 1, why: "Součet je jedna, čtvrtá složka je určena ostatními."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| tabulka četností | ke každé hodnotě, kolikrát nastala (a jaký je to podíl) |
+| modus | nejčastější hodnota, lze určit u každé proměnné |
+| četnosti jako vektor | relativní četnosti jsou nezáporné a dávají dohromady jedna |
+| rovina v prostoru | dělení počtem posune vektor četností po paprsku z počátku do roviny se součtem jedna |
+| počet rozměrů | pro $k$ hodnot je volných jen $k-1$ |
+:::
