@@ -285,7 +285,7 @@ Vodorovná přímka patří vektoru jedniček, modrý úsek je třída 10–20 m
 scenePlayer({scenes: zastupceScenes, draw: zastupceDraw, invalidation})
 ```
 
-Ze tří čísel tak zbylo jedno, totiž souřadnice na přímce. To je [redukce rozměru]{.highlight-term}. Protože průmět není kolmý, je zástupce od dat dál než nejbližší možný bod: čtverec vzdálenosti se skládá z části kolmé, kterou by ztratil i průměr, a z posunu po přímce od průměru ke středu třídy. Kolmému průmětu na průměry se věnuje kapitola o [rozkladu rozptylu](dskr-10-rozklad-rozptylu.qmd).
+Ze tří čísel tak zbylo jedno, totiž souřadnice na přímce. To je [redukce rozměru]{.highlight-term}. Protože průmět není kolmý, je zástupce od dat dál než nejbližší možný bod: čtverec vzdálenosti se skládá z části kolmé, kterou by ztratil i průměr, a z posunu po přímce od průměru ke středu třídy. Kolmému průmětu na průměry se věnuje kapitola o [rozkladu rozptylu](dskr-11-rozklad-rozptylu.qmd).
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si

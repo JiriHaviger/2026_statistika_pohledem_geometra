@@ -141,8 +141,11 @@ IKONY.update({
     "dskr-07-prepocty":
         cara("M8 46 C22 46 26 16 34 16 S46 46 60 46", "i-m") + cara("M50 46 C70 46 74 16 84 16 S98 46 114 46", "i-l") + sip(36, 8, 80, 8, "i-a"),
     "dskr-08-tvar": cara("M10 48 C20 48 22 8 34 8 C50 8 52 42 110 46", "i-a") + '<line class="i-m" x1="8" y1="48" x2="112" y2="48"/>',
-    "dskr-09-dva-soubory":
+    "dskr-09-tvar-sfera":
+        '<circle class="i-l" cx="60" cy="28" r="23"/><ellipse class="i-m" cx="60" cy="28" rx="23" ry="8"/>'
+        '<ellipse class="i-m" cx="60" cy="28" rx="9" ry="23"/>' + bod(73, 17, "i-af", 4),
+    "dskr-10-dva-soubory":
         osy() + cara("M14 48 H34 V36 H54 V22 H74 V12 H108", "i-l") + cara("M14 48 H26 V28 H62 V24 H86 V12 H108", "i-a"),
-    "dskr-10-rozklad-rozptylu":
+    "dskr-11-rozklad-rozptylu":
         '<polygon class="i-l" points="24,46 96,46 96,10"/><path class="i-m" d="M88 46 V38 H96"/><line class="i-a" x1="24" y1="46" x2="96" y2="10"/>',
 })

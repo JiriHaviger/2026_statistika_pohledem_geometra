@@ -35,16 +35,17 @@ a zdůvodnění dělení $n-1$ jako vlastnosti odhadu patří do inferenční st
 | Soubor | Pracovní titul | Obsah | Geometrie | Zdroj |
 |:---|:---|:---|:---|:---|
 | `dskr-05-prumer` | Těžiště tabulky: průměr | průměr ze seznamu a z tabulky (vážený), z tříd; srovnání s mediánem a modem | kolmý průmět na vektor jedniček; četnosti jako váhy ve skalárním součinu | dskr-02 (poloha), dskr-04 (těžiště), dskr-05 |
-| `dskr-06-rozptyl` | Jak daleko od středu: rozptyl a směrodatná odchylka | výpočet z tabulky, výpočet přes průměr čtverců, dělení n a n−1 jen jako dva zvyky | délka vektoru odchylek, Pythagorova věta; odchylky mají o rozměr méně | dskr-02 (variabilita), dskr-05 |
+| `dskr-06-rozptyl` | Jak daleko od středu: rozptyl a směrodatná odchylka | výpočet z tabulky, výpočet přes průměr druhých mocnin, dělení n a n−1 jen jako dva zvyky | délka vektoru odchylek, Pythagorova věta; odchylky mají o rozměr méně | dskr-02 (variabilita), dskr-05 |
 | `dskr-07-prepocty` | Aritmetika dat: lineární transformace | posun a násobek, z-skór, robustní standardizace, normalizace; co dělá posun s distribuční funkcí | posun jde podél vektoru jedniček, násobek mění délku | dskr-03 |
 | `dskr-08-tvar` | Souměrnost a dlouhé chvosty: šikmost a špičatost | šikmost a špičatost z mocnin z-skórů, tvar v tabulce a obrázku, hranice špičatosti | z-skóry na sféře (pro tři hodnoty na kružnici), rozklad druhých mocnin v Pythagorově větě | dskr-02 (tvar) |
+| `dskr-09-tvar-sfera` | Tvar jako natočení: sféra z-skórů | rozšíření pro zájemce: všechny tvary čtyř hodnot | koule z-skórů, šikmost 6abc, význačné body | nově |
 
 ### Blok C: porovnávání
 
 | Soubor | Pracovní titul | Obsah | Geometrie | Zdroj |
 |:---|:---|:---|:---|:---|
-| `dskr-09-dva-soubory` | Dvě třídy, dvě křivky: jak se liší rozdělení | dvě distribuční funkce v jednom obrázku, kvantil proti kvantilu | největší svislá mezera a plocha mezi křivkami jako dvě vzdálenosti | nově |
-| `dskr-10-rozklad-rozptylu` | Rozdíly mezi skupinami a uvnitř nich | rozklad rozptylu, podíl vysvětlený skupinami; **bez** poměru F | průmět do podprostoru indikátorů skupin, pravoúhlý trojúhelník | dskr-06 |
+| `dskr-10-dva-soubory` | Dvě třídy, dvě křivky: jak se liší rozdělení | dvě distribuční funkce v jednom obrázku, kvantil proti kvantilu | největší svislá mezera a plocha mezi křivkami jako dvě vzdálenosti | nově |
+| `dskr-11-rozklad-rozptylu` | Rozdíly mezi skupinami a uvnitř nich | rozklad rozptylu, podíl vysvětlený skupinami; **bez** poměru F | průmět do podprostoru indikátorů skupin, pravoúhlý trojúhelník | dskr-06 |
 
 Dvě proměnné (kontingenční tabulka, bodový graf, korelace) navrhuji zatím nezařazovat: korelaci a χ² už vykládá pravděpodobnost
 a regrese patří do modelů.
@@ -59,8 +60,9 @@ a regrese patří do modelů.
 | 04 | mat-11 funkce jako vektory | prst-06 hustota a distribuční funkce |
 | 05, 06 | mat-04, mat-05 | prst-04 střední hodnota, prst-08 rozptyl |
 | 07 | mat-03 | prst-07 standardizované normální rozdělení |
-| 09 | mat-12 vzdálenost rozdělení | |
-| 10 | mat-06 průmět do podprostoru | |
+| 09 | mat-02 báze a počet rozměrů | |
+| 10 | mat-12 vzdálenost rozdělení | |
+| 11 | mat-06 průmět do podprostoru | |
 
 Rozdíl proti pravděpodobnosti, který je dobré v textu držet: tady se funkce **počítá z dat**, tam **popisuje model**.
 
@@ -80,4 +82,4 @@ Rozdíl proti pravděpodobnosti, který je dobré v textu držet: tady se funkce
 
 1. Napsat blok A (01 až 04) a projít ho v knize jako celek.
 2. Blok B vzniká hlavně přepracováním `dskr-02` a `dskr-03`.
-3. Blok C nakonec; 09 je nová kapitola.
+3. Blok C nakonec; 10 je nová kapitola.

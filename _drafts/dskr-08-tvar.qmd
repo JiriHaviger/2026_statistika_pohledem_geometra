@@ -186,7 +186,7 @@ viewof fi_d08 = Inputs.range([0, 360], {step: 1, value: 136, label: "úhel (°)"
 }
 ```
 
-U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř hodnot má vektor $\mathbf z$ dost volnosti na to, aby se spolu se šikmostí měnila i špičatost.
+U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř hodnot má vektor $\mathbf z$ dost volnosti na to, aby se spolu se šikmostí měnila i špičatost. Všechny tvary čtyř hodnot ukazuje [sféra z-skórů](dskr-09-tvar-sfera.qmd).
 
 ## Šikmost a špičatost v jedné Pythagorově větě
 

@@ -1,0 +1,208 @@
+---
+title: "Tvar jako natočení: sféra z-skórů"
+description: "Všechny tvary čtyř hodnot na jedné kouli: kde je šikmost největší a kde špičatost nejmenší."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Čtyři prodejny měly za den tržby 10, 10, 10 a 30 tisíc korun. Jiné čtyři měly 10, 10, 30 a 30. Čím se liší **tvar** těchto dvou čtveřic a jaké tvary jsou u čtyř hodnot vůbec možné? Odpověď se dá celá vzít do ruky: je to povrch koule. Kapitola je rozšířením pro ty, které zajímá geometrie šikmosti a špičatosti.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth, makeButton} from "../assets/anim.js"
+import {vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {sphereScenes, sphereDraw, sphereExplorer, direction, zFour, skewFour, kurtFour} from "../assets/scene-sfera.js"
+import {volba, osa} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Co zbyde po standardizaci
+
+Od každé hodnoty odečteme průměr a výsledek vydělíme směrodatnou odchylkou. Vzniklé [z-skóry](dskr-07-prepocty.qmd) mají dvě pevné vlastnosti: sečtou se na nulu a součet jejich druhých mocnin je roven počtu hodnot. Poloha a rozptýlení tím z dat zmizely a zůstal tvar. Jako vektor má $\mathbf z$ vždy stejnou délku a je kolmý k vektoru jedniček, takže soubory se liší jen [natočením](dskr-08-tvar.qmd) tohoto vektoru.
+
+Tvar popisují dvě čísla. Šikmost $g_1$ je průměr třetích mocnin z-skórů a říká, na kterou stranu míří vzdálené hodnoty. Špičatost $b_2$ je průměr čtvrtých mocnin a říká, jak moc o délce vektoru rozhoduje jen několik složek.
+
+Dívat se na soubor několika hodnot jako na jeden bod v prostoru o stejném počtu rozměrů naučil statistiky britský statistik [Ronald Fisher (1890–1962)]{.smallcaps}, který takovou geometrickou úvahou v roce 1915 odvodil rozdělení korelačního koeficientu.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Londýn*
+
+Britský statistik a genetik. Výběr o $n$ hodnotách si představoval jako bod v $n$ rozměrech a z geometrie odvozoval rozdělení statistik.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## Tři vzory a koule
+
+U čtyř hodnot mají z-skóry po splnění podmínky součtu tři volné směry. Dají se vybrat tak pohodlně, že na sebe budou kolmé a stejně dlouhé: první vzor staví první dvě hodnoty proti druhým dvěma, druhý liché proti sudým a třetí krajní proti prostředním. Libovolné z-skóry jsou součtem těchto vzorů s koeficienty $a$, $b$ a $c$.
+
+$$\mathbf z=a\begin{pmatrix}1\\1\\-1\\-1\end{pmatrix}+b\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}+c\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix},\qquad a^2+b^2+c^2=1$$
+
+Podmínka vpravo říká, že bod $(a;b;c)$ leží na povrchu koule o poloměru jedna. Ukázka ji postupně obarví a najde na ní všechna význačná místa.
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo je koule všech tvarů, bod v kroužku je právě zvolený soubor. Vpravo jsou jeho čtyři z-skóry jako sloupky: oranžové nad průměrem, modré pod ním. Sledujte, jak se sloupky mění, když bod přejde přes vyznačenou kružnici, do rohu nebo na konec osy.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: sphereScenes, draw: sphereDraw, invalidation})
+```
+
+Šikmost a špičatost vyjdou z čísel $a$, $b$ a $c$ překvapivě jednoduše:
+
+$$g_1=6abc,\qquad b_2=1+4\,(a^2b^2+a^2c^2+b^2c^2)$$
+
+Z toho je vidět celá mapa. Šikmost je nulová, kdykoli je některé z tří čísel nula, tedy na třech hlavních kružnicích, a mezi nimi se v osmi trojúhelnících střídá její znaménko. Špičatost je nejmenší, když dvě čísla zmizí (konec osy), a největší, když se všechna tři vyrovnají (roh).
+
+| Místo na kouli | Kolik jich je | Příklad dat | Šikmost | Špičatost |
+|:---|:---:|:---|:---:|:---:|
+| konec osy | 6 | 10, 10, 30, 30 | 0 | 1 |
+| uprostřed mezi dvěma osami | 12 | 10, 20, 20, 30 | 0 | 2 |
+| roh | 8 | 10, 10, 10, 30 | $\pm 1{,}15$ | $2{,}33$ |
+
+## Projděte si kouli sami
+
+Dva úhly určují bod na kouli stejně jako zeměpisná délka a šířka místo na glóbu. Koulí lze navíc otáčet, aby byla vidět i odvrácená strana.
+
+::: {.callout-note}
+## Jak číst ukázku
+Posuvníky pohybují bodem v kroužku, tlačítka ho přenesou na význačná místa. Koulí otáčíte tažením myší nebo prstem. Přepínač mění obarvení: šikmost (modrá záporná, oranžová kladná) nebo špičatost (čím sytější, tím větší). V grafu dole je týž soubor jako bod, šedý mrak jsou všechny tvary čtyř hodnot.
+:::
+
+```{ojs}
+viewof barva_d09 = volba(["šikmost", "špičatost"], "obarvení")
+```
+
+```{ojs}
+//| classes: rez-slider-2 cols-2
+viewof u_d09 = Inputs.range([0, 360], {step: 0.1, value: 20, label: "úhel dokola (°)"})
+viewof v_d09 = Inputs.range([-90, 90], {step: 0.1, value: 15, label: "úhel nahoru (°)"})
+```
+
+```{ojs}
+{
+  const jdi = (u, v) => {
+    for (const [el, hodnota] of [[viewof u_d09, u], [viewof v_d09, v]]) {
+      el.value = hodnota;
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  };
+  const rada = html`<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:14px;min-height:2.4em"></div>`;
+  [["jedna vysoko", 45, 35.3], ["jedna nízko", 45, -35.3], ["dvě a dvě", 0, 0], ["dvě uprostřed", 45, 0], ["obecný tvar", 20, 15]]
+    .forEach(([nazev, u, v]) => rada.append(makeButton(nazev, () => jdi(u, v))));
+  return rada;
+}
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const bod = direction(u_d09, v_d09), z = zFour(bod), g = skewFour(bod), b = kurtFour(bod);
+  const koule = sphereExplorer({point: bod, mode: barva_d09 === "šikmost" ? "skew" : "kurt", size: Math.min(width, 380)});
+  const sirka = width >= 640 ? width - 400 : width;
+  const sloupky = Plot.plot({
+    width: sirka, height: 230, style: plotStyle, marginBottom: 36,
+    x: {type: "band", domain: [1, 2, 3, 4], label: "hodnota č."}, y: {domain: [-1.9, 1.9], label: "z", grid: true, tickFormat: osa},
+    marks: [Plot.barY(z.map((v, i) => ({i: i + 1, v})), {x: "i", y: "v", fill: (d) => (d.v >= 0 ? C.accent : C.primary)}), Plot.ruleY([0], {stroke: C.context})]
+  });
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${koule}<div>${sloupky}
+    <div style="font-size:15px;min-height:4.6em">a = ${cz(bod[0])}, b = ${cz(bod[1])}, c = ${cz(bod[2])}<br>šikmost <b>${cz(g)}</b>, špičatost <b>${cz(b)}</b></div></div></div>`;
+}
+```
+
+```{ojs}
+// všechny tvary čtyř hodnot jako body (šikmost, špičatost); body jsou na kouli rozloženy rovnoměrně
+mrak_d09 = d3.range(2500).map((i) => {
+  const c = 1 - 2 * (i + 0.5) / 2500, r = Math.sqrt(1 - c * c), f = i * Math.PI * (3 - Math.sqrt(5));
+  const p = [r * Math.cos(f), r * Math.sin(f), c];
+  return {g: skewFour(p), b: kurtFour(p)};
+})
+```
+
+```{ojs}
+//| classes: rez-300
+{
+  const bod = direction(u_d09, v_d09);
+  const gs = d3.range(-1.4, 1.401, 0.02);
+  return Plot.plot({
+    width: Math.min(width, 560), height: 300, style: plotStyle, x: {domain: [-1.4, 1.4], label: "šikmost", tickFormat: osa}, y: {domain: [0.8, 2.5], label: "špičatost", grid: true, tickFormat: osa},
+    marks: [
+      Plot.dot(mrak_d09, {x: "g", y: "b", r: 1.6, fill: C.contextLight}),
+      Plot.line(gs, {x: (g) => g, y: (g) => g * g + 1, stroke: C.context, strokeWidth: 2, clip: true}),
+      Plot.dot([0], {x: () => skewFour(bod), y: () => kurtFour(bod), r: 7, fill: C.accent, stroke: C.text, strokeWidth: 1.5})
+    ]
+  });
+}
+```
+
+Šedý mrak leží celý nad křivkou $g_1^2+1$ a dotýká se jí jen na třech místech: dole uprostřed a v obou horních cípech. Tam mají data pouze dvě různé hodnoty, v koncích os dvě a dvě, v rozích tři a jednu.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+U čtyř hodnot je tvar bodem na kouli. V rozích je jedna hodnota stranou a šikmost i špičatost jsou největší, v koncích os jsou hodnoty dvě a dvě a špičatost je nejmenší.
+:::
+
+::: {.callout-warning}
+## Pozor: bod závisí na pořadí hodnot, tvar ne
+Přehodíte-li pořadí čtyř hodnot, bod na kouli se přesune jinam. Šikmost a špičatost zůstanou stejné, protože se z-skóry jen přeházejí. Proto je na kouli tolik míst se stejným tvarem. Pro čtyři stejné hodnoty žádný bod neexistuje, směrodatná odchylka je nula.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: odkud se berou oba vzorce
+Umocníme-li z-skóry po složkách, vyjde opět součet vzorů: $\mathbf z^2=\mathbf 1+2bc\,\mathbf p_a+2ac\,\mathbf p_b+2ab\,\mathbf p_c$, kde $\mathbf p_a$, $\mathbf p_b$, $\mathbf p_c$ jsou tři vzory. Všechny čtyři vektory na pravé straně jsou navzájem kolmé a mají délku $2$. Šikmost je skalární součin $\mathbf z^2$ a $\mathbf z$ dělený čtyřmi, což dává $2abc+2abc+2abc$. Špičatost je délka $\mathbf z^2$ umocněná na druhou a dělená čtyřmi, tedy podle Pythagorovy věty $1+4b^2c^2+4a^2c^2+4a^2b^2$.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: špičatost jako úhel
+Vektor $\mathbf z^2$ a vektor jedniček svírají úhel $\theta$, pro který platí $\cos\theta=1/\sqrt{b_2}$, a to při jakémkoli počtu hodnot. Ekvivalentně $\tan^2\theta=b_2-1$, což je rozptyl složek vektoru $\mathbf z^2$. Mají-li všechny z-skóry stejnou velikost, míří $\mathbf z^2$ přesně podél jedniček, úhel je nulový a špičatost rovna jedné. U čtyř hodnot je úhel největší v rozích, přibližně $49^\circ$.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Čtyři prodejny měly tržby 10, 10, 10 a 30 tisíc korun."},
+  {q: "Kde na kouli tento soubor leží?", options: ["na konci osy", "v rohu", "uprostřed mezi osami"], correct: 1, why: "Tři hodnoty stejné a jedna daleko."},
+  {q: "Šikmost tohoto souboru je", options: ["záporná", "nulová", "kladná"], correct: 2, why: "Vzdálená hodnota leží nad průměrem."},
+  {q: "Tržby napíšeme v pořadí 30, 10, 10, 10. Co se změní?", options: ["bod i šikmost", "jen bod na kouli", "jen šikmost"], correct: 1, why: "Z-skóry se přeházejí, jejich mocniny se sečtou stejně."},
+  {zadani: "Čtyři studenti měli z testu 4, 4, 8 a 8 bodů."},
+  {q: "Šikmost a špičatost", options: ["0 a 1", "0 a 2", "1 a 1"], correct: 0, why: "Dvě a dvě hodnoty: konec osy."},
+  {q: "Největší možná špičatost čtyř hodnot je", options: ["přibližně 2,33", "3", "libovolně velká"], correct: 0, why: "Dosahuje se v rozích koule."},
+  {q: "Kolik volných směrů mají z-skóry čtyř hodnot (bez podmínky délky)?", options: ["4", "3", "2"], correct: 1, why: "Součet musí být nula."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| tvar čtyř hodnot | bod na povrchu koule |
+| šikmost | nulová na třech hlavních kružnicích, znaménko se mezi nimi střídá |
+| rohy koule | jedna hodnota stranou, šikmost i špičatost největší |
+| konce os | hodnoty dvě a dvě, špičatost nejmenší |
+| pořadí hodnot | mění bod, nemění šikmost ani špičatost |
+:::
