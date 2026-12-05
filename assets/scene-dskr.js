@@ -5,6 +5,7 @@
 //   ecdf – od deseti hodnot ke schodovité distribuční funkci a zpět ke kvantilu
 //   mean – průměr jako kolmý průmět na přímku stejných hodnot, rozptyl jako délka zbytku
 //   spread – rozptyl v Pythagorově větě a vektor odchylek v podprostoru kolmém k vektoru jedniček
+//   shape – z-skóry tří hodnot na kružnici, šikmost jako funkce úhlu
 //   import {ecdfScenes, ecdfDraw, meanScenes, meanDraw} from "../assets/scene-dskr.js"
 
 import {PAL, seg, f2, project3} from "./scenes.js";
@@ -315,6 +316,133 @@ function spreadSpace(K, scene, t, P) {
 
 export function spreadDraw(K, scene, t, P) {
   (scene < 5 ? spreadPlane : spreadSpace)(K, scene, t, P);
+}
+
+// =====================================================================================
+// 2c) tvar: z-skóry tří hodnot leží na kružnici, šikmost závisí jen na úhlu
+// =====================================================================================
+export const shapeScenes = [
+  {title: "Odchylky leží v rovině", cap: "Tři hodnoty 2, 4 a 9. Po odečtení průměru zbude vektor e v rovině kolmé k vektoru 1.", dur: 9},
+  {title: "Natáhnout na pevnou délku", cap: "Dělení směrodatnou odchylkou posune e po paprsku na kružnici o poloměru √3.", dur: 9},
+  {title: "Jiné jednotky, tentýž bod", cap: "Posun a kladný násobek bodem nepohnou. Otočení znamének ho pošle na protější stranu.", dur: 12},
+  {title: "Pohled kolmo na rovinu", cap: "Vidíme kružnici a tři osy pozorování. Z tvaru zbyl jediný údaj: úhel.", dur: 9},
+  {title: "Obejdeme kružnici", cap: "Šikmost se s úhlem mění, špičatost je pro tři hodnoty pořád 1,5.", dur: 20}
+];
+
+const shapeE = [-3, -1, 4], shapeSd = Math.sqrt(26 / 3), shapeZ = shapeE.map((v) => v / shapeSd);
+const fix = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace(".", ",").replace("-", "−");
+
+export function shapeDraw(K, scene, t, P) {
+  const {text, rich, line, arrow, dot, poly, matrix} = K;
+  const zoom = P(1, 0.02, 0.35), turn = P(3, 0.05, 0.65);
+  const cam = {
+    az: lerp(170, 225, turn) * Math.PI / 180, el: lerp(22, 35.264, turn) * Math.PI / 180,
+    k: lerp(28, 100, zoom), ox: lerp(385, 360, zoom), oy: lerp(355, lerp(340, 325, turn), zoom)
+  };
+  const pr = (q) => project3(q, cam);
+  const O = pr([0, 0, 0]), one = [1, 1, 1], R = Math.sqrt(3);
+  const inPlane = (r, th) => U.map((u, i) => r * (Math.cos(th) * u + Math.sin(th) * V[i]));
+  const th0 = Math.atan2(shapeZ.reduce((a, v, i) => a + v * V[i], 0), shapeZ.reduce((a, v, i) => a + v * U[i], 0));
+
+  // osy pozorování: délka na obrazovce se mění plynule; po otočení je to jejich kolmý obraz v rovině
+  const L = lerp(8 * 28, 2.35 * 100, zoom) / cam.k;
+  [0, 1, 2].forEach((i) => {
+    const q = [0, 0, 0]; q[i] = L;
+    const E = pr(q);
+    arrow(O, E, PAL.axis, 1.8);
+    const u = K.unit(O, E);
+    text((i + 1) + ". hodnota", E[0] + u[0] * 14, E[1] + u[1] * 18 + 4, 15, PAL.mute, u[0] < -0.3 ? "right" : u[0] > 0.3 ? "left" : "center");
+  });
+  // přímka jedniček (při pohledu kolmo na rovinu se zhroutí do bodu)
+  if (turn < 0.98) {
+    const a = pr(one.map((v) => -L / 3 * v)), b = pr(one.map((v) => lerp(7.2, 1.5, zoom) * v));
+    line(a[0], a[1], b[0], b[1], PAL.axis, 2, null, 1 - turn);
+  }
+
+  if (scene === 0) {
+    poly(Array.from({length: 72}, (_, i) => pr(inPlane(6.2, i * Math.PI / 36))), PAL.blue, 0.1 * P(0, 0.1, 0.3), PAL.blue, 0.5 * P(0, 0.1, 0.3), 1.2);
+    const y = [2, 4, 9], mean = [5, 5, 5], M = pr(mean), Y = pr(y), move = P(0, 0.55, 0.85);
+    arrow(O, Y, PAL.blue, 4, P(0, 0.05, 0.25)); dot(Y[0], Y[1], PAL.blue, P(0, 0.22, 0.28));
+    rich(["y"], Y[0] + 12, Y[1] - 6, 24, PAL.blue, "left", P(0, 0.22, 0.3));
+    arrow(O, M, PAL.mute, 4, P(0, 0.3, 0.45)); text("ȳ · 1", M[0] - 12, M[1] + 4, 18, PAL.mute, "right", "normal", P(0, 0.4, 0.5));
+    const from = mean.map((v) => v * (1 - move)), A = pr(from), B = pr(from.map((v, i) => v + shapeE[i]));
+    arrow(A, B, PAL.accent, 4.5, P(0, 0.4, 0.55));
+    if (move > 0.95) { dot(B[0], B[1], PAL.accent); rich(["e"], B[0] + 12, B[1] - 6, 26, PAL.accent, "left", 1); }
+  }
+
+  // kružnice o poloměru √3 a bod z
+  let z = shapeZ, label = "z";
+  if (scene >= 1) {
+    const circle = scene === 1 ? P(1, 0.3, 0.55) : 1;
+    poly(Array.from({length: 96}, (_, i) => pr(inPlane(R, i * Math.PI / 48))), PAL.blue, 0.12 * circle, PAL.blue, circle, 2.2);
+  }
+  if (scene === 1) {
+    const shrink = P(1, 0.55, 0.85), zvetseny = lerp(Math.sqrt(26) * 28, 2.6 * 100, zoom) / cam.k, len = lerp(zvetseny, R, shrink);
+    const tip = shapeE.map((v) => v / Math.sqrt(26) * len), T = pr(tip);
+    if (zoom > 0.9) {
+      const far = pr(shapeE.map((v) => v / Math.sqrt(26) * 2.6));
+      line(O[0], O[1], far[0], far[1], PAL.mute, 1.5, [5, 5]);
+    }
+    arrow(O, T, PAL.accent, 4.5); dot(T[0], T[1], PAL.accent); rich([shrink > 0.9 ? "z" : "e"], T[0] + 12, T[1] - 6, 26, PAL.accent, "left", 1);
+  }
+  if (scene === 2) {
+    // nejdřív 2y + 10 (nic se nepohne), potom −y (skok na protější stranu)
+    const flip = P(2, 0.55, 0.8);
+    z = inPlane(R, th0 + Math.PI * flip);
+    if (flip > 0) { const G = pr(shapeZ); dot(G[0], G[1], PAL.mute, 0.7); }
+    label = flip > 0.9 ? "z pro −y" : "z";
+  }
+  if (scene === 4) z = inPlane(R, th0 + 2 * Math.PI * seg(t, 0.05, 0.95));
+  if (scene >= 2) {
+    const T = pr(z);
+    arrow(O, T, PAL.accent, 4.5); dot(T[0], T[1], PAL.accent, 1, 8);
+    const u = K.unit(O, T);
+    text(label, T[0] + u[0] * 24, T[1] + u[1] * 24 + 6, 20, PAL.accent, u[0] < -0.3 ? "right" : u[0] > 0.3 ? "left" : "center");
+  }
+
+  const px = 690, x = px - 20;
+  const column = (name, v, cx, col, alpha, d) => {
+    text(name, cx + 8, 148, 19, col, "left", "normal", alpha);
+    matrix(v.map((q) => [fix(q, d)]), cx, 160, 20, col, alpha);
+  };
+  if (scene === 0) {
+    column("y", [2, 4, 9], px, PAL.blue, 1, 0);
+    column("ȳ · 1", [5, 5, 5], px + 70, PAL.mute, P(0, 0.35, 0.5), 0);
+    column("e", shapeE, px + 150, PAL.accent, P(0, 0.55, 0.7), 0);
+    text("e₁ + e₂ + e₃ = 0", x, 310, 20, PAL.accent, "left", "normal", P(0, 0.75, 0.9));
+  }
+  if (scene === 1) {
+    column("e", shapeE, px, PAL.mute, 1, 0);
+    column("z = e / σ", shapeZ, px + 110, PAL.accent, P(1, 0.6, 0.8), 2);
+    text("σ = ‖e‖ / √3 = " + fix(shapeSd), x, 310, 19, PAL.fg, "left", "normal", P(1, 0.45, 0.6));
+    text("‖z‖² = 3", x, 346, 22, PAL.accent, "left", "600", P(1, 0.75, 0.9));
+    text("stejná délka jako vektor 1: ‖1‖² = 3", x, 376, 16, PAL.mute, "left", "normal", P(1, 0.8, 0.95));
+  }
+  if (scene === 2) {
+    const stage = t < 0.22 ? 0 : t < 0.55 ? 1 : 2;
+    const y = [[2, 4, 9], [14, 18, 28], [-2, -4, -9]][stage];
+    column(["y", "2 · y + 10", "− y"][stage], y, px, PAL.blue, 1, 0);
+    column("z", z, px + 120, PAL.accent, 1, 2);
+    text(["původní tři hodnoty", "jiné jednotky: bod stojí", "otočená znaménka: protější bod"][stage], x, 316, 19, PAL.fg);
+  }
+  if (scene >= 3) {
+    const g = z.reduce((a, v) => a + v ** 3, 0) / 3, b = z.reduce((a, v) => a + v ** 4, 0) / 3;
+    column("z", z, px, PAL.accent, 1, 2);
+    // tři složky jako body na ose
+    const X = (v) => 800 + v * 80, Y = 300;
+    line(X(-1.6), Y, X(1.6), Y, PAL.axis, 2);
+    [-1, 0, 1].forEach((v) => { line(X(v), Y - 4, X(v), Y + 4, PAL.axis, 1.5); text(fix(v, 0), X(v), Y + 22, 14, PAL.mute, "center"); });
+    z.forEach((v, i) => { dot(X(v), Y - 12, PAL.accent, 1, 7); text(String(i + 1), X(v), Y - 28 - (i === 1 ? 14 : 0), 13, PAL.mute, "center"); });
+    if (scene === 3) {
+      text("tři čísla se dvěma podmínkami:", x, 380, 18, PAL.fg, "left", "normal", P(3, 0.6, 0.75));
+      text("součet 0 a délka √3", x, 406, 18, PAL.fg, "left", "normal", P(3, 0.65, 0.8));
+      text("zbývá jediný volný údaj, úhel", x, 440, 19, PAL.accent, "left", "600", P(3, 0.75, 0.9));
+    } else {
+      text("šikmost g₁ = " + fix(g), x, 380, 22, PAL.accent, "left", "600");
+      text("špičatost b₂ = " + fix(b), x, 414, 20, PAL.fg);
+      text(Math.abs(g) < 0.04 ? "souměrná trojice" : Math.abs(g) > 0.68 ? (g > 0 ? "jedna hodnota daleko vpravo" : "jedna hodnota daleko vlevo") : "", x, 456, 18, PAL.mute);
+    }
+  }
 }
 
 // =====================================================================================

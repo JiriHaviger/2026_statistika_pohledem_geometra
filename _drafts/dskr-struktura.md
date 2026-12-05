@@ -37,7 +37,7 @@ a zdůvodnění dělení $n-1$ jako vlastnosti odhadu patří do inferenční st
 | `dskr-05-prumer` | Těžiště tabulky: průměr | průměr ze seznamu a z tabulky (vážený), z tříd; srovnání s mediánem a modem | kolmý průmět na vektor jedniček; četnosti jako váhy ve skalárním součinu | dskr-02 (poloha), dskr-04 (těžiště), dskr-05 |
 | `dskr-06-rozptyl` | Jak daleko od středu: rozptyl a směrodatná odchylka | výpočet z tabulky, výpočet přes průměr čtverců, dělení n a n−1 jen jako dva zvyky | délka vektoru odchylek, Pythagorova věta; odchylky mají o rozměr méně | dskr-02 (variabilita), dskr-05 |
 | `dskr-07-prepocty` | Aritmetika dat: lineární transformace | posun a násobek, z-skór, robustní standardizace, normalizace; co dělá posun s distribuční funkcí | posun jde podél vektoru jedniček, násobek mění délku | dskr-03 |
-| `dskr-08-tvar` | Souměrnost a dlouhé chvosty: šikmost a špičatost | momenty z tabulky, vztah průměru a mediánu, tvar na distribuční funkci | příspěvky třetích a čtvrtých mocnin | dskr-02 (tvar) |
+| `dskr-08-tvar` | Souměrnost a dlouhé chvosty: šikmost a špičatost | šikmost a špičatost z mocnin z-skórů, tvar v tabulce a obrázku, hranice špičatosti | z-skóry na sféře (pro tři hodnoty na kružnici), rozklad druhých mocnin v Pythagorově větě | dskr-02 (tvar) |
 
 ### Blok C: porovnávání
 

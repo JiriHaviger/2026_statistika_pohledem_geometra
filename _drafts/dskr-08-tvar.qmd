@@ -1,6 +1,6 @@
 ---
 title: "Souměrnost a dlouhé chvosty: šikmost a špičatost"
-description: "Třetí a čtvrté mocniny odchylek popisují tvar rozdělení."
+description: "Po standardizaci zbývá směr vektoru: ten popisuje šikmost a špičatost."
 # náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
 format:
   html:
@@ -16,6 +16,9 @@ Většina lidí ve firmě má plat pod průměrem. Zní to nemožně, ale stač�
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
+import {vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {shapeScenes, shapeDraw} from "../assets/scene-dskr.js"
 import {vozidla, spokojenost, cetnosti, rozbalit, tabulkaCetnosti, tabulka, kvantil, prumer, rozptyl, volba, osa} from "../assets/dskr.js"
 import {kviz} from "../assets/kviz.js"
 ```
@@ -33,9 +36,11 @@ moment_d08 = (data, k) => { const m = prumer(data), s = Math.sqrt(rozptyl(data))
 
 ## Šikmost
 
-Hodnoty nejdřív [převedeme na z-skóry](dskr-07-prepocty.qmd), aby nezáleželo na jednotkách. [Šikmost]{.highlight-term} je průměr jejich třetích mocnin. Třetí mocnina zachovává znaménko a vzdálené hodnoty zesiluje, takže o výsledku rozhoduje, na které straně leží ty nejvzdálenější. Kladná šikmost znamená dlouhý chvost doprava, záporná doleva, u souměrných dat je nula.
+Hodnoty $y_i$ nejdřív [převedeme na z-skóry](dskr-07-prepocty.qmd) $z_i=(y_i-\bar y)/\sigma$, aby nezáleželo na jednotkách. [Šikmost]{.highlight-term} je průměr jejich třetích mocnin. Třetí mocnina zachovává znaménko a vzdálené hodnoty zesiluje, takže o výsledku rozhoduje, na které straně leží ty nejvzdálenější. Kladná šikmost znamená dlouhý chvost doprava, záporná doleva, u souměrných dat je nula.
 
-[Špičatost]{.highlight-term} je průměr čtvrtých mocnin. Znaménko mizí a vzdálené hodnoty se zesilují ještě víc, takže měří, jak těžké jsou chvosty. Pro [normální rozdělení](../01-pravdepodobnost/prst-07-spojita-typicka.qmd) vychází 3, a proto se často uvádí přebytek nad trojkou.
+[Špičatost]{.highlight-term} je průměr čtvrtých mocnin. Znaménko mizí a vzdálené hodnoty se zesilují ještě víc, takže měří, jak těžké jsou chvosty. Pro [normální rozdělení](../01-pravdepodobnost/prst-07-spojita-typicka.qmd) vychází 3, a proto se často uvádí přebytek nad trojkou. Šikmost značíme $g_1$, špičatost $b_2$.
+
+$$g_1=\frac1n\sum z_i^3,\qquad b_2=\frac1n\sum z_i^4$$
 
 S těmito čísly je spojen britský statistik [Karl Pearson (1857–1936)]{.smallcaps}, který popis rozdělení pomocí průměrů mocnin rozpracoval a zavedl i pro špičatost odborný název kurtosis.
 
@@ -57,7 +62,7 @@ U počtu vozidel vychází šikmost $1{,}24$. Tabulka ukazuje, kolik k ní přis
 //| classes: rez-240
 {
   const t = tabulkaCetnosti(cetnosti(vozidla)), m = prumer(vozidla), s = Math.sqrt(rozptyl(vozidla));
-  return tabulka(["x", "p", "z", "z³ · p", "z⁴ · p"],
+  return tabulka(["y", "p", "z", "z³ · p", "z⁴ · p"],
     t.map((r) => { const z = (r.x - m) / s; return [r.x, cz(r.p, 1), cz(z, 2), cz(z ** 3 * r.p, 3), cz(z ** 4 * r.p, 3)]; })
       .concat([["celkem", cz(1, 1), "", cz(moment_d08(vozidla, 3), 3), cz(moment_d08(vozidla, 4), 3)]]));
 }
@@ -109,7 +114,7 @@ viewof tvar_d08 = volba(["chvost vpravo", "souměrné", "chvost vlevo", "těžk�
     "chvost vlevo": [1, 1, 2, 4, 6, 10, 18, 28, 30], "těžké chvosty": [8, 2, 4, 16, 40, 16, 4, 2, 8]}[tvar_d08];
   const radky = n.map((k, i) => ({x: i + 1, n: k})), d = rozbalit(radky), t = tabulkaCetnosti(radky);
   const plot = Plot.plot({
-    width, height: 250, style: plotStyle, x: {domain: [0.4, 9.6], label: "x"}, y: {label: "relativní četnost", grid: true, tickFormat: osa},
+    width, height: 250, style: plotStyle, x: {domain: [0.4, 9.6], label: "y"}, y: {label: "relativní četnost", grid: true, tickFormat: osa},
     marks: [Plot.rectY(t, {x1: (r) => r.x - 0.45, x2: (r) => r.x + 0.45, y: "p", fill: C.primary}),
       Plot.ruleX([prumer(d)], {stroke: C.accent, strokeWidth: 3}), Plot.ruleX([kvantil(d, 0.5)], {stroke: C.text, strokeWidth: 2, strokeDasharray: "5,4"}), Plot.ruleY([0], {stroke: C.context})]
   });
@@ -117,13 +122,126 @@ viewof tvar_d08 = volba(["chvost vpravo", "souměrné", "chvost vlevo", "těžk�
 }
 ```
 
-## Geometrický pohled: směr vektoru odchylek
+## Geometrický pohled: po standardizaci zbývá směr
 
-Po standardizaci mají všechny soubory stejně dlouhý vektor odchylek. Liší se jen jeho **směr**, tedy to, jak se celková délka rozdělila mezi složky. Může být rozprostřena rovnoměrně mezi mnoho pozorování, nebo soustředěna do několika málo velkých složek. Špičatost měří právě toto soustředění: je nejmenší, když mají všechny odchylky stejnou velikost, a roste, když délku nese jen pár složek. Šikmost navíc rozlišuje, na kterou stranu ty velké složky míří.
+Z-skóry všech hodnot tvoří vektor $\mathbf z=\mathbf e/\sigma$. Je kolmý k vektoru jedniček, protože se jeho složky sečtou na nulu, a má vždy stejnou délku, $\|\mathbf z\|^2=n$, tedy přesně jako vektor $\mathbf 1$. Poloha i rozptýlení zmizely. Dva soubory se mohou lišit už jen **směrem** vektoru $\mathbf z$, a právě ten nese tvar.
+
+Dá se to říct i takto: vektor má pevnou délku a tvar rozhoduje, jestli se o ni složky dělí rovným dílem, nebo ji drží jedna z nich. U tří hodnot je celý obrázek vidět: rovina kolmá k $\mathbf 1$ a v ní kružnice o poloměru $\sqrt3$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrý vektor jsou tři hodnoty, oranžový nejdřív jejich odchylky a potom z-skóry. Šedé osy patří jednotlivým pozorováním. Na konci bod obíhá kružnici: sledujte tři hodnoty na malé ose vpravo a to, jak se mění šikmost.
+:::
+
+```{ojs}
+//| classes: rez-400
+scenePlayer({scenes: shapeScenes, draw: shapeDraw, invalidation})
+```
+
+Délka vektoru $\mathbf z$ je pro všechny soubory stejná, a přesto se tvar mění. Rozhoduje natočení, protože osy tu nejsou libovolné: každá znamená jedno pozorování. Tvar tedy popisuje, **jak je vektor $\mathbf z$ natočený vůči těmto osám**. Míří-li co nejvíc k některé z nich, jedna hodnota stojí daleko vpravo od zbylých dvou, míří-li co nejvíc od ní, stojí daleko vlevo. Přesně v polovině mezi sousedními takovými směry je trojice souměrná.
+
+::: {.callout-note}
+## Jak číst ukázku
+Posuvníkem obíháte kružnici. Vlevo je pohled kolmo na rovinu s osami tří pozorování, vpravo šikmost jako funkce úhlu a pod tím tři výsledné z-skóry. Najděte všech šest úhlů se souměrnou trojicí a všech šest s největší šikmostí na jednu nebo druhou stranu. Výchozí úhel $136^\circ$ odpovídá hodnotám $2$, $4$, $9$.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof fi_d08 = Inputs.range([0, 360], {step: 1, value: 136, label: "úhel (°)"})
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const fi = fi_d08 * Math.PI / 180, R = Math.sqrt(3);
+  const slozky = (a) => [0, 1, 2].map((k) => Math.SQRT2 * Math.cos(a + 2 * Math.PI * k / 3));
+  const g1 = (a) => d3.mean(slozky(a), (v) => v ** 3), nula = (v) => (Math.abs(v) < 5e-3 ? 0 : v);
+  const z = slozky(fi);
+  const vedle = width >= 620, strana = vedle ? 300 : Math.min(width, 300);
+  const osy = [0, 1, 2].map((k) => ({k, x: 2.3 * Math.cos(-2 * Math.PI * k / 3), y: 2.3 * Math.sin(-2 * Math.PI * k / 3)}));
+  const kruh = Plot.plot({
+    width: strana, height: strana, margin: 8, style: plotStyle, x: {domain: [-3.6, 3.6], axis: null}, y: {domain: [-3.6, 3.6], axis: null},
+    marks: [
+      Plot.line(d3.range(0, 361, 3), {x: (a) => R * Math.cos(a * Math.PI / 180), y: (a) => R * Math.sin(a * Math.PI / 180), stroke: C.primary, strokeWidth: 2}),
+      Plot.arrow(osy, {x1: () => 0, y1: () => 0, x2: "x", y2: "y", stroke: C.context}),
+      Plot.text(osy.slice(0, 1), {x: "x", y: "y", dy: -12, text: () => "1. hodnota", fill: C.context, fontSize: 13}),
+      Plot.text(osy.slice(1), {x: (d) => d.x * 1.17, y: (d) => d.y * 1.17, text: (d) => (d.k + 1) + ". hodnota", fill: C.context, fontSize: 13}),
+      Plot.arrow([0], {x1: () => 0, y1: () => 0, x2: () => R * Math.cos(fi), y2: () => R * Math.sin(fi), stroke: C.accent, strokeWidth: 3.5}),
+      Plot.dot([0], {x: () => R * Math.cos(fi), y: () => R * Math.sin(fi), r: 6, fill: C.accent})
+    ]
+  });
+  const krivka = Plot.plot({
+    width: vedle ? width - strana - 20 : width, height: 240, marginBottom: 40, style: plotStyle, x: {domain: [0, 360], label: "úhel (°)", ticks: d3.range(0, 361, 60)},
+    y: {domain: [-0.85, 0.85], label: "šikmost", grid: true, tickFormat: osa},
+    marks: [Plot.ruleY([0], {stroke: C.context}), Plot.line(d3.range(0, 360.5, 2), {x: (a) => a, y: (a) => g1(a * Math.PI / 180), stroke: C.primary, strokeWidth: 3}),
+      Plot.dot([fi_d08], {x: (a) => a, y: () => g1(fi), r: 6, fill: C.accent})]
+  });
+  const body = Plot.plot({
+    width: Math.min(width, 560), height: 90, marginTop: 20, marginBottom: 32, style: plotStyle, x: {domain: [-1.6, 1.6], label: "z", tickFormat: osa}, y: {domain: [0, 1.1], axis: null},
+    marks: [Plot.ruleY([0.2], {stroke: C.context}), Plot.dot(z, {x: (v) => v, y: () => 0.55, r: 7, fill: C.accent}),
+      Plot.text(z.map((v, k) => ({v, k})), {x: "v", y: () => 0.95, text: (d) => String(d.k + 1), fill: C.context})]
+  });
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${kruh}<div>${krivka}</div></div>${body}
+    <div style="font-size:15px;min-height:2em">z = (${z.map((v) => cz(nula(v), 2)).join("; ")}), šikmost <b>${cz(nula(g1(fi)), 2)}</b>, špičatost <b>${cz(d3.mean(z, (v) => v ** 4), 2)}</b></div>`;
+}
+```
+
+U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř hodnot má vektor $\mathbf z$ dost volnosti na to, aby se spolu se šikmostí měnila i špičatost.
+
+## Šikmost a špičatost v jedné Pythagorově větě
+
+Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a zbytek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
+
+$$\mathbf z^2=\mathbf 1+g_1\,\mathbf z+\mathbf r,\qquad b_2=1+g_1^2+\frac{\|\mathbf r\|^2}{n}$$
+
+Druhá rovnost je Pythagorova věta pro tři kolmé části, vydělená počtem hodnot, protože $\|\mathbf z^2\|^2/n$ je právě špičatost. Plyne z ní hranice, kterou žádná data nepřekročí: **špičatost je nejméně $g_1^2+1$**. Zbytek $\mathbf r$ je nulový jen tehdy, když data nabývají pouze dvou různých hodnot.
+
+::: {.callout-note}
+## Jak číst ukázku
+Každý soubor je bod: vodorovně šikmost, svisle špičatost. Do šedé oblasti pod křivkou $g_1^2+1$ se žádný soubor nedostane. U zvoleného souboru jsou svisle nad sebou tři části špičatosti: šedá jednička, modrá $g_1^2$ a oranžový zbytek. Porovnejte soubory se dvěma hodnotami se souměrnými daty.
+:::
+
+```{ojs}
+viewof soubor_d08 = volba(["tři hodnoty", "vozidla", "spokojenost", "souměrné", "těžké chvosty", "dvě hodnoty", "jedna odlehlá"], "soubor")
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const rozbal = (n) => rozbalit(n.map((k, i) => ({x: i + 1, n: k})));
+  const soubory = {
+    "tři hodnoty": [2, 4, 9], "vozidla": vozidla, "spokojenost": rozbalit(spokojenost),
+    "souměrné": rozbal([1, 4, 10, 20, 30, 20, 10, 4, 1]), "těžké chvosty": rozbal([8, 2, 4, 16, 40, 16, 4, 2, 8]),
+    "dvě hodnoty": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1], "jedna odlehlá": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+  };
+  const body = Object.entries(soubory).map(([jmeno, d]) => ({jmeno, g: moment_d08(d, 3), b: moment_d08(d, 4)}));
+  const q = body.find((o) => o.jmeno === soubor_d08), d = soubory[soubor_d08];
+  const nula = (v) => (Math.abs(v) < 5e-4 ? 0 : v);
+  const g2 = q.g * q.g, zbytek = nula(q.b - 1 - g2);
+  const gs = d3.range(-3, 3.001, 0.05);
+  const usek = (od, po, barva) => Plot.link([0], {x1: () => q.g, x2: () => q.g, y1: () => od, y2: () => po, stroke: barva, strokeWidth: 8});
+  const plot = Plot.plot({
+    width: Math.min(width, 640), height: 330, style: plotStyle, x: {domain: [-3, 3], label: "šikmost", tickFormat: osa}, y: {domain: [0, 10], label: "špičatost", grid: true},
+    marks: [
+      Plot.areaY(gs, {x: (g) => g, y1: () => 0, y2: (g) => Math.min(g * g + 1, 10), fill: C.contextLight, fillOpacity: 0.3}),
+      Plot.line(gs, {x: (g) => g, y: (g) => g * g + 1, stroke: C.context, strokeWidth: 2}),
+      usek(0, 1, C.context), usek(1, 1 + g2, C.primary), zbytek > 0 ? usek(1 + g2, q.b, C.accent) : null,
+      Plot.dot(body, {x: "g", y: "b", r: 4.5, fill: C.context}),
+      Plot.dot([q], {x: "g", y: "b", r: 7, fill: C.accent, stroke: C.text, strokeWidth: 1.5})
+    ]
+  });
+  const m = prumer(d), s = Math.sqrt(rozptyl(d)), z = d.map((v) => (v - m) / s);
+  const sloupec = (nadpis, h) => html`<div style="text-align:center"><div style="margin-bottom:4px">${nadpis}</div>${vec(h.map(nula), 2)}</div>`;
+  const vektory = d.length <= 3
+    ? html`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px">${sloupec("z²", z.map((v) => v * v))}<span>=</span>${sloupec("1", z.map(() => 1))}<span>+</span>${sloupec("g₁ · z", z.map((v) => q.g * v))}<span>+</span>${sloupec("r", z.map((v) => v * v - 1 - q.g * v))}</div>`
+    : html`<div style="font-size:14px">Vektory mají ${d.length} složek, vypsány jsou jen u tří hodnot.</div>`;
+  return html`${plot}<div style="font-size:15px;min-height:2em">špičatost <b>${cz(q.b, 2)}</b> = 1 + ${cz(g2, 2)} + ${cz(zbytek, 2)} (šikmost ${cz(nula(q.g), 2)})</div><div style="min-height:7em">${vektory}</div>`;
+}
+```
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Šikmost říká, na které straně je dlouhý chvost. Špičatost říká, jak moc o rozptýlení rozhodují vzdálené hodnoty. Obě čísla se vždy dívejte spolu s obrázkem.
+Po standardizaci zbývá jen směr vektoru a šikmost se špičatostí popisují právě ten. Špičatost nemůže být menší než šikmost na druhou plus jedna a rovnost nastane, jen když mají data dvě různé hodnoty.
 :::
 
 ::: {.callout-warning}
@@ -150,7 +268,12 @@ kviz([
   {q: "Kolikrát víc přispěje druhý do špičatosti?", options: ["3krát", "9krát", "81krát"], correct: 2, why: "3⁴ = 81."},
   {q: "Záporný z-skór přispívá do šikmosti", options: ["záporně", "kladně", "vůbec"], correct: 0, why: "Třetí mocnina zachovává znaménko."},
   {q: "Všechny mzdy se zdvojnásobí. Šikmost", options: ["se zdvojnásobí", "se nezmění", "vzroste osmkrát"], correct: 1, why: "Počítá se ze z-skórů, ty se nezmění."},
-  {q: "Špičatost normálního rozdělení je", options: ["0", "1", "3"], correct: 2, why: "Přebytek špičatosti se proto počítá od trojky."}
+  {q: "Špičatost normálního rozdělení je", options: ["0", "1", "3"], correct: 2, why: "Přebytek špičatosti se proto počítá od trojky."},
+  {zadani: "Z deseti zákazníků osm nic nereklamovalo (0) a dva reklamovali jednou (1). Šikmost vyšla 1,5."},
+  {q: "Špičatost těchto dat je", options: ["1,5", "2,25", "3,25"], correct: 2, why: "Data mají jen dvě hodnoty, takže špičatost je 1,5 · 1,5 + 1."},
+  {zadani: "Někdo hlásí, že jeho data mají šikmost 2 a špičatost 4."},
+  {q: "Co s tím?", options: ["je to možné", "nemůže to tak být", "záleží na počtu hodnot"], correct: 1, why: "Špičatost je nejméně 2 · 2 + 1 = 5."},
+  {q: "Vektor z-skórů deseti hodnot má délku umocněnou na druhou", options: ["1", "10", "závisí na datech"], correct: 1, why: "Je stejně dlouhý jako vektor deseti jedniček."}
 ])
 ```
 :::
@@ -163,5 +286,7 @@ kviz([
 | šikmost | průměr třetích mocnin z-skórů, znaménko ukazuje stranu delšího chvostu |
 | špičatost | průměr čtvrtých mocnin z-skórů, váha vzdálených hodnot |
 | poloha | dlouhý chvost táhne průměr na svou stranu od mediánu |
-| geometricky | po standardizaci zbývá směr vektoru odchylek a to, jak soustředěný je |
+| geometricky | po standardizaci zbývá směr vektoru, vždy stejně dlouhého jako vektor jedniček |
+| tři hodnoty | z-skóry leží na kružnici, tvar je jediný úhel |
+| hranice | špičatost je nejméně šikmost na druhou plus jedna, rovnost jen pro dvě různé hodnoty |
 :::
