@@ -59,3 +59,13 @@ export const tQuantile = (p, v) => {
 
 // distribuční funkce chí-kvadrát (integrace hustoty, pro ukázky stačí)
 export const chi2Cdf = (x, k) => x <= 0 ? 0 : simpson((u) => chi2Pdf(Math.max(u, 1e-12), k), 0, x, 2000);
+
+// kvantil standardního normálního rozdělení půlením intervalu (pro ukázky stačí)
+export const normQuantile = (p) => {
+  let lo = -10, hi = 10;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (Phi(mid) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+};

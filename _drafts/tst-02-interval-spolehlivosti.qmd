@@ -1,0 +1,204 @@
+---
+title: "Interval spolehlivosti"
+description: "Rozmezí, ve kterém s danou jistotou leží skutečná hodnota: jak se počítá, co znamená a jak velký výběr potřebujeme."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Průzkum říká, že průměrná doba čekání v ordinaci je 5,8 minuty. Dalo by se z toho usuzovat, že pacienti čekají přesně 5,8 minuty, jenže je to jen průměr 30 pacientů. Poctivější odpověď zní: „skutečný průměr je nejspíš mezi 5,0 a 6,6 minuty“. Takové rozmezí se nazývá interval spolehlivosti a říká nám nejen odhad, ale i to, jak moc mu můžeme věřit.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+import {columnWidth} from "../assets/anim.js"
+import {Phi, phi, tQuantile, normQuantile} from "../assets/rozdeleni.js"
+import {tabulka, volba, osa} from "../assets/dskr.js"
+import {schema} from "../assets/schema-inference.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+```
+
+```{ojs}
+cz02 = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+Dvě schémata ukazují, v čem se interval liší od pravděpodobnosti. Pravděpodobnost jde od známé populace k výběru, interval spolehlivosti od známého výběru k populaci:
+
+```{ojs}
+//| classes: rez-330
+schema("prst", "ci")
+```
+
+## Odhad a jeho nejistota
+
+Výběrový průměr je **bodový odhad** střední hodnoty: jedno číslo, které je nejlepším tipem, ale skoro jistě se skutečné hodnotě nerovná. Víme, že kolísá kolem skutečné hodnoty zhruba o standardní chybu $s/\sqrt n$. [Interval spolehlivosti]{.highlight-term} (též konfidenční interval) tuto nejistotu zachytí tak, že kolem odhadu vytyčí rozmezí:
+
+$$\bar x \pm t_{\alpha/2,\,n-1}\cdot\frac{s}{\sqrt n}.$$
+
+Číslo $t$ je kritická hodnota Studentova rozdělení s $n-1$ stupni volnosti (u velkých výběrů se blíží 1,96 pro 95% interval). Pro čekání v ordinaci vyjde z $n = 30$ pacientů s průměrem 5,8 min a směrodatnou odchylkou 2,1 min:
+
+$$5{,}8 \pm 2{,}045\cdot\frac{2{,}1}{\sqrt{30}} = 5{,}8 \pm 0{,}78 \;\Rightarrow\; (5{,}02;\ 6{,}58).$$
+
+## Co přesně „95 %“ znamená
+
+Číslo 95 % **není** pravděpodobnost, že skutečný průměr leží v našem konkrétním intervalu. Skutečný průměr je pevné (neznámé) číslo, leží v něm, nebo ne. Náhodný je interval: kdybychom výběr opakovali a pokaždé vypočítali interval, asi 95 % takových intervalů by skutečný průměr zachytilo.
+
+::: {.callout-note}
+## Jak číst ukázku
+Každý vodorovný úsečkový interval je 95% interval spolehlivosti z jednoho nového výběru 30 pacientů, kteří čekají v průměru 6 minut (svislá čára, tu ve skutečnosti neznáme). Modré intervaly skutečný průměr zachytily, oranžové ne. Zkuste změnit úroveň spolehlivosti: při 99 % budou intervaly širší a chybí jich méně, při 80 % užší a chybějících víc.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof uroven02 = Inputs.select([0.80, 0.90, 0.95, 0.99], {value: 0.95, label: "úroveň spolehlivosti", format: (a) => Math.round(a * 100) + " %"})
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const mu = 6, sigma = 2.1, n = 30, K = 40;
+  const r = d3.randomLcg(202), nrm = d3.randomNormal.source(r)(mu, sigma);
+  const tc = tQuantile(1 - (1 - uroven02) / 2, n - 1);
+  const intervaly = d3.range(K).map((i) => {
+    const v = d3.range(n).map(() => nrm());
+    const m = d3.mean(v), s = d3.deviation(v), h = tc * s / Math.sqrt(n);
+    return {i, od: m - h, po: m + h, m, ok: m - h <= mu && mu <= m + h};
+  });
+  const zachyceno = intervaly.filter((d) => d.ok).length;
+  const plot = Plot.plot({
+    width, height: 360, style: plotStyle,
+    x: {domain: [4, 8], label: "průměrná doba čekání (min)"}, y: {axis: null, domain: [-1, K]},
+    marks: [
+      Plot.ruleX([mu], {stroke: C.text, strokeWidth: 1.5}),
+      Plot.link(intervaly, {x1: "od", x2: "po", y1: "i", y2: "i", stroke: (d) => d.ok ? C.primary : C.accent, strokeWidth: 2}),
+      Plot.dot(intervaly, {x: "m", y: "i", fill: (d) => d.ok ? C.primary : C.accent, r: 2.5})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2.2em">Z ${K} intervalů zachytilo skutečný průměr
+    <b>${zachyceno}</b> (${cz02(100 * zachyceno / K, 0)} %), nominálně ${Math.round(uroven02 * 100)} %.</div>`;
+}
+```
+
+Při 40 intervalech se skutečný počet zachycení od nominální hodnoty trochu liší, to je v pořádku: úroveň spolehlivosti platí v dlouhé řadě opakování.
+
+::: {.callout-warning}
+## Pozor
+Nesprávné je říkat „s 95% pravděpodobností leží skutečný průměr mezi 5,02 a 6,58“. Správně: „metoda, kterou jsme interval spočítali, zachytí skutečnou hodnotu v 95 % případů“. Praktičtěji se interval čte jako rozsah hodnot střední hodnoty, které data ještě rozumně připouštějí.
+:::
+
+## Od čeho závisí šířka intervalu
+
+Polovina šířky intervalu (**odchylka**, též *margin of error*) je kritická hodnota krát standardní chyba. Tři věci ji ovlivňují. Vyšší úroveň spolehlivosti vyžaduje větší kritickou hodnotu, a tedy širší interval (jistota něco stojí). Větší rozptyl dat zvětšuje standardní chybu. Větší výběr ji zmenšuje, ale jen s odmocninou: čtyřnásobek dat zúží interval na polovinu.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šířka 95% intervalu pro střední hodnotu, když je směrodatná odchylka 2,1 minuty. Posuvníkem měníte počet pacientů $n$ (vodorovná osa) a vidíte, jak rychle se interval zužuje zprvu a jak pomalu později. Zkuste najít výběr, při kterém je polovina šířky menší než 0,5 minuty.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof sd02 = Inputs.range([1, 4], {step: 0.1, value: 2.1, label: "směrodatná odchylka (min)"})
+```
+
+```{ojs}
+//| classes: rez-300
+{
+  const ns = d3.range(4, 201, 2);
+  const data = ns.map((n) => ({n, h: tQuantile(0.975, n - 1) * sd02 / Math.sqrt(n)}));
+  const plot = Plot.plot({
+    width, height: 260, style: plotStyle,
+    x: {domain: [0, 200], label: "počet pacientů n"}, y: {domain: [0, 2.5], label: "polovina šířky intervalu (min)"},
+    marks: [
+      Plot.ruleY([0.5], {stroke: C.context, strokeDasharray: "4,3"}),
+      Plot.line(data, {x: "n", y: "h", stroke: C.primary, strokeWidth: 2.5, clip: true}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  const nutne = ns.find((n) => tQuantile(0.975, n - 1) * sd02 / Math.sqrt(n) <= 0.5);
+  return html`${plot}<div style="font-size:15px;min-height:2.2em">Polovina šířky klesne pod 0,5 min při <b style="color:${C.accent}">${nutne ?? "více než 200"}</b> pacientech (přerušovaná čára).</div>`;
+}
+```
+
+## Jak velký výběr potřebujeme
+
+Často se ptáme opačně: kolik měření potřebujeme, aby polovina šířky intervalu nepřekročila danou mez $E$? Z rovnice $E = z\,\sigma/\sqrt n$ plyne
+
+$$n \ge \left(\frac{z\,\sigma}{E}\right)^2.$$
+
+Chceme-li průměrnou dobu čekání s odchylkou nejvýše $E = 0{,}5$ minuty a odhadujeme $\sigma \approx 2{,}1$, vyjde pro 95% interval $n \ge (1{,}96 \cdot 2{,}1 / 0{,}5)^2 = 67{,}8$, tedy 68 pacientů. Zpřesnění na polovinu ($E = 0{,}25$) stojí čtyřikrát tolik, 272 pacientů.
+
+::: {.callout-tip}
+## Jak na to v Excelu
+Kritickou hodnotu $t$ pro 95% interval a $n-1$ stupňů volnosti vrací `=T.INV.2T(0,05; n-1)`. Polovinu šířky intervalu vrací rovnou `=CONFIDENCE.T(0,05; s; n)`, kde `s` je směrodatná odchylka výběru.
+:::
+
+## Interval spolehlivosti pro podíl
+
+Zjišťujeme-li, jaký podíl lidí s něčím souhlasí, odhadujeme pravděpodobnost $\pi$. Výběrový podíl $\hat p$ z $n$ nezávislých odpovědí má standardní chybu $\sqrt{\hat p(1-\hat p)/n}$ a 95% interval je
+
+$$\hat p \pm 1{,}96\sqrt{\frac{\hat p\,(1-\hat p)}{n}}.$$
+
+Z 120 dotázaných studentů se 45 vyslovilo pro zavedení nového rozvrhu, takže $\hat p = 0{,}375$ a interval je $0{,}375 \pm 0{,}087$, tedy od 28,8 % do 46,2 %. Interval je přibližný, pro malé $n$ nebo podíl blízký 0 či 1 je nepřesný (existují lepší varianty, třeba Wilsonův interval). Nejvíce kolísá podíl blízký 50 %, proto se při plánování velikosti průzkumu počítá s nejhorším případem $\hat p = 0{,}5$. Pro přesnost $E = 0{,}05$ (5 procentních bodů) při 95% jistotě vychází
+
+$$n \ge \frac{1{,}96^2\cdot 0{,}5\cdot 0{,}5}{0{,}05^2} = 384{,}2,$$
+
+tedy 385 respondentů. Proto mají volební průzkumy typicky okolo tisíce respondentů: dává to přesnost kolem 3 procentních bodů.
+
+## Interval a test spolu souvisí
+
+Interval spolehlivosti a test dávají totéž. 95% interval obsahuje právě ty hodnoty $\mu_0$, které test na hladině $\alpha = 0{,}05$ **nezamítne**. Interval pro čekání, od 5,02 do 6,58 min, tedy neobsahuje hodnotu 5,0 (jen o vlásek), a test nulové hypotézy „průměr je 5 minut“ na hladině 5 % ji proto zamítne. Interval navíc ukazuje, **jak velký** rozdíl je a jak přesně ho umíme určit, což samotná p-hodnota neřekne. Proto se doporučuje uvádět interval vždy.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Interval spolehlivosti je odhad ± kritická hodnota × standardní chyba. Úroveň (95 %) říká, jak často metoda skutečnou hodnotu zachytí, ne pravděpodobnost pro jeden konkrétní interval. Širší je při vyšší úrovni a větším rozptylu, užší při větším výběru, a to s odmocninou $n$.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+kviz([
+  {zadani: "Pojišťovna zjišťuje průměrnou výši škody při nehodě. Ze 49 škod vyšel průměr 20 000 Kč a směrodatná odchylka 7 000 Kč. Pracujte s kritickou hodnotou 2 (přibližně 95%)."},
+  {q: "Standardní chyba průměru (v Kč)", options: ["1 000", "7 000", "143"], correct: 0, why: "s/√n = 7000/7 = 1000."},
+  {q: "Přibližný 95% interval spolehlivosti (v Kč)", options: ["18 000 až 22 000", "13 000 až 27 000", "19 000 až 21 000"], correct: 0, why: "20 000 ± 2 · 1 000."},
+  {q: "Pojišťovna chce interval dvakrát užší. Počet škod musí být", options: ["2×", "4×", "8×"], correct: 1, why: "Šířka klesá s √n, na polovinu tedy stačí čtyřnásobek dat."},
+  {q: "Správně se 95% interval čte", options: ["skutečný průměr je v tomto intervalu s pravděpodobností 95 %", "postup, kterým se interval vypočítal, zachytí skutečný průměr v 95 % výběrů", "95 % škod je mezi 18 000 a 22 000"], correct: 1, why: "Náhodný je interval, skutečný průměr je pevné číslo."},
+  {zadani: "Ze 200 náhodně vybraných studentů se 80 učí s hudbou."},
+  {q: "Odhad podílu", options: ["0,40", "0,50", "0,80"], correct: 0, why: "80/200 = 0,40."},
+  {q: "Přibližný 95% interval pro podíl", options: ["33 % až 47 %", "35 % až 45 %", "20 % až 60 %"], correct: 0, why: "0,40 ± 1,96·√(0,4·0,6/200) = 0,40 ± 0,068."},
+  {q: "Pro přesnost ±3 procentní body při 95% jistotě a neznámém podílu potřebujeme asi", options: ["385", "1 068", "10 000"], correct: 1, why: "1,96² · 0,25 / 0,03² = 1 067,1, tedy 1 068."},
+  {q: "Interval pro střední hodnotu je od 47,5 do 50,9 a testujeme H₀ μ = 50 na hladině 5 %. Test", options: ["zamítne H₀", "nezamítne H₀", "nelze rozhodnout"], correct: 1, why: "Hodnota 50 leží uvnitř 95% intervalu, tedy ji test nezamítne."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| bodový odhad | jedno číslo z výběru, skoro jistě se skutečné hodnotě nerovná |
+| interval spolehlivosti | odhad ± kritická hodnota × standardní chyba |
+| význam 95 % | postup zachytí skutečnou hodnotu ve 95 % opakovaných výběrů |
+| šířka | roste s úrovní spolehlivosti a rozptylem, klesá s $\sqrt n$ |
+| velikost výběru | pro danou přesnost $E$ je potřeba $n=(z\sigma/E)^2$ |
+| podíl | $\hat p\pm z\sqrt{\hat p(1-\hat p)/n}$, nejhorší případ $\hat p=0{,}5$ |
+| souvislost s testem | interval obsahuje právě hodnoty, které test nezamítne |
+:::

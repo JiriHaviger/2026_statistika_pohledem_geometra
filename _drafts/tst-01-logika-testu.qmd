@@ -1,0 +1,236 @@
+---
+title: "Populace, výběr a logika testu"
+description: "Jak z výběru usoudit na populaci: nulová hypotéza, p-hodnota, hladina významnosti a dva druhy chyb."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Pražírna prodává kávu v baleních s údajem 250 g. Zákazník si na váze změřil 30 balení a vyšel mu průměr 253,2 g. Je to náhoda, nebo balicí linka nasypává víc, než má? Na to odpovídá statistický test. Tato kapitola vysvětluje jeho logiku na nejjednodušším případě, kdy známe směrodatnou odchylku plnicího stroje, a stejná logika se pak opakuje u všech dalších testů v knize.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+import {columnWidth} from "../assets/anim.js"
+import {Phi, phi, normQuantile} from "../assets/rozdeleni.js"
+import {tabulka, volba, osa} from "../assets/dskr.js"
+import {schema, matice, alternativy} from "../assets/schema-inference.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+```
+
+```{ojs}
+cz01 = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+Dvě schémata ukazují, v čem se test liší od pravděpodobnosti. Pravděpodobnost jde od známé populace k výběru, test hypotézy se ptá opačně:
+
+```{ojs}
+//| classes: rez-330
+schema("prst", "test")
+```
+
+Statistika tedy obrací otázku teorie pravděpodobnosti: máme výběr a z něj usuzujeme na populaci. Tato kapitola ukazuje, jak se to dělá u testu hypotézy.
+
+## Populace a výběr
+
+Všechna balení, která linka kdy naplní, tvoří [populaci]{.highlight-term}. Tu nikdy neprojdeme celou, vždy máme jen [výběr]{.highlight-term}, tedy několik balení, která jsme zvážili. Číslo spočtené z výběru (třeba průměr) se nazývá **výběrová charakteristika**, číslo, které platí pro celou populaci (skutečná střední hodnota $\mu$), je **parametr**. Parametr neznáme a z výběru ho jen odhadujeme.
+
+Klíčové je, že výběrový průměr sám kolísá: druhý výběr 30 balení by dal jiný průměr než první. Při nezávislém výběru $n$ hodnot se směrodatnou odchylkou $\sigma$ má průměr směrodatnou odchylku $\sigma/\sqrt n$, které se říká **standardní chyba**. Pro naši linku s $\sigma = 8$ g a $n = 30$ je to 1,46 g. Průměr třiceti balení tedy kolísá kolem skutečné střední hodnoty zhruba o poldruhého gramu. Proč tomu tak je, vysvětluje kapitola o lineárních kombinacích veličin, a že je průměr navíc přibližně normální, říká centrální limitní věta.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Adelaide*
+
+Britský statistik a genetik. Zavedl p-hodnotu jako běžnou míru svědectví proti nulové hypotéze a nastavil podobu testování, jak ji známe dnes.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+Úvahu o tom, zda je výsledek v souladu s nějakou hypotézou, systematizoval [Ronald Aylmer Fisher (1890–1962)]{.smallcaps}. Jeho myšlenka je prostá: předpokládejme, že balicí linka funguje správně, a ptejme se, jak překvapivý je pak náš výsledek.
+
+## Nulová hypotéza a testová statistika
+
+[Nulová hypotéza]{.highlight-term} $H_0$ říká, že se nic neděje: skutečná střední hodnota je přesně 250 g. [Alternativní hypotéza]{.highlight-term} $H_1$ říká, že se něco děje: střední hodnota je větší než 250 g (linka sype víc, tomu se říká **jednostranná** alternativa; další podoby jsou v samostatném oddíle níže). Test je pak pravidlo, jak z výběru rozhodnout, zda $H_0$ zamítnout.
+
+Pozorovaný rozdíl 3,2 g sám o sobě nic neříká, záleží, jak velký je ve srovnání s běžným kolísáním průměru. Proto se rozdíl poměřuje standardní chybou a vznikne [testová statistika]{.highlight-term} $z$: říká, o kolik standardních chyb je průměr vzdálen od hodnoty, kterou předpokládá $H_0$. Geometricky je to **délka odchylky průměru od hodnoty $\mu_0$ v jednotkách její obvyklé délky**: čím větší $|z|$, tím je pozorování od $H_0$ dál. U naší linky vyjde $z$ asi 2,2. Jak se testová statistika přesně počítá, ukazují další kapitoly, tady stačí princip.
+
+::: {.callout-note}
+## Jak číst ukázku
+Histogram ukazuje 4000 průměrů 30 balení, které by vznikly, kdyby platila $H_0$ (linka sype přesně 250 g). Oranžová čára je průměr z naší zkoušky. Šedě jsou ty simulované průměry, které by vyšly stejně velké nebo větší: jejich podíl je p-hodnota. Čím dál je pozorovaný průměr od $H_0$, tím menší je šedá plocha.
+:::
+
+```{ojs}
+//| classes: rez-300
+{
+  const r = d3.randomLcg(101), nrm = d3.randomNormal.source(r)(250, 8 / Math.sqrt(30));
+  const M = 4000, mu0 = 250, se = 8 / Math.sqrt(30), pozor = 253.2;
+  const prumery = d3.range(M).map(() => nrm());
+  const bins = d3.bin().domain([244, 256]).thresholds(d3.range(244, 256.0001, 0.4))(prumery)
+    .map((b) => ({x1: b.x0, x2: b.x1, h: b.length / M, dal: (b.x0 + b.x1) / 2 >= pozor}));
+  const krivka = d3.range(244, 256.001, 0.1).map((x) => ({x, y: phi((x - mu0) / se) / se * 0.4}));
+  const vrch = 0.4 / (se * Math.sqrt(2 * Math.PI));
+  return Plot.plot({
+    width, height: 270, style: plotStyle,
+    x: {axis: null, domain: [244, 256]}, y: {axis: null, domain: [0, vrch * 1.25]},
+    marks: [
+      Plot.rectY(bins, {x1: "x1", x2: "x2", y: "h", fill: (b) => b.dal ? C.context : C.primary, fillOpacity: 0.6, stroke: C.bg}),
+      Plot.line(krivka, {x: "x", y: "y", stroke: C.text, strokeWidth: 1.5}),
+      Plot.ruleX([pozor], {stroke: C.accent, strokeWidth: 3, y1: 0, y2: vrch * 0.9}),
+      Plot.ruleY([0], {stroke: C.context}),
+      Plot.text([{x: pozor, y: vrch * 1.0, t: "náš průměr"}], {x: "x", y: "y", text: "t", fill: C.accent, fontWeight: 700, fontSize: 16}),
+      Plot.text([{x: pozor + 0.2, y: vrch * 0.3, t: "p-hodnota"}], {x: "x", y: "y", text: "t", textAnchor: "start", fill: C.text, fontWeight: 700, fontSize: 15}),
+      Plot.text([{x: mu0, y: vrch * 0.5, t: "průměry při platné H₀"}], {x: "x", y: "y", text: "t", fill: C.text, fontWeight: 700, fontSize: 15}),
+      Plot.text([{x: mu0, y: 0, t: "H₀: 250 g"}], {x: "x", y: "y", text: "t", dy: 16, fill: C.context, fontSize: 14})
+    ]
+  });
+}
+```
+
+## P-hodnota
+
+Podíl výběrů, které by při platné $H_0$ vyšly alespoň tak extrémní jako ten náš, je [p-hodnota]{.highlight-term}. Pro naši linku je $p$ asi 0,014: kdyby plnicí stroj nasypával přesně 250 g, vyšel by průměr aspoň tak vysoký jen asi v 1,4 % případů. P-hodnota **není** pravděpodobnost, že $H_0$ platí. Je to pravděpodobnost takto (nebo více) extrémního výsledku za předpokladu, že $H_0$ platí.
+
+P-hodnota je tedy plocha chvostu, který vede ke stejnému nebo silnějšímu závěru ve prospěch $H_1$. Který chvost to je, určuje alternativa (viz oddíl níže), a proto ji musíme zvolit **předem**, ne až po pohledu na data.
+
+## Hladina významnosti a rozhodnutí
+
+Aby bylo rozhodnutí pevné, stanovíme před pokusem [hladinu významnosti]{.highlight-term} $\alpha$, nejčastěji 0,05. Je-li $p \le \alpha$, $H_0$ zamítáme a výsledek nazýváme **statisticky významný**. Jinak $H_0$ **nezamítáme**. Nezamítnutí neznamená, že $H_0$ platí, jen že data proti ní nestačila.
+
+Totéž říká **kritická hodnota**: při $\alpha = 0{,}05$ a alternativě „větší“ zamítáme, když $z > 1{,}645$. Náš výsledek ($z$ asi 2,2) ji překračuje, takže $H_0$ zamítáme. Pro $\alpha = 0{,}01$ je kritická hodnota 2,33 a stejný výsledek by už významný nebyl.
+
+::: {.callout-warning}
+## Pozor
+Nezaměňujte dvě podmíněné pravděpodobnosti. P-hodnota je $P(\text{data}\mid H_0)$: jak pravděpodobná jsou taková data, když $H_0$ platí. Studenty i novináře však láká číst ji jako $P(H_0\mid\text{data})$: jak pravděpodobné je, že $H_0$ platí, když jsme viděli data. To jsou různé věci. Že by při správně fungující lince vyšel vysoký průměr jen v 1,4 % případů, ještě neznamená, že linka funguje správně jen s pravděpodobností 1,4 %.
+:::
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Test má vždy stejné čtyři kroky: zvolit hypotézy a $\alpha$, spočítat testovou statistiku, z ní p-hodnotu, a rozhodnout. P-hodnota říká, jak překvapivá jsou data při platné $H_0$, neříká, jak pravděpodobná je $H_0$.
+:::
+
+## Jednostranný a oboustranný test
+
+Alternativní hypotéza má tři podoby podle toho, co nás zajímá. **Pravostranná** ($H_1$: $\mu>\mu_0$) hlídá, zda je hodnota větší, třeba zda linka sype víc. **Levostranná** ($H_1$: $\mu<\mu_0$) hlídá, zda je menší, třeba zda zákazníka neošizujeme. **Oboustranná** ($H_1$: $\mu\neq\mu_0$) hlídá jakoukoli odchylku a na směru nezáleží. Šedá plocha je zamítací obor: hodnoty testové statistiky, při kterých $H_0$ zamítáme.
+
+```{ojs}
+//| classes: rez-200
+alternativy()
+```
+
+U jednostranného testu leží celý zamítací obor v jednom chvostu a má plochu $\alpha$. U oboustranného se $\alpha$ dělí na dva chvosty po $\alpha/2$, takže kritická hodnota je vzdálenější (1,96 místo 1,645 při $\alpha=0{,}05$) a p-hodnota stejného výsledku je dvojnásobná. Oboustranný test je přísnější, protože hlídá obě strany. Směr se volí **předem** podle otázky, kterou řešíme, nikdy podle toho, kterým směrem se výběr odchýlil. V této kapitole používáme pravostranný test, protože nás zajímá, zda linka sype víc.
+
+## Test je rozhodování a dvě chyby
+
+Test hypotézy se často učí jako postup, který se spočítá: statistika, p-hodnota, zamítnu nebo ne. Ve skutečnosti jde o **rozhodování za nejistoty**. Na konci musíme něco udělat (zastavit linku, léčit pacienta, změnit postup) a rozhodnutí z dat může být špatné dvěma různými způsoby. Nejlépe je to vidět na lékařské analogii: nulová hypotéza $H_0$ je „pacient je zdravý“, alternativa $H_1$ „pacient je nemocný“. Skutečnost neznáme, známe jen výsledek testu.
+
+```{ojs}
+//| classes: rez-300
+matice()
+```
+
+Zbytečně léčit zdravého je [chyba 1. druhu]{.highlight-term}, jejíž pravděpodobnost je právě hladina $\alpha$. Neléčit nemocného je [chyba 2. druhu]{.highlight-term} s pravděpodobností $\beta$. Doplněk $1-\beta$ je [síla testu]{.highlight-term}: pravděpodobnost, že skutečný rozdíl odhalíme. U kávy je chybou 1. druhu zastavit linku, která funguje správně, chybou 2. druhu nepoznat, že sype víc. Obě chyby mají jinou cenu, a proto $\alpha$ volíme předem, kdežto síla závisí na velikosti rozdílu, počtu dat a zvolené $\alpha$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Obrázek je tatáž matice jako výše, jen s křivkami. Horní řádek je svět, kde platí $H_0$ (linka sype 250 g), dolní svět, kde platí $H_1$ (linka sype víc, $\mu_1$). Svislá čára je kritická hodnota: vlevo $H_0$ nezamítáme, vpravo zamítáme. Modře je správné rozhodnutí, šedě chyba, oranžově síla testu. Zvětšete rozdíl nebo počet balení a sledujte, jak oranžová plocha roste. Zkuste přísnější $\alpha$: chyba 1. druhu klesne, ale síla také.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof par01 = Inputs.form({
+  mu1: Inputs.range([250, 258], {step: 0.1, value: 254, label: "skutečná střední hodnota (g)"}),
+  n: Inputs.range([5, 100], {step: 1, value: 30, label: "počet balení n"}),
+  alfa: Inputs.select([0.10, 0.05, 0.01], {value: 0.05, label: "hladina α", format: (a) => cz01(a, 2)})
+}, {template: (i) => html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+  <div style="flex:1 1 400px;min-width:380px">${i.mu1}${i.n}</div><div style="flex:0 0 150px">${i.alfa}</div></div>`})
+```
+
+```{ojs}
+//| classes: rez-440
+{
+  const mu1 = par01.mu1, n = par01.n, alfa = par01.alfa;
+  const sigma = 8, mu0 = 250, se = sigma / Math.sqrt(n);
+  const kr = mu0 + normQuantile(1 - alfa) * se;             // jednostranná kritická hodnota
+  const beta = Phi((kr - mu1) / se), sila = 1 - beta;
+  const od = 240, po = 266, vrchol = 1 / (se * Math.sqrt(2 * Math.PI));
+  const xs = d3.range(od, po + 0.001, 0.1);
+  const radek = (stred, popis, vlevo, vpravo, textL, textP, dolni, xL, xP, velke) => {
+    const body = xs.map((x) => ({x, y: phi((x - stred) / se) / se}));
+    return Plot.plot({
+      width, height: dolni ? 225 : 185, style: plotStyle, marginBottom: dolni ? 40 : 6,
+      x: {domain: [od, po], label: dolni ? "průměr balení (g)" : null, axis: dolni ? "bottom" : null},
+      y: {axis: null, domain: [0, vrchol * 1.2]},
+      marks: [
+        Plot.areaY(body.filter((p) => p.x <= kr), {x: "x", y: "y", fill: vlevo, fillOpacity: 0.4}),
+        Plot.areaY(body.filter((p) => p.x >= kr), {x: "x", y: "y", fill: vpravo, fillOpacity: 0.4}),
+        Plot.line(body, {x: "x", y: "y", stroke: C.text, strokeWidth: 2}),
+        Plot.ruleX([kr], {stroke: C.text, strokeDasharray: "4,3"}),
+        Plot.ruleY([0], {stroke: C.context}),
+        Plot.text([popis], {frameAnchor: "top-left", dx: 4, dy: 2, fill: C.text, fontWeight: 700, fontSize: 15}),
+        Plot.text([textL], {x: Math.max(od + 0.5, xL), y: vrchol * 0.5, textAnchor: "end", fill: vlevo === C.accent ? C.accent : (vlevo === C.primary ? C.primary : C.text), fontWeight: 700, fontSize: 15}),
+        Plot.text([textP], {x: Math.min(po - 0.5, xP), y: vrchol * (velke ? 0.62 : 0.5), textAnchor: "start", fill: vpravo === C.accent ? C.accent : (vpravo === C.primary ? C.primary : C.text), fontWeight: 700, fontSize: velke ? 24 : 15})
+      ]
+    });
+  };
+  return html`${radek(mu0, "skutečnost: H₀ platí (zdravý)", C.primary, C.context, "správně", "α", false, mu0 - 1.4 * se, kr + 0.4 * se, false)}
+    ${radek(mu1, "skutečnost: H₁ platí (nemocný)", C.context, C.accent, "β", "síla testu " + cz01(sila, 2), true, kr - 0.4 * se, mu1 + 1.4 * se, true)}`;
+}
+```
+
+U naší linky by při skutečné střední hodnotě 254 g a 30 baleních test zachytil rozdíl s pravděpodobností asi 86 %. Přísnější hladina sílu sníží, větší výběr ji zvýší. Jak velký výběr zvolit, aby síla byla dostatečná, je téma samostatné kapitoly.
+
+::: {.callout-warning}
+## Pozor
+Nezamítnutí $H_0$ není důkaz, že platí. Při malém výběru je síla testu nízká a běžný rozdíl se v datech neprojeví. Naopak při obrovském výběru bude významný i nepatrný rozdíl, který nikoho nezajímá. Statistická významnost není totéž co praktický význam.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+kviz([
+  {zadani: "Pekárna tvrdí, že průměrná hmotnost bochníku je 500 g. Inspektor zvážil 36 bochníků a vyšel mu průměr 504 g. Hypotézy: H₀ μ = 500, H₁ μ > 500 (pekárna dává víc, než slibuje). Testová statistika vyšla z = 2."},
+  {q: "Hodnota z = 2 říká, že průměr 504 g je od 500 g vzdálen o", options: ["2 standardní chyby", "2 gramy", "2 směrodatné odchylky jednotlivých bochníků"], correct: 0, why: "Testová statistika měří odchylku průměru v jednotkách standardní chyby průměru."},
+  {q: "Při α = 0,05 (jednostranně)", options: ["H₀ nezamítáme", "H₀ zamítáme, 2 > 1,645", "test nelze provést"], correct: 1, why: "Kritická hodnota je 1,645 a z = 2 ji překračuje (p = 0,023)."},
+  {q: "P-hodnota 0,023 znamená", options: ["H₀ platí s pravděpodobností 2,3 %", "při platné H₀ by takto vysoký průměr vyšel asi ve 2,3 % výběrů", "chyba 2. druhu je 2,3 %"], correct: 1, why: "P-hodnota je pravděpodobnost výsledku tak extrémního za předpokladu H₀."},
+  {q: "Inspektor přitom zamítne H₀, ale ve skutečnosti pekárna dodržuje 500 g. Jde o", options: ["chybu 1. druhu", "chybu 2. druhu", "správné rozhodnutí"], correct: 0, why: "Zamítnutí platné H₀ je chyba 1. druhu."},
+  {q: "Inspektor by hlídal jen to, zda pekárna nedává méně, než slibuje. Použije", options: ["pravostranný test", "levostranný test", "oboustranný test"], correct: 1, why: "H₁ je μ < 500, zamítací obor je vlevo."},
+  {q: "Aby se snížila pravděpodobnost chyby 1. druhu, zvolíme", options: ["větší α", "menší α", "α se tím neovlivní"], correct: 1, why: "α je právě pravděpodobnost chyby 1. druhu. Cenou je menší síla testu."},
+  {q: "Test nezamítl H₀. Co z toho plyne?", options: ["H₀ platí", "data proti H₀ nestačila", "chyba 1. druhu je nulová"], correct: 1, why: "Nezamítnutí nic nedokazuje, jen že důkaz nebyl dost silný."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| populace a výběr | parametr platí pro populaci, výběrová charakteristika se počítá z dat a kolísá |
+| standardní chyba | směrodatná odchylka průměru, zmenšuje se s odmocninou počtu měření |
+| nulová hypotéza | tvrzení „nic se neděje“, proti kterému hledáme svědectví |
+| testová statistika | vzdálenost výsledku od $H_0$ v jednotkách standardní chyby |
+| p-hodnota | pravděpodobnost stejně extrémního výsledku při platné $H_0$, ne pravděpodobnost $H_0$ |
+| hladina $\alpha$ | předem zvolená hranice, je to pravděpodobnost chyby 1. druhu |
+| alternativa | pravostranná, levostranná nebo oboustranná, volí se předem podle otázky |
+| chyba 2. druhu | nepoznáme skutečný rozdíl, její doplněk je síla testu |
+| nezamítnutí | neznamená, že $H_0$ platí |
+:::

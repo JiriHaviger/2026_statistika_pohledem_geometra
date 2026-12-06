@@ -1,0 +1,217 @@
+---
+title: "Jedna střední hodnota a jeden podíl"
+description: "t-test jedné střední hodnoty, test podílu a velikost efektu: jak porovnat výběr s danou hodnotou."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+Ordinace slibuje, že pacient čeká v průměru 5 minut. Zjistili jsme u 30 pacientů průměr 5,8 minuty. A univerzita tvrdí, že polovina studentů podporuje nový rozvrh, kdežto v naší anketě to bylo 45 ze 120. Obě situace mají společné to, že výběr porovnáváme s jednou danou hodnotou. První případ řeší $t$-test střední hodnoty, druhý test podílu.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+import {columnWidth} from "../assets/anim.js"
+import {Phi, phi, tPdf, tCdf, tQuantile, normQuantile} from "../assets/rozdeleni.js"
+import {tabulka, volba, osa} from "../assets/dskr.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+```
+
+```{ojs}
+cz03 = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+```
+
+## Test střední hodnoty: t-test
+
+V kapitole o logice testu jsme znali směrodatnou odchylku $\sigma$ celé populace. Ve skutečnosti ji skoro nikdy neznáme a musíme ji odhadnout z výběru jako $s$. Odhadnutá odchylka sama kolísá, a proto se rozdělení testové statistiky mění: místo normálního je to [Studentovo $t$-rozdělení]{.highlight-term} s $n-1$ stupni volnosti, které má těžší chvosty. Rozdělení odvodil [William Sealy Gosset (1876–1937)]{.smallcaps}, který pracoval v pivovaru Guinness (a publikoval pod pseudonymem Student), protože při malých vzorcích piva potřeboval spolehlivý test.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/gosset.jpg)
+
+**William Sealy Gosset**
+*1876 – 1937, Canterbury*
+
+Britský chemik a statistik, pracoval v pivovaru Guinness. Odvodil rozdělení $t$, které umožňuje testovat i při malém výběru a neznámém rozptylu.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+Testová statistika má stejný tvar jako $z$, jen se $\sigma$ nahrazuje odhadem $s$:
+
+$$t=\frac{\bar x-\mu_0}{s/\sqrt n}=\frac{5{,}8-5{,}0}{2{,}1/\sqrt{30}}=2{,}09.$$
+
+Při $n = 30$ máme 29 stupňů volnosti a kritická hodnota pro oboustranný test na hladině 5 % je $2{,}045$. Protože $|t| = 2{,}09 > 2{,}045$, nulovou hypotézu, že průměrná doba čekání je 5 minut, zamítáme ($p = 0{,}046$). Interval spolehlivosti $(5{,}02;\ 6{,}58)$ s tím souhlasí: hodnotu 5 neobsahuje.
+
+::: {.callout-note}
+## Jak číst ukázku
+Křivka je rozdělení $t$ při platné nulové hypotéze, šedě jsou vybarveny oba chvosty za hodnotou $\pm t$ (tedy p-hodnota). Modrá tenká křivka je normální rozdělení pro srovnání. Zmenšete počet stupňů volnosti: chvosty $t$ se zdvihnou a stejné $t$ je pak méně překvapivé. Při velkém $n$ se obě křivky překryjí.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof t03 = Inputs.range([-4, 4], {step: 0.01, value: 2.09, label: "testová statistika t"})
+viewof df03 = Inputs.range([2, 100], {step: 1, value: 29, label: "stupně volnosti n − 1"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const xs = d3.range(-5, 5.001, 0.05);
+  const kr = xs.map((x) => ({x, y: tPdf(x, df03), z: phi(x)}));
+  const a = Math.abs(t03);
+  const chvost = (strana) => xs.filter((x) => strana * x >= a).map((x) => ({x, y: tPdf(x, df03)}));
+  const p = 2 * (1 - tCdf(a, df03));
+  const kr95 = tQuantile(0.975, df03);
+  const plot = Plot.plot({
+    width, height: 250, style: plotStyle,
+    x: {domain: [-5, 5], label: "t"}, y: {axis: null, domain: [0, 0.45]},
+    marks: [
+      Plot.areaY(chvost(1), {x: "x", y: "y", fill: C.context, fillOpacity: 0.7}),
+      Plot.areaY(chvost(-1), {x: "x", y: "y", fill: C.context, fillOpacity: 0.7}),
+      Plot.line(kr, {x: "x", y: "z", stroke: C.primary, strokeWidth: 1, strokeOpacity: 0.7}),
+      Plot.line(kr, {x: "x", y: "y", stroke: C.text, strokeWidth: 2}),
+      Plot.ruleX([t03], {stroke: C.accent, strokeWidth: 3}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:3.4em">t = ${cz03(t03)}, ${df03} stupňů volnosti:
+    p-hodnota <b style="color:${C.accent}">${cz03(p, 4)}</b>; kritická hodnota pro 5 % je ±${cz03(kr95, 3)}
+    (u normálního rozdělení 1,960).</div>`;
+}
+```
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+$t$-test jedné střední hodnoty dělí rozdíl $\bar x-\mu_0$ odhadnutou standardní chybou $s/\sqrt n$ a porovnává s rozdělením $t$ o $n-1$ stupních volnosti. Spolehlivě funguje, když jsou data přibližně normální nebo je výběr dost velký (zhruba nad 30), protože průměr je pak díky centrální limitní větě přibližně normální.
+:::
+
+## Velikost efektu
+
+P-hodnota říká, zda je rozdíl spolehlivě nenulový, ale ne, jak je velký. Při obrovském výběru se významným stane i nepatrný rozdíl. Proto se doplňuje [velikost efektu]{.highlight-term}: rozdíl vyjádřený ve směrodatných odchylkách dat. Pro jednu střední hodnotu je to **Cohenovo $d$**:
+
+$$d=\frac{\bar x-\mu_0}{s}=\frac{0{,}8}{2{,}1}=0{,}38.$$
+
+Pacienti čekají o 0,38 směrodatné odchylky déle, než slibuje ordinace. Podle orientační Cohenovy stupnice je 0,2 malý efekt, 0,5 střední a 0,8 velký. Mezi $d$ a $t$ je jednoduchý vztah $t = d\sqrt n$: stejný efekt je při větším výběru „významnější“, protože ho umíme přesněji změřit.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Statistická významnost (p-hodnota) závisí na velikosti efektu **i** na velikosti výběru. Velikost efektu na výběru nezávisí. Vždy uvádějte obojí a interval spolehlivosti.
+:::
+
+## Geometricky: t jako tangens úhlu
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: t-test jako úhel
+Data tvoří vektor $\mathbf y$ o $n$ složkách. Hodnotu $\mu_0$ představuje vektor $\mu_0\mathbf 1$ na přímce jedniček. Rozdíl $\mathbf y-\mu_0\mathbf 1$ se rozloží na dvě na sebe kolmé části: průmět na přímku jedniček (délka úměrná $\bar x-\mu_0$) a odchylky od průměru (délka úměrná $s$, v $(n-1)$-rozměrném prostoru). Testová statistika $t$ je až na konstantu **poměr těchto dvou délek**, tedy tangens úhlu, který rozdíl svírá s prostorem odchylek:
+
+$$t=\sqrt{n-1}\,\tan\theta.$$
+
+Nulová hypotéza říká, že vektor dat leží stejně pravděpodobně do všech směrů kolem přímky jedniček, a velký úhel (blízký směru jedniček) je proto málo pravděpodobný. Zamítnutí znamená, že data leží příliš „podél“ jedniček na to, aby šlo o náhodu. Stupně volnosti $n-1$ jsou rozměr prostoru odchylek.
+:::
+
+## Test podílu
+
+Zjišťujeme-li podíl, odpověď každé osoby je ano/ne a počet „ano“ má binomické rozdělení. Při dostatečně velkém $n$ je výběrový podíl $\hat p$ přibližně normální a stačí $z$-test. Jeho nulová hypotéza je $H_0:\pi=\pi_0$ a standardní chyba se počítá **z hodnoty $\pi_0$ z nulové hypotézy**, protože ji testujeme za předpokladu, že platí:
+
+$$z=\frac{\hat p-\pi_0}{\sqrt{\pi_0(1-\pi_0)/n}}.$$
+
+Pro anketu je $\hat p = 45/120 = 0{,}375$ a $\pi_0 = 0{,}5$:
+
+$$z=\frac{0{,}375-0{,}5}{\sqrt{0{,}25/120}}=\frac{-0{,}125}{0{,}0456}=-2{,}74,\qquad p=0{,}006.$$
+
+Podpora nového rozvrhu je tedy statisticky významně menší než polovina. Interval spolehlivosti, který se počítá z $\hat p$ (nikoli z $\pi_0$), je od 28,8 % do 46,2 % a hodnotu 50 % neobsahuje.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modrá křivka je rozdělení výběrového podílu při $H_0$ $(\pi_0 = 0{,}5)$, šedé jsou chvosty za pozorovaným podílem (obě strany). Pohybujte počtem „ano“ v anketě: čím dál od poloviny, tím menší p-hodnota. Změňte počet dotázaných: stejný podíl je při větším $n$ přesvědčivější, protože křivka se zužuje.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof ano03 = Inputs.range([0, 200], {step: 1, value: 45, label: "počet souhlasných odpovědí"})
+viewof nn03 = Inputs.range([20, 400], {step: 10, value: 120, label: "počet dotázaných n"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const pi0 = 0.5, n = nn03, ano = Math.min(ano03, n);
+  const phat = ano / n, se = Math.sqrt(pi0 * (1 - pi0) / n);
+  const z = (phat - pi0) / se, p = 2 * (1 - Phi(Math.abs(z)));
+  const xs = d3.range(0.2, 0.8001, 0.002);
+  const kr = xs.map((x) => ({x, y: phi((x - pi0) / se) / se}));
+  const d = Math.abs(phat - pi0);
+  const chvost = (strana) => xs.filter((x) => strana * (x - pi0) >= d).map((x) => ({x, y: phi((x - pi0) / se) / se}));
+  const plot = Plot.plot({
+    width, height: 250, style: plotStyle,
+    x: {domain: [0.2, 0.8], label: "podíl souhlasných odpovědí", tickFormat: (v) => Math.round(v * 100) + " %"}, y: {axis: null},
+    marks: [
+      Plot.areaY(chvost(1), {x: "x", y: "y", fill: C.context, fillOpacity: 0.7}),
+      Plot.areaY(chvost(-1), {x: "x", y: "y", fill: C.context, fillOpacity: 0.7}),
+      Plot.line(kr, {x: "x", y: "y", stroke: C.primary, strokeWidth: 2}),
+      Plot.ruleX([phat], {stroke: C.accent, strokeWidth: 3}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:3.4em">Podíl ${cz03(100 * phat, 1)} % (${ano} z ${n}):
+    z = ${cz03(z)}, p-hodnota <b style="color:${C.accent}">${cz03(p, 4)}</b>.</div>`;
+}
+```
+
+::: {.callout-tip}
+## Jak na to v Excelu
+$t$-test jedné střední hodnoty z hotových čísel: `=T.DIST.2T(ABS(t); n-1)` dává oboustrannou p-hodnotu, kde `t` si spočtete ze vzorce. Pro podíl `=2*(1-NORM.S.DIST(ABS(z); TRUE))`. Při práci s daty je výhodnější `=T.TEST` (pro dva soubory) nebo doplněk Analýza dat.
+:::
+
+::: {.callout-warning}
+## Pozor
+Test podílu pomocí normálního rozdělení potřebuje dost dat: obvykle $n\pi_0\ge 10$ a $n(1-\pi_0)\ge 10$. Při malém výběru nebo podílu blízko 0 či 1 se používá přesný binomický test. Také nezapomeňte, že výběr musí být náhodný: anketa dobrovolníků může být zkreslená a žádný test to nenapraví.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+kviz([
+  {zadani: "Čokoláda má na obalu 50 g. Zvážili jsme 16 tabulek: průměr 49,2 g, směrodatná odchylka 3,2 g. Testujeme H₀ μ = 50 oboustranně na hladině 5 %."},
+  {q: "Standardní chyba průměru", options: ["0,8", "3,2", "0,2"], correct: 0, why: "3,2/√16 = 0,8."},
+  {q: "Testová statistika t", options: ["−1", "−0,25", "−2,5"], correct: 0, why: "(49,2 − 50)/0,8 = −1."},
+  {q: "Kritická hodnota t pro 15 stupňů volnosti je 2,13. Rozhodnutí", options: ["zamítáme H₀", "nezamítáme H₀", "nelze rozhodnout"], correct: 1, why: "|t| = 1 < 2,13, p = 0,33."},
+  {q: "Cohenovo d pro tento případ", options: ["−0,25", "−1", "−0,8"], correct: 0, why: "d = (49,2 − 50)/3,2 = −0,25, tedy t = d·√n = −0,25·4 = −1."},
+  {zadani: "Ve výběru 200 zákazníků je 80 spokojených (40 %). Testujeme H₀ π = 0,5 oboustranně."},
+  {q: "Standardní chyba v testu podílu", options: ["0,0354", "0,0346", "0,05"], correct: 0, why: "√(0,5·0,5/200) = 0,0354 (počítá se z hodnoty π₀)."},
+  {q: "Testová statistika z", options: ["−2,83", "−1,96", "−0,10"], correct: 0, why: "(0,40 − 0,50)/0,0354 = −2,83, p = 0,005."},
+  {q: "Správné rozhodnutí na hladině 5 %", options: ["nezamítáme, podíl je blízko 50 %", "zamítáme, podíl je významně menší než 50 %", "test nelze provést"], correct: 1, why: "|z| = 2,83 > 1,96."},
+  {q: "Při stejném poměru souhlasných odpovědí (40 %) a čtyřikrát větším výběru bude p-hodnota", options: ["menší", "stejná", "větší"], correct: 0, why: "Standardní chyba se zmenší na polovinu, z se zdvojnásobí."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| $t$-test | rozdíl průměru a $\mu_0$ děleno odhadnutou standardní chybou, rozdělení $t$ s $n-1$ stupni volnosti |
+| proč $t$ | odhad směrodatné odchylky přidává nejistotu, chvosty jsou těžší než u normálního |
+| velikost efektu | Cohenovo $d$ je rozdíl ve směrodatných odchylkách, nezávisí na $n$ |
+| významnost × efekt | $t=d\sqrt n$: velký výběr zvýrazní i malý efekt |
+| test podílu | $z$ se standardní chybou z $\pi_0$, potřebuje dost dat |
+| geometricky | $t$ je tangens úhlu mezi rozdílem a prostorem odchylek, stupně volnosti jsou jeho rozměr |
+:::
