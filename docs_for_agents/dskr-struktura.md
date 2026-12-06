@@ -44,8 +44,8 @@ a zdůvodnění dělení $n-1$ jako vlastnosti odhadu patří do inferenční st
 
 | Soubor | Pracovní titul | Obsah | Geometrie | Zdroj |
 |:---|:---|:---|:---|:---|
-| `dskr-10-dva-soubory` | Dvě třídy, dvě křivky: jak se liší rozdělení | dvě distribuční funkce v jednom obrázku, kvantil proti kvantilu | největší svislá mezera a plocha mezi křivkami jako dvě vzdálenosti | nově |
-| `dskr-11-rozklad-rozptylu` | Rozdíly mezi skupinami a uvnitř nich | rozklad rozptylu, podíl vysvětlený skupinami; **bez** poměru F | průmět do podprostoru indikátorů skupin, pravoúhlý trojúhelník | dskr-06 |
+| `dskr-10-rozklad-rozptylu` | Rozdíly mezi skupinami a uvnitř nich | rozklad rozptylu pro dvě skupiny (příprava na t-test pro nezávislé výběry) a potom pro tři (příprava na ANOVU); podíl vysvětlený skupinami; **bez** poměru F | zobecnění průmětu na jedničky: podprostor o jednom směru na skupinu, pravoúhlý trojúhelník, počet rozměrů | dskr-06 |
+| `dskr-11-dva-soubory` | Dvě proměnné: párově i nepárově | rozdíl spárovaných měření jako vektor (příprava na párový t-test); nezávislé skupiny: seřazení hodnot, dvě distribuční funkce, největší mezera a plocha mezi nimi | rozdíl vektorů a jeho průmět na jedničky; Wasserstein jako vzdálenost seřazených vektorů | nově |
 
 Dvě proměnné (kontingenční tabulka, bodový graf, korelace) navrhuji zatím nezařazovat: korelaci a χ² už vykládá pravděpodobnost
 a regrese patří do modelů.
@@ -61,8 +61,8 @@ a regrese patří do modelů.
 | 05, 06 | mat-04, mat-05 | prst-04 střední hodnota, prst-08 rozptyl |
 | 07 | mat-03 | prst-07 standardizované normální rozdělení |
 | 09 | mat-02 báze a počet rozměrů | |
-| 10 | mat-12 vzdálenost rozdělení | |
-| 11 | mat-06 průmět do podprostoru | |
+| 10 | mat-06 průmět do podprostoru | |
+| 11 | mat-12 vzdálenost rozdělení | |
 
 Rozdíl proti pravděpodobnosti, který je dobré v textu držet: tady se funkce **počítá z dat**, tam **popisuje model**.
 

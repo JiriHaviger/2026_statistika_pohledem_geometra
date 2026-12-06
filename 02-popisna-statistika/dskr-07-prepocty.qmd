@@ -1,14 +1,6 @@
 ---
 title: "Aritmetika dat: lineární transformace"
 description: "Posun, násobek a standardizace: co se mění a co zůstává."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Ředitel firmy oznámí, že všem zaměstnancům zvýší plat o 1 000 Kč. O rok později přidá všem 10 %. V obou případech si polepší všichni, ale rozdíly mezi nimi se mění různě. Jak se při takových úpravách chovají průměr, medián, rozptyl a celá distribuční funkce?

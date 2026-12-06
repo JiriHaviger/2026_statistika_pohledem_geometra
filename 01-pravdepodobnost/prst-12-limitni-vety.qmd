@@ -375,8 +375,8 @@ Líc ve stovce hodů padne $X\sim\mathrm{Bin}(100;0{,}5)$ krát, $\mu=50$, $\sig
 :::
 
 ::: {.callout-warning}
-## Pozor: v ocasech je aproximace horší
-Normální křivka je symetrická, ale binomické rozdělení s $\pi\neq\frac12$ je šikmé a v ocasech se liší nejvíc. Test s 60 otázkami po čtyřech možnostech ($\pi=0{,}25$, $\mu=15$, $\sigma\approx3{,}35$): přesná pravděpodobnost, že pouhým tipováním dosáhnete aspoň $25$ správných odpovědí, je $0{,}0034$, aproximace s opravou dá $0{,}0023$ a bez opravy $0{,}0014$. Pravidlo $n\pi(1-\pi)\ge9$ je splněno ($11{,}3$), a přesto je relativní chyba v ocasu velká. Pro malé pravděpodobnosti v ocasech raději počítejte přesně (`=BINOM.DIST`).
+## Pozor: ve chvostech je aproximace horší
+Normální křivka je symetrická, ale binomické rozdělení s $\pi\neq\frac12$ je šikmé a ve chvostech se liší nejvíc. Test s 60 otázkami po čtyřech možnostech ($\pi=0{,}25$, $\mu=15$, $\sigma\approx3{,}35$): přesná pravděpodobnost, že pouhým tipováním dosáhnete aspoň $25$ správných odpovědí, je $0{,}0034$, aproximace s opravou dá $0{,}0023$ a bez opravy $0{,}0014$. Pravidlo $n\pi(1-\pi)\ge9$ je splněno ($11{,}3$), a přesto je relativní chyba v chvostu velká. Pro malé pravděpodobnosti ve chvostech raději počítejte přesně (`=BINOM.DIST`).
 :::
 
 ## Poissonova limita: vzácné události
@@ -497,6 +497,6 @@ kviz([
 - Zákon velkých čísel: průměr z $n$ nezávislých pozorování se blíží $\mu$, relativní četnost se blíží pravděpodobnosti. Slabý zákon (podle pravděpodobnosti, Bernoulli, Chinčin), silný zákon (skoro jistě, Borel, Kolmogorov). Odchylky se nevyrovnávají, jen se rozředí
 - Čebyševova nerovnost $P(|X-\mu|\ge k\sigma)\le1/k^2$ platí pro každé rozdělení, ale je hrubá
 - Centrální limitní věta: $\bar X_n\approx N(\mu,\sigma^2/n)$ a $S_n\approx N(n\mu,n\sigma^2)$ pro velké $n$, ať je původní rozdělení jakékoli, pokud má konečný rozptyl (Lindebergova–Lévyho věta). Pro různá rozdělení platí Lindebergova–Fellerova věta (žádný člen nedominuje) a Ljapunovova věta
-- Moivreova–Laplaceova věta: $\mathrm{Bin}(n,\pi)\approx N(n\pi,n\pi(1-\pi))$ při $n\pi(1-\pi)\ge9$, s opravou na spojitost $\pm\frac12$. V ocasech je aproximace horší
+- Moivreova–Laplaceova věta: $\mathrm{Bin}(n,\pi)\approx N(n\pi,n\pi(1-\pi))$ při $n\pi(1-\pi)\ge9$, s opravou na spojitost $\pm\frac12$. Ve chvostech je aproximace horší
 - $\mathrm{Bin}(n,\pi)\approx\mathrm{Poisson}(n\pi)$ pro velké $n$ a malé $\pi$
 :::

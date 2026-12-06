@@ -51,6 +51,19 @@ book:
         - 01-pravdepodobnost/prst-10-linearni-kombinace-dvou.qmd
         - 01-pravdepodobnost/prst-11-soucty-a-prumery.qmd
         - 01-pravdepodobnost/prst-12-limitni-vety.qmd
+    - part: 02-popisna-statistika/intro.qmd    # úvod části, nevyjmenovává kapitoly
+      chapters:
+        - 02-popisna-statistika/dskr-01-tabulka-cetnosti.qmd
+        - 02-popisna-statistika/dskr-02-distribucni-funkce.qmd
+        - 02-popisna-statistika/dskr-03-kvantily.qmd
+        - 02-popisna-statistika/dskr-04-tridy-histogram.qmd
+        - 02-popisna-statistika/dskr-05-prumer.qmd
+        - 02-popisna-statistika/dskr-06-rozptyl.qmd
+        - 02-popisna-statistika/dskr-07-prepocty.qmd
+        - 02-popisna-statistika/dskr-08-tvar.qmd
+        - 02-popisna-statistika/dskr-09-tvar-sfera.qmd
+        - 02-popisna-statistika/dskr-10-rozklad-rozptylu.qmd
+        - 02-popisna-statistika/dskr-11-dva-soubory.qmd
 
 
 format:

@@ -25,8 +25,12 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Rozcestníky s dlaždicemi: `index.qmd` (části knihy) a `intro.qmd` každé části (kapitoly) vkládají `_dlazdice.qmd`, které před renderem
   generuje `docs_for_agents/skripty/dlazdice.py` (`pre-render`). Soubory `_dlazdice.qmd` se ručně neupravují. Nová kapitola potřebuje
   `description:` (nebo větu v `POPISY` ve skriptu) a ikonu v `dlazdice_ikony.py`; nová část řádek v `CASTI`.
-- `_drafts/` – pracovní místo pro rozpracované texty (deskriptivní (popisná) statistika: kapitoly `dskr-01` až `dskr-11` podle `dskr-struktura.md`, společná data a pomůcky v `assets/dskr.js` (včetně tlačítek `volba()` a popisků os `osa`), animace v `assets/scene-dskr.js` a `assets/scene-sfera.js`; původní texty v `_drafts/puvodni-dskr/`; rozepsané kapitoly pravděpodobnosti `prst-09`, `10a`, `13` až `17` leží v `01-pravdepodobnost/` mimo `_quarto.yml`) (Quarto složky začínající `_` nerenderuje).
-- `_archiv/` – odložený generátor kapitol (CrewAI), staré podklady a zálohy. Nepoužívá se, nečíst a neupravovat bez pokynu
+- `02-popisna-statistika/` – část „Popisná statistika“ (`dskr-01` až `dskr-11`, struktura a návaznosti v `docs_for_agents/dskr-struktura.md`).
+  Společná data a pomůcky jsou v `assets/dskr.js` (včetně tlačítek `volba()` a popisků os `osa`), animace v `assets/scene-dskr.js`,
+  `assets/scene-sfera.js` a `assets/scene-parove.js`. Kapitola `dskr-09-tvar-sfera` je rozšíření pro zájemce. Jinak platí totéž co u pravděpodobnosti.
+- `_drafts/` – pracovní místo pro rozpracované texty (je prázdná, kromě `.gitkeep`; Quarto složky začínající `_` nerenderuje).
+  Rozepsané kapitoly pravděpodobnosti `prst-09`, `10a`, `13` až `17` leží v `01-pravdepodobnost/` mimo `_quarto.yml`.
+- `_archiv/` – odložený generátor kapitol (CrewAI), staré podklady a zálohy (včetně původních textů popisné statistiky v `puvodni-dskr/`). Nepoužívá se, nečíst a neupravovat bez pokynu
   (Quarto složku s `_` nerenderuje). Kniha se píše a ladí přímo s Claudem.
 - `docs_for_agents/` – konvence pro Clauda (`animace-konvence.md`, `bloky-a-tmavy-rezim.md`, `pisani-kapitol.md`, `jhrules/README.md`),
   skripty pro portréty a ilustrace (`skripty/`)

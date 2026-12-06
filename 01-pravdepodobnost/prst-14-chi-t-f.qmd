@@ -89,12 +89,12 @@ viewof k14 = Inputs.range([1, 20], {step: 1, value: 3, label: "k (stupně volnos
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Rozdělení $\chi^2_k$ je čtverec délky náhodného vektoru s $k$ nezávislými standardními normálními složkami. Má průměr $k$ a rozptyl $2k$. V Excelu `=CHISQ.DIST.RT(x; k)` dává pravostranný ocas a `=CHISQ.INV.RT(alfa; k)` kritickou hodnotu.
+Rozdělení $\chi^2_k$ je čtverec délky náhodného vektoru s $k$ nezávislými standardními normálními složkami. Má průměr $k$ a rozptyl $2k$. V Excelu `=CHISQ.DIST.RT(x; k)` dává pravostranný chvost a `=CHISQ.INV.RT(alfa; k)` kritickou hodnotu.
 :::
 
 ## Studentovo $t$
 
-Když chceme standardizovat výběrový průměr, dělíme směrodatnou odchylkou. Pokud ji neznáme a nahradíme odhadem $S$ z týchž dat, přibude v jmenovateli náhodnost a rozdělení už není normální. Vznikne [Studentovo $t$-rozdělení]{.highlight-term}: je to podíl $T=Z/\sqrt{V/\nu}$, kde $Z\sim N(0,1)$ a nezávislé $V\sim\chi^2_\nu$. Je to symetrické rozdělení se středem v nule, podobné normálnímu, ale s **těžšími ocasy**: velké hodnoty jsou pravděpodobnější. S rostoucím počtem stupňů volnosti $\nu$ se blíží $N(0,1)$, při $\nu=1$ jde o Cauchyho rozdělení. Rozdělení odvodil v roce 1908 [William Sealy Gosset (1876–1937)]{.smallcaps}, který pracoval v pivovaru Guinness a publikoval pod pseudonymem Student.
+Když chceme standardizovat výběrový průměr, dělíme směrodatnou odchylkou. Pokud ji neznáme a nahradíme odhadem $S$ z týchž dat, přibude v jmenovateli náhodnost a rozdělení už není normální. Vznikne [Studentovo $t$-rozdělení]{.highlight-term}: je to podíl $T=Z/\sqrt{V/\nu}$, kde $Z\sim N(0,1)$ a nezávislé $V\sim\chi^2_\nu$. Je to symetrické rozdělení se středem v nule, podobné normálnímu, ale s **těžšími chvosty**: velké hodnoty jsou pravděpodobnější. S rostoucím počtem stupňů volnosti $\nu$ se blíží $N(0,1)$, při $\nu=1$ jde o Cauchyho rozdělení. Rozdělení odvodil v roce 1908 [William Sealy Gosset (1876–1937)]{.smallcaps}, který pracoval v pivovaru Guinness a publikoval pod pseudonymem Student.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/gosset.jpg)
@@ -108,7 +108,7 @@ Britský chemik a statistik. Při kontrole kvality piva v pivovaru Guinness prac
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrá křivka je hustota $t_\nu$, šedá křivka je standardní normální rozdělení. Při malém $\nu$ má $t$ nižší vrchol a tlustší ocasy. Čísla pod grafem ukazují, kolik pravděpodobnosti je za hranicí $\pm2$ a jaká je hranice $t_{0{,}975}$, pro kterou je mimo interval $(-t,t)$ celkem $5\,\%$ pravděpodobnosti. U normálního rozdělení je ta hranice $1{,}96$. Zvětšujte $\nu$ a sledujte, jak se křivky stále více překrývají.
+Modrá křivka je hustota $t_\nu$, šedá křivka je standardní normální rozdělení. Při malém $\nu$ má $t$ nižší vrchol a tlustší chvosty. Čísla pod grafem ukazují, kolik pravděpodobnosti je za hranicí $\pm2$ a jaká je hranice $t_{0{,}975}$, pro kterou je mimo interval $(-t,t)$ celkem $5\,\%$ pravděpodobnosti. U normálního rozdělení je ta hranice $1{,}96$. Zvětšujte $\nu$ a sledujte, jak se křivky stále více překrývají.
 :::
 
 ```{ojs}
@@ -143,7 +143,7 @@ viewof nu14 = Inputs.range([1, 50], {step: 1, value: 4, label: "ν (stupně voln
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Studentovo $t$ je symetrické, s těžšími ocasy než normální rozdělení, a s rostoucím počtem stupňů volnosti se mu blíží. V Excelu `=T.DIST.2T(x; nu)` je oboustranný ocas a `=T.INV.2T(alfa; nu)` kritická hodnota.
+Studentovo $t$ je symetrické, s těžšími chvosty než normální rozdělení, a s rostoucím počtem stupňů volnosti se mu blíží. V Excelu `=T.DIST.2T(x; nu)` je oboustranný chvost a `=T.INV.2T(alfa; nu)` kritická hodnota.
 :::
 
 ## Fisherovo $F$
@@ -187,7 +187,7 @@ viewof d2_14 = Inputs.range([1, 60], {step: 1, value: 20, label: "d₂ (jmenovat
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Rozdělení $F$ je poměr dvou čtverců délek, každého vydělenného počtem rozměrů. Platí $F_{1,\nu}=t_\nu^2$. V Excelu `=F.DIST.RT(x; d1; d2)` je pravostranný ocas a `=F.INV.RT(alfa; d1; d2)` kritická hodnota.
+Rozdělení $F$ je poměr dvou čtverců délek, každého vydělenného počtem rozměrů. Platí $F_{1,\nu}=t_\nu^2$. V Excelu `=F.DIST.RT(x; d1; d2)` je pravostranný chvost a `=F.INV.RT(alfa; d1; d2)` kritická hodnota.
 :::
 
 ## Geometricky: délky a rotace
@@ -245,7 +245,7 @@ Proč právě tato tři rozdělení? Protože vznikají ze základních statisti
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Z normálního rozdělení se opakovaně vybere výběr o $n$ pozorováních a pokaždé se spočítá statistika $T=\frac{\bar X-\mu}{S/\sqrt n}$. Histogram ukazuje $4000$ takových hodnot. Oranžová křivka je rozdělení $t_{n-1}$ a šedá je standardní normální. Pro malé $n$ sedí histogram na oranžovou křivku, ne na šedou: ocasy jsou těžší. Zvětšujte $n$: obě křivky splývají.
+Z normálního rozdělení se opakovaně vybere výběr o $n$ pozorováních a pokaždé se spočítá statistika $T=\frac{\bar X-\mu}{S/\sqrt n}$. Histogram ukazuje $4000$ takových hodnot. Oranžová křivka je rozdělení $t_{n-1}$ a šedá je standardní normální. Pro malé $n$ sedí histogram na oranžovou křivku, ne na šedou: chvosty jsou těžší. Zvětšujte $n$: obě křivky splývají.
 :::
 
 ```{ojs}
@@ -317,7 +317,7 @@ import {kviz} from "../assets/kviz.js"
 kviz([
   {"q": "Součet čtverců pěti nezávislých standardních normálních veličin má rozdělení", "options": ["χ² s 5 stupni volnosti", "t s 5 stupni volnosti", "N(0, 5)"], "correct": 0, "why": "Z_1² + … + Z_5² ~ χ²_5, průměr 5, rozptyl 10."},
   {"q": "Rozdělení χ² s 8 stupni volnosti má průměr a rozptyl", "options": ["8 a 8", "8 a 16", "16 a 8"], "correct": 1, "why": "E(Q) = k = 8, Var(Q) = 2k = 16."},
-  {"q": "Ve srovnání s normálním rozdělením má Studentovo t s malým počtem stupňů volnosti", "options": ["těžší ocasy", "lehčí ocasy", "stejné ocasy, jen užší vrchol"], "correct": 0, "why": "Odhad směrodatné odchylky přidává nejistotu: velké hodnoty jsou pravděpodobnější. Při ν → ∞ rozdělení splyne s N(0, 1)."},
+  {"q": "Ve srovnání s normálním rozdělením má Studentovo t s malým počtem stupňů volnosti", "options": ["těžší chvosty", "lehčí chvosty", "stejné chvosty, jen užší vrchol"], "correct": 0, "why": "Odhad směrodatné odchylky přidává nejistotu: velké hodnoty jsou pravděpodobnější. Při ν → ∞ rozdělení splyne s N(0, 1)."},
   {"zadani": "Z normálního rozdělení se vybere 10 pozorování, neznáme σ a počítáme statistiku T = (průměr − μ) / (S/√n)."},
   {"q": "Rozdělení statistiky T je", "options": ["N(0, 1)", "t s 9 stupni volnosti", "χ² s 9 stupni volnosti"], "correct": 1, "why": "Při neznámém σ, nahrazeném odhadem S, má T Studentovo rozdělení s n − 1 = 9 stupni volnosti."},
   {"q": "Hranice, mezi kterou leží 95 % hodnot T, je (t_0,975(9) = 2,262)", "options": ["1,96", "2,262", "1,645"], "correct": 1, "why": "Pro menší výběr je hranice větší než u normálního rozdělení (1,96), to je cena za odhad σ z dat."},
@@ -330,7 +330,7 @@ kviz([
 ::: {.callout-important}
 ## Klíčové poznatky
 - $\chi^2_k$ je čtverec délky vektoru $k$ nezávislých standardních normálních veličin (průměr $k$, rozptyl $2k$); počet stupňů volnosti je počet rozměrů
-- Studentovo $t$ je symetrické s těžšími ocasy než normální rozdělení; s rostoucím počtem stupňů volnosti se mu blíží
+- Studentovo $t$ je symetrické s těžšími chvosty než normální rozdělení; s rostoucím počtem stupňů volnosti se mu blíží
 - $F$ je poměr dvou čtverců délek (vydělených rozměry); $F_{1,\nu}=t_\nu^2$; používá se pro poměr rozptylů
 - Rotační symetrie normálního rozdělení: průmět na směr průměru a zbytek jsou nezávislé, proto jsou $\bar X$ a $S^2$ nezávislé a $\frac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1}$
 - Pro menší výběry je kritická hodnota $t$ větší než $1{,}96$: nejistota odhadu $\sigma$ se platí širším intervalem

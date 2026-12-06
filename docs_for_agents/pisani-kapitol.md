@@ -80,6 +80,8 @@ Dvě až tři věty o tom, čím se proslavil.
 
 ## Terminologie: nezávislost, nekorelovanost, souvislost
 
+- **Psát „chvost“ (chvosty, těžké chvosty, ve chvostech), ne „ocas“.** V češtině se používají obě slova, kniha má jednotně chvost
+  (pravostranný chvost, dlouhý chvost doprava). Platí i pro popisky v ukázkách a kvízech.
 - **Nepoužívat „zvon“, „zvonovitá křivka“** (v češtině se téměř nepoužívá). Psát „normální rozdělení“, „Gaussova křivka“, „tvar normálního rozdělení“.
 
 - **Nezávislé** se píše jen tam, kde platí $P(A\cap B)=P(A)\,P(B)$, u veličin $p(x,y)=p(x)\,p(y)$ (žádná souvislost jakéhokoli tvaru).

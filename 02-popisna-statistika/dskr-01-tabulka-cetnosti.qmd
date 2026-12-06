@@ -1,14 +1,6 @@
 ---
 title: "Od seznamu k tabulce: kolikrát co nastalo"
 description: "Dlouhý seznam hodnot se stane krátkým vektorem četností."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Služba se zeptá dvou set zákazníků, jak jsou spokojeni, na škále od 1 do 10. Přijde dvě stě čísel pod sebou. Kdo je má přečíst? Přitom různých odpovědí je nejvýše deset. Stačí tedy ke každé možné odpovědi zapsat, kolikrát nastala, a z dlouhého seznamu je krátká tabulka, ve které se nic z odpovědí neztratilo (jen pořadí, v jakém přišly).

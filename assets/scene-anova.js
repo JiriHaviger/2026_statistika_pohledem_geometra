@@ -27,7 +27,7 @@ export const anovaNumbersScenes = [
   {title: "Celkový průměr a rozptyl", cap: "Odchylky od průměru se sečtou na nulu, proto je před sčítáním umocníme.", dur: 8},
   {title: "Průměry skupin a vnitroskupinový rozptyl", cap: "Rozptyl uvnitř skupin: odchylky od průměru vlastní skupiny.", dur: 7.5},
   {title: "Meziskupinový rozptyl", cap: "Rozptyl průměrů skupin kolem celkového průměru (váha je počet bodů).", dur: 7.5},
-  {title: "Proč to sedí?", cap: "Odchylky se sčítají přesně, čtverce až po sečtení všech bodů.", dur: 11},
+  {title: "Proč to sedí?", cap: "Odchylky se sčítají přesně, druhé mocniny až po sečtení všech bodů.", dur: 11},
   {title: "Průměry k sobě", cap: "Posuneme skupiny k celkovému průměru, rozdíly mezi skupinami mizí.", dur: 7},
   {title: "Body ke svým průměrům", cap: "Stáhneme body do středů skupin, rozptyl uvnitř skupin mizí.", dur: 7}
 ];
@@ -116,7 +116,7 @@ export function anovaNumbersDraw(K, scene, t, P) {
   }
   if (scene === 3) text("součet vychází přesně na celkový rozptyl, proč?", X1, BY - 9, 16, PAL.mute, "right", "normal", P(3, 0.88, 1));
   if (scene === 4) {
-    text("Čtverec součtu není součet čtverců: (a + b)² = a² + 2ab + b²", 480, 458, 17, PAL.fg, "center", "normal", P(4, 0.3, 0.45));
+    text("(a + b)² není a² + b²: přibývá 2ab", 480, 458, 17, PAL.fg, "center", "normal", P(4, 0.3, 0.45));
     rich(["Křížový člen  Σ 2(x − x̄", "_k", ")(x̄", "_k", " − x̄) / N = " + f2z(cross) + "   v každé skupině je Σ (x − x̄", "_k", ") = 0"], 480, 486, 16, PAL.fg, "center", P(4, 0.5, 0.65));
     rich(["σ²", "_celk", " = σ²", "_uvnitř", " + σ²", "_mezi", "     (" + f2(vT) + " = " + f2(vW) + " + " + f2(vB) + ")"], 480, 520, 22, PAL.blue, "center", P(4, 0.75, 0.92));
   }
@@ -130,7 +130,7 @@ export const anovaVectorsScenes = [
   {title: "Celkový průměr jako průmět", cap: "Odchylky d = y − x̄·1 jsou kolmé na vektor jedniček 1, proto se jejich součet rovná nule.", dur: 8},
   {title: "Průměry skupin", cap: "Každé měření nahradíme průměrem jeho skupiny: vznikne vektor ŷ.", dur: 8},
   {title: "Odchylky b a w, natočení pohledu", cap: "Rozdíl d se skládá z b a w. V této rovině je vidíme jen jako stíny, proto natočíme pohled.", dur: 14},
-  {title: "Pythagorova věta", cap: "Zepředu je vidět pravý úhel mezi b a w: čtverec délky d je součet čtverců délek b a w.", dur: 11},
+  {title: "Pythagorova věta", cap: "Zepředu je vidět pravý úhel mezi b a w: druhá mocnina délky d je součet druhých mocnin délek b a w.", dur: 11},
   {title: "Stupně volnosti a poměr F", cap: "Rozptyl se dělí na rozměry podprostorů, ve kterých vektory b a w leží.", dur: 9},
   {title: "Co je totéž jako v číselné animaci?", cap: "Křížový člen, který se vynuloval, je skalární součin kolmých vektorů.", dur: 10}
 ];
@@ -331,7 +331,7 @@ export function anovaVectorsDraw(K, scene, t, P0) {
     const rows = [
       [["x − x̄", "~   odchylky"], ["~složky vektoru ", "d"]],
       [["Σ (x − x̄) = 0"], ["d ⊥ 1", "~   (kolmé na 1)"]],
-      [["SS = Σ (x − x̄)²"], ["SS = ‖d‖²", "~   (čtverec délky)"]],
+      [["SS = Σ (x − x̄)²"], ["SS = ‖d‖²", "~   (délka na druhou)"]],
       [["Σ (x − x̄", "_k", ") = 0", "~  v každé skupině"], ["w ⊥ V", "~   (kolmé na podprostor)"]],
       [["křížový člen = " + f2z(cross)], ["b·w = 0", "~   (pravý úhel)"]]];
     rows.forEach((r, i) => {

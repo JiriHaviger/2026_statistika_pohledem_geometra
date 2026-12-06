@@ -1,14 +1,6 @@
 ---
 title: "Jak daleko od středu: rozptyl a směrodatná odchylka"
 description: "Rozptýlení dat je délka vektoru odchylek."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Dvě pekárny pečou housky o průměrné hmotnosti 60 gramů. V jedné váží skoro všechny 59 až 61 gramů, ve druhé od 50 do 70. Průměr je stejný, a přesto byste si nevybrali náhodně. Potřebujeme druhé číslo: jak daleko hodnoty od středu typicky jsou.

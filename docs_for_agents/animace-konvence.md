@@ -18,6 +18,12 @@ Platí pro všechny nové i upravované ukázky v knize. Doplňuje obecnou palet
 - Skupiny A, B, C: A modrá (`primary`), B světle šedá (`contextLight`), C tmavší šedá (`context`).
 - Pokud text kapitoly nebo popisek mluví o barvě, musí odpovídat tomuto kódu. Při nové ukázce, která z konvence vybočuje, to vždy napsat do textu.
 
+## Důležité hodnoty přímo v obrázku
+
+Co z obrázku plyne (vektor, vypočtená míra, výsledné číslo), se **zvýrazní a vypíše přímo v poli ukázky**, ne drobně pod ní nebo jen v textu kapitoly.
+Vzor: ukázka s kružnicí v `dskr-08-tvar.qmd`: velký svislý vektor $\mathbf z$ (`vec()`, písmo kolem 26 px, akcentová barva), vedle něj šikmost tučně akcentem
+a špičatost běžně, obojí písmem kolem 24 px. Hlavní výsledek akcentem, ostatní tmavým textem (akcent jen na jednu věc).
+
 ## Zápis a texty
 
 - Vykání, česky. Čárka jako desetinný oddělovač v popiscích (`cz()` pomocí `.toFixed().replace(".", ",")`), v LaTeXu `0{,}5`.

@@ -1,0 +1,265 @@
+---
+title: "Dvě proměnné: párově i nepárově"
+description: "Rozdíl dvou měření jako vektor a vzdálenost mezi dvěma celými rozděleními."
+---
+
+Osm studentů psalo stejný test na začátku a na konci semestru. Jak popsat, co se změnilo? A jak popsat rozdíl mezi dvěma seminárními skupinami, v nichž sedí jiní lidé? Obě otázky se ptají na rozdíl dvou proměnných, ale geometricky jsou různé: u prvé jsou data vektory ve společném prostoru, u druhé ne.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth} from "../assets/anim.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {stejneScenes, stejneDraw} from "../assets/scene-dskr.js"
+import {paroveScenes, paroveDraw} from "../assets/scene-parove.js"
+import {tabulkaCetnosti, tabulka, rozbalit, prumer, ecdfMarks, osa, volba} from "../assets/dskr.js"
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
+
+// párová data: stejných osm studentů na začátku a na konci semestru
+pocatek_d11 = [2, 4, 6, 3, 5, 7, 4, 3]
+konec_d11 = [5, 6, 7, 6, 9, 6, 6, 5]
+
+// dvě nezávislé skupiny po dvaceti studentech: počty studentů s 0 až 5 body
+skupinaA_d11 = [0, 2, 4, 8, 4, 2].map((n, x) => ({x, n}))
+skupinaB_d11 = [2, 4, 3, 2, 5, 4].map((n, x) => ({x, n}))
+```
+
+## Dvě měření týchž studentů
+
+Každý student má dvě čísla, výsledek na začátku a na konci semestru. Osm studentů je osm os, takže obě měření jsou **vektory ve stejném prostoru**: první složka obou vektorů patří prvnímu studentovi, druhá druhému a tak dál. Teprve tato shoda dělá z rozdílu vektor.
+
+::: {.callout-note}
+## Jak číst ukázku
+Každý řádek v obrázku je jeden student. Šedý bod je výsledek na začátku, modrý na konci a čára mezi nimi je jeho změna. Vpravo jsou stejná data v tabulce. Všimněte si, že téměř všechny čáry míří doprava, jen jeden student se zhoršil.
+:::
+
+```{ojs}
+//| classes: rez-400
+{
+  const radky = pocatek_d11.map((v, i) => ({student: i + 1, a: v, b: konec_d11[i]}));
+  const vedle = width >= 620, wp = vedle ? Math.round(width * 0.58) : width, wt = vedle ? width - wp - 20 : width;
+  const plot = Plot.plot({
+    width: wp, height: 340, marginLeft: 70, style: plotStyle,
+    x: {domain: [0, 10], label: "body v testu"}, y: {domain: radky.map((r) => r.student), label: null, tickFormat: (s) => `student ${s}`},
+    marks: [
+      Plot.link(radky, {x1: "a", x2: "b", y1: "student", y2: "student", stroke: C.context, strokeWidth: 2}),
+      Plot.dot(radky, {x: "a", y: "student", r: 6, fill: C.contextLight, stroke: C.context}),
+      Plot.dot(radky, {x: "b", y: "student", r: 6, fill: C.primary})
+    ]
+  });
+  const tab = tabulka(["student", "začátek", "konec", "změna"], radky.map((r) => [r.student, r.a, r.b, cz(r.b - r.a, 0)]));
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${plot}<div style="width:${wt}px">${tab}</div></div>`;
+}
+```
+
+Rozdíl $\mathbf d=\mathbf y_2-\mathbf y_1$ je jediný vektor o osmi složkách, a s ním už umíme pracovat: jeho průměr $\bar d$ je [kolmý průmět](../00-matematika/mat-06-prumet-do-podprostoru.qmd) na směr jedniček a zbytek $\mathbf e=\mathbf d-\bar d\,\mathbf 1$ jsou odchylky změn od průměrné změny. Průměrná změna říká, o kolik se studenti zlepšili, délka $\|\mathbf e\|$ říká, jak moc se změny liší student od studenta. Osm rozměrů nakreslit nelze, proto si celou věc prohlédneme na prvních dvou studentech.
+
+::: {.callout-note}
+## Jak číst ukázku
+Osy jsou první a druhý student, vektory jsou jejich výsledky. Šedý vektor je začátek, tmavý konec, modrý rozdíl a oranžový zbytek po průmětu rozdílu na vektor jedniček. Vpravo jsou stejné vektory jako sloupce čísel. Poslední scéna ukazuje totéž pro všech osm studentů.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: paroveScenes, draw: paroveDraw, invalidation})
+```
+
+Průměrná změna osmi studentů je $2{,}0$ bodu, $\|\mathbf e\|^2=16$, rozptyl změn $2{,}0$ a směrodatná odchylka $1{,}41$. Dvě měření se tím proměnila na úlohu o jediném vektoru, kterou známe z popisu jednoho souboru. Poměr průměrné změny k její proměnlivosti je základem párového t-testu. Test patří do inferenční statistiky, tady jsme popsali těchto osm studentů.
+
+## Dvě nezávislé skupiny
+
+Teď si vezměme dvě seminární skupiny, A a B, po dvaceti studentech. Test mají za nejvýše pět bodů. Jde o jiné lidi, takže i-tý student skupiny A nemá s i-tým studentem skupiny B nic společného a pořadí v seznamu je libovolné. Rozdíl vektorů $\mathbf y_A-\mathbf y_B$ je proto bez významu: záleží na tom, kdo stojí v seznamu kde.
+
+Zkusme to na šesti studentech z každé skupiny. Vlevo jsou jejich výsledky v pořadí, v jakém odevzdali test, vpravo tytéž hodnoty seřazené od nejnižší.
+
+::: {.callout-note}
+## Jak číst ukázku
+Dvojice ve stejném řádku vlevo nemají nic společného, takže průměrný rozdíl dvojic (1,17) závisí na pořadí odevzdání. Kdyby skupina B odevzdávala jinak, vyšlo by jiné číslo. Vpravo jsou stejné hodnoty seřazené: průměrný rozdíl dvojic (0,83) už na pořadí nezávisí.
+:::
+
+```{ojs}
+//| classes: rez-300
+{
+  const a = [3, 1, 4, 3, 2, 3], b = [4, 0, 3, 5, 1, 4];
+  const sa = a.slice().sort(d3.ascending), sb = b.slice().sort(d3.ascending);
+  const r1 = a.map((v, i) => Math.abs(v - b[i])), r2 = sa.map((v, i) => Math.abs(v - sb[i]));
+  return tabulka(["A", "B", "|A − B|", "A seřazeno", "B seřazeno", "|rozdíl|"],
+    a.map((_, i) => [a[i], b[i], r1[i], sa[i], sb[i], r2[i]]).concat([["", "průměr", cz(d3.mean(r1), 2), "", "průměr", cz(d3.mean(r2), 2)]]));
+}
+```
+
+Seřadíme-li obě skupiny od nejnižšího výsledku k nejvyššímu, dostaneme vektory, které se porovnat dají: první složka je nejhorší student, poslední nejlepší. Seřazený vektor je v podstatě kvantilová funkce souboru. U skupin o stejném počtu tak vzniká rozdíl, který nezávisí na tom, jak byl seznam původně napsán.
+
+## Průměr a rozptyl nestačí
+
+Průměr a rozptyl popisují vektor dat jen částečně. Průměr je jeho kolmý průmět na vektor jedniček a rozptyl je délka zbytku, ale zbytek má ještě **směr** a ten není v žádném z těchto čísel. Nejmenší příklad jsou tři studenti: soubory $(2;\,4;\,9)$ a $(1;\,8;\,6)$ mají stejný průmět a stejnou délku odchylek, a přesto jsou jiné.
+
+::: {.callout-note}
+## Jak číst ukázku
+Osy jsou tři studenti. Modrý vektor je první soubor, tmavý druhý a oranžové šipky jsou odchylky od průměru. Kružnice je množina všech odchylek o dané délce. Při otáčení po kružnici se průměr ani rozptyl nemění, mění se jen tvar souboru.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: stejneScenes, draw: stejneDraw, invalidation})
+```
+
+Totéž se děje u větších souborů. Obě seminární skupiny z předchozího oddílu mají medián 3 a průměry se liší jen o dvě desetiny: 3,0 a 2,8. Psaly tedy stejně? Směrodatné odchylky už se liší (1,1 a 1,7) a tabulky ukazují, proč: skupina A se drží uprostřed, skupina B se rozpadá na slabší a velmi dobré. Porovnávat se vyplatí [kumulativní relativní četnosti](dskr-02-distribucni-funkce.qmd), protože nezávisejí na velikosti skupin.
+
+```{ojs}
+//| classes: rez-160
+{
+  const a = tabulkaCetnosti(skupinaA_d11), b = tabulkaCetnosti(skupinaB_d11);
+  return tabulka(["body", "N(A)", "N(B)", "F(A)", "F(B)", "F(B) − F(A)"],
+    a.map((r, i) => [r.x, r.n, b[i].n, cz(r.F, 2), cz(b[i].F, 2), cz(b[i].F - r.F, 2)]));
+}
+```
+
+Leží-li jedny schody všude pod druhými, má jejich skupina u každé hranice méně slabých výsledků a je celkově lepší. Zde se schody **kříží**: v dolní části má skupina B slabých výsledků víc, v horní má víc výborných. Žádná není prostě lepší a jediné číslo to neřekne.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré schody patří skupině A, šedé skupině B. Oranžová svislá úsečka je rozdíl obou funkcí v místě zvoleném posuvníkem. Projděte všechny hodnoty a najděte největší mezeru.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof x_d11 = Inputs.range([0, 4.9], {step: 0.1, value: 3.5, label: "místo x"})
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const F = (radky, x) => tabulkaCetnosti(radky).filter((r) => r.x <= x).reduce((s, r) => s + r.p, 0);
+  const a = F(skupinaA_d11, x_d11), b = F(skupinaB_d11, x_d11);
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [-0.5, 6], label: "body x", ticks: 7}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      ...ecdfMarks(Plot, skupinaB_d11, {barva: C.context, pozadi: C.bg, od: -0.5, po: 6}),
+      ...ecdfMarks(Plot, skupinaA_d11, {barva: C.primary, pozadi: C.bg, od: -0.5, po: 6}),
+      Plot.link([0], {x1: x_d11, x2: x_d11, y1: a, y2: b, stroke: C.accent, strokeWidth: 5})
+    ]
+  });
+  return html`${plot}<div style="font-size:15px;min-height:2em">F(A) = ${cz(a, 2)}, F(B) = ${cz(b, 2)}, velikost mezery <b>${cz(Math.abs(a - b), 2)}</b></div>`;
+}
+```
+
+## Vzdálenost mezi dvěma rozděleními
+
+Rozdíl dvou souborů se dá změřit jako vzdálenost a různé vzdálenosti si všímají různých věcí. Dvě nejpoužívanější se čtou přímo z obrázku dvou schodovitých funkcí.
+
+- **Největší mezera** mezi schody, zde $0{,}20$. Říká, u které hranice se skupiny v podílech liší nejvíce. Jmenuje se podle Kolmogorova.
+- **Plocha mezi schody**, zde $0{,}70$. Má jednotku bodů a čte se jako průměrný posun výsledků. Nazývá se Wassersteinova vzdálenost. Je to totéž číslo jako průměrný rozdíl **seřazených** dvojic z oddílu o nezávislých skupinách (0,70), takže jde o vzdálenost dvou seřazených vektorů.
+
+Obě jsou délkou rozdílu obou funkcí, jen měřenou jinak: největší mezera je největší hodnota rozdílu ($L^\infty$), plocha je integrál jeho absolutní hodnoty ($L^1$). Třetí běžná míra, $L^2$, je odmocnina z integrálu druhé mocniny rozdílu, tedy délka, kterou dává [skalární součin funkcí](../00-matematika/mat-11-prostory-funkci.qmd) rozdílu se sebou samým. Všechny vnímají pořadí hodnot. Podobné měření mezi celými rozděleními rozebírá [kapitola o vzdálenosti rozdělení](../00-matematika/mat-12-vzdalenost-rozdeleni.qmd).
+
+Obecnou rodinu vzdáleností, do které patří jak součet rozdílů, tak největší rozdíl, popsal německý matematik [Hermann Minkowski (1864–1909)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/minkowski.jpg)
+
+**Hermann Minkowski**
+*1864 – 1909, Göttingen*
+
+Německý matematik. Studoval geometrie s různými způsoby měření vzdálenosti, po něm se jmenuje celá rodina metrik.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note}
+## Jak číst ukázku
+Skupina A zůstává, skupinu B vytvoříte posunem všech jejích výsledků o zvolený počet bodů. Posun nula znamená totožné skupiny. Tlačítky přepínáte, kterou vzdálenost obrázek zvýrazní: největší mezeru (svislá úsečka) nebo plochu mezi schody (zbarvená plocha). Sledujte, jak plocha roste přesně s posunem, kdežto největší mezera se brzy zastaví na jedničce.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof posun_d11 = Inputs.range([0, 6], {step: 1, value: 1, label: "posun kopie A"})
+```
+
+```{ojs}
+//| classes: rez-slider-2
+viewof miru_d11 = volba(["plocha mezi schody", "největší mezera"], "vzdálenost")
+```
+
+```{ojs}
+//| classes: rez-330
+{
+  const B = skupinaA_d11.map((r) => ({x: r.x + posun_d11, n: r.n})).filter((r) => r.n > 0), A = skupinaA_d11.filter((r) => r.n > 0);
+  const F = (radky, x) => tabulkaCetnosti(radky).filter((r) => r.x <= x).reduce((s, r) => s + r.p, 0);
+  const mrizka = d3.range(0, 12);
+  const pruhy = mrizka.map((x) => ({x1: x, x2: x + 1, a: F(A, x), b: F(B, x)}));
+  const plocha = d3.sum(pruhy, (p) => Math.abs(p.a - p.b)), mezera = d3.max(pruhy, (p) => Math.abs(p.a - p.b));
+  const nejvetsi = pruhy.filter((p) => Math.abs(Math.abs(p.a - p.b) - mezera) < 1e-9);
+  const plot = Plot.plot({
+    width, height: 320, style: plotStyle, x: {domain: [0, 12], label: "body x"}, y: {domain: [0, 1.05], label: "F(x)", grid: true, tickFormat: osa},
+    marks: [
+      ...(miru_d11 === "plocha mezi schody"
+        ? [Plot.rect(pruhy, {x1: "x1", x2: "x2", y1: "a", y2: "b", fill: C.accent, fillOpacity: 0.3})]
+        : [Plot.link(nejvetsi, {x1: (p) => (p.x1 + p.x2) / 2, x2: (p) => (p.x1 + p.x2) / 2, y1: "a", y2: "b", stroke: C.accent, strokeWidth: 6})]),
+      ...ecdfMarks(Plot, B, {barva: C.context, pozadi: C.bg, od: 0, po: 12}),
+      ...ecdfMarks(Plot, A, {barva: C.primary, pozadi: C.bg, od: 0, po: 12})
+    ]
+  });
+  const plochaTxt = miru_d11 === "plocha mezi schody" ? html`<b>${cz(plocha, 2)}</b>` : cz(plocha, 2), mezeraTxt = miru_d11 === "největší mezera" ? html`<b>${cz(mezera, 2)}</b>` : cz(mezera, 2);
+  return html`${plot}<div style="font-size:15px;min-height:2em">plocha mezi schody ${plochaTxt}, největší mezera ${mezeraTxt}</div>`;
+}
+```
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: vzdálenost, která pořadí nevnímá
+Třetí možnost je **polovina součtu rozdílů relativních četností**, zde $0{,}35$. Je to podíl studentů, které by bylo nutné přemístit do jiného řádku tabulky, bez ohledu na to, jak daleko. Počítá se z četností po řádcích a nezáleží na tom, jak jsou řádky od sebe vzdálené, proto na rozdíl od předchozích dvou pořadí hodnot nevnímá.
+:::
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Jsou-li data spárovaná, je rozdíl dvou měření jeden vektor a popíše se průměrem a rozptylem změn. Nejsou-li, porovnávají se dvě celá rozdělení: největší mezera mezi distribučními funkcemi je rozdíl v podílech, plocha mezi nimi rozdíl v jednotkách dat.
+:::
+
+::: {.callout-warning}
+## Pozor: mezera sama nic nedokazuje
+Popsali jsme, jak se liší tyto dvě skupiny studentů. Zda by podobný rozdíl mohl vzniknout jen náhodou, je otázka pro inferenční statistiku.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+U spárovaných dat odečtěte sloupce a z rozdílů spočítejte `AVERAGE` a `VAR.P`. Pro nezávislé skupiny spočítejte obě kumulativní relativní četnosti do sloupců vedle sebe a přidejte sloupec `ABS` jejich rozdílu. Největší mezeru dá `MAX`, plochu `SOUČIN.SKALÁRNÍ` rozdílů se šířkami úseků.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
+
+```{ojs}
+kviz([
+  {zadani: "Ordinace měřila tlak u pěti pacientů před léčbou: 150, 160, 140, 170, 155, a po léčbě: 140, 150, 140, 160, 145. Jde o tytéž pacienty."},
+  {q: "Průměrná změna tlaku po léčbě", options: ["−8", "−10", "8"], correct: 0, why: "Změny jsou −10, −10, 0, −10, −10, jejich součet −40 a průměr −8."},
+  {q: "Proč má smysl odečíst obě měření po složkách?", options: ["je to stejná osoba v obou měřeních", "měření mají stejný průměr", "protože jsou seřazená"], correct: 0, why: "Rozdíl vektorů dává smysl jen tehdy, když k sobě složky patří."},
+  {zadani: "Dvě ordinace sledovaly čekání v minutách. U hranice 10 minut je distribuční funkce v ordinaci A rovna 0,3 a v ordinaci B 0,6."},
+  {q: "Kde čeká víc pacientů déle než 10 minut?", options: ["v ordinaci A", "v ordinaci B", "stejně"], correct: 0, why: "V A čeká déle 70 %, v B 40 %."},
+  {q: "Mezera mezi funkcemi u této hranice", options: ["0,3", "0,9", "10"], correct: 0, why: "0,6 − 0,3."},
+  {q: "V ordinaci C čeká každý přesně o 2 minuty déle než odpovídající pacient v A. Plocha mezi distribučními funkcemi je", options: ["2 minuty", "0,2", "1"], correct: 0, why: "Posun celé funkce o 2 vytvoří plochu 2 krát výška 1."},
+  {q: "Dva soubory mají stejný průměr. Jejich distribuční funkce", options: ["musí být stejné", "se mohou lišit", "se nemohou křížit"], correct: 1, why: "Stejný průměr mohou mít velmi rozdílné tvary."},
+  {q: "Dvě skupiny různých lidí. Můžeme odečíst první hodnotu ze seznamu skupiny A od první hodnoty ze seznamu B?", options: ["ano, vždy", "ne, pořadí v seznamu je libovolné", "jen pokud mají stejný průměr"], correct: 1, why: "První osoby nejsou nijak propojené. Teprve seřazené hodnoty se porovnat dají."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+
+|  |  |
+|:---|:---|
+| spárovaná data | rozdíl dvou měření je jeden vektor, popíše se průměrem a rozptylem změn |
+| nezávislé skupiny | pořadí v seznamu je libovolné, hodnoty se před porovnáním seřadí |
+| křížení | žádná skupina není lepší u všech hranic |
+| největší mezera | největší rozdíl podílů |
+| plocha mezi schody | rozdíl v jednotkách dat, vzdálenost seřazených vektorů |
+| geometricky | různé vzdálenosti mezi vektory si všímají různých věcí |
+:::

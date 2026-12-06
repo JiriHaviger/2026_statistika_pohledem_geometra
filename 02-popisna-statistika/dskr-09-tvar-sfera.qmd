@@ -1,14 +1,6 @@
 ---
 title: "Tvar jako natočení: sféra z-skórů"
 description: "Všechny tvary čtyř hodnot na jedné kouli: kde je šikmost největší a kde špičatost nejmenší."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Čtyři prodejny měly za den tržby 10, 10, 10 a 30 tisíc korun. Jiné čtyři měly 10, 10, 30 a 30. Čím se liší **tvar** těchto dvou čtveřic a jaké tvary jsou u čtyř hodnot vůbec možné? Odpověď se dá celá vzít do ruky: je to povrch koule. Kapitola je rozšířením pro ty, které zajímá geometrie šikmosti a špičatosti.

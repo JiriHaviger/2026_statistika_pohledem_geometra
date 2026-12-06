@@ -1,14 +1,6 @@
 ---
 title: "Kolik jich je nejvýše: empirická distribuční funkce"
 description: "Nasčítané četnosti vytvoří schody, ze kterých se přečte skoro všechno."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Vedoucí služby se neptá, kolik zákazníků dalo přesně šestku. Ptá se, kolik jich dalo **šestku nebo méně**, protože to jsou ti, o které může přijít. Takovou otázku lze položit u každé hodnoty a odpovědi dohromady tvoří funkci, která popisuje celý soubor jedinou čárou.

@@ -1,14 +1,6 @@
 ---
 title: "Souměrnost a dlouhé chvosty: šikmost a špičatost"
 description: "Po standardizaci zbývá směr vektoru: ten popisuje šikmost a špičatost."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Většina lidí ve firmě má plat pod průměrem. Zní to nemožně, ale stačí několik velmi vysokých platů: ty průměr vytáhnou nahoru a ostatní zůstanou pod ním. Poloha a rozptýlení takovou nesouměrnost nezachytí. Potřebujeme čísla, která popisují tvar.
@@ -142,7 +134,7 @@ Délka vektoru $\mathbf z$ je pro všechny soubory stejná, a přesto se tvar m�
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Posuvníkem obíháte kružnici. Vlevo je pohled kolmo na rovinu s osami tří pozorování, vpravo šikmost jako funkce úhlu a pod tím tři výsledné z-skóry. Najděte všech šest úhlů se souměrnou trojicí a všech šest s největší šikmostí na jednu nebo druhou stranu. Výchozí úhel $136^\circ$ odpovídá hodnotám $2$, $4$, $9$.
+Posuvníkem obíháte kružnici. Vlevo je pohled kolmo na rovinu s osami tří pozorování, vpravo tři výsledné z-skóry s šikmostí a špičatostí a pod tím šikmost jako funkce úhlu. Najděte všech šest úhlů se souměrnou trojicí a všech šest s největší šikmostí na jednu nebo druhou stranu. Výchozí úhel $136^\circ$ odpovídá hodnotám $2$, $4$, $9$.
 :::
 
 ```{ojs}
@@ -151,16 +143,17 @@ viewof fi_d08 = Inputs.range([0, 360], {step: 1, value: 136, label: "úhel (°)"
 ```
 
 ```{ojs}
-//| classes: rez-440
+//| classes: rez-560
 {
   const fi = fi_d08 * Math.PI / 180, R = Math.sqrt(3);
   const slozky = (a) => [0, 1, 2].map((k) => Math.SQRT2 * Math.cos(a + 2 * Math.PI * k / 3));
   const g1 = (a) => d3.mean(slozky(a), (v) => v ** 3), nula = (v) => (Math.abs(v) < 5e-3 ? 0 : v);
   const z = slozky(fi);
-  const vedle = width >= 620, strana = vedle ? 300 : Math.min(width, 300);
+  const vedle = width >= 620, strana = vedle ? Math.min(460, Math.round(width * 0.58)) : Math.min(width, 380);
+  const sloupec = vedle ? width - strana - 20 : width;
   const osy = [0, 1, 2].map((k) => ({k, x: 2.3 * Math.cos(-2 * Math.PI * k / 3), y: 2.3 * Math.sin(-2 * Math.PI * k / 3)}));
   const kruh = Plot.plot({
-    width: strana, height: strana, margin: 8, style: plotStyle, x: {domain: [-3.6, 3.6], axis: null}, y: {domain: [-3.6, 3.6], axis: null},
+    width: strana, height: strana, margin: 8, style: plotStyle, x: {domain: [-3, 3], axis: null}, y: {domain: [-3, 3], axis: null},
     marks: [
       Plot.line(d3.range(0, 361, 3), {x: (a) => R * Math.cos(a * Math.PI / 180), y: (a) => R * Math.sin(a * Math.PI / 180), stroke: C.primary, strokeWidth: 2}),
       Plot.arrow(osy, {x1: () => 0, y1: () => 0, x2: "x", y2: "y", stroke: C.context}),
@@ -171,18 +164,19 @@ viewof fi_d08 = Inputs.range([0, 360], {step: 1, value: 136, label: "úhel (°)"
     ]
   });
   const krivka = Plot.plot({
-    width: vedle ? width - strana - 20 : width, height: 240, marginBottom: 40, style: plotStyle, x: {domain: [0, 360], label: "úhel (°)", ticks: d3.range(0, 361, 60)},
+    width, height: 210, marginBottom: 40, style: plotStyle, x: {domain: [0, 360], label: "úhel (°)", ticks: d3.range(0, 361, 60)},
     y: {domain: [-0.85, 0.85], label: "šikmost", grid: true, tickFormat: osa},
     marks: [Plot.ruleY([0], {stroke: C.context}), Plot.line(d3.range(0, 360.5, 2), {x: (a) => a, y: (a) => g1(a * Math.PI / 180), stroke: C.primary, strokeWidth: 3}),
       Plot.dot([fi_d08], {x: (a) => a, y: () => g1(fi), r: 6, fill: C.accent})]
   });
   const body = Plot.plot({
-    width: Math.min(width, 560), height: 90, marginTop: 20, marginBottom: 32, style: plotStyle, x: {domain: [-1.6, 1.6], label: "z", tickFormat: osa}, y: {domain: [0, 1.1], axis: null},
+    width: sloupec, height: 100, marginTop: 20, marginBottom: 32, style: plotStyle, x: {domain: [-1.6, 1.6], label: "z", tickFormat: osa}, y: {domain: [0, 1.1], axis: null},
     marks: [Plot.ruleY([0.2], {stroke: C.context}), Plot.dot(z, {x: (v) => v, y: () => 0.55, r: 7, fill: C.accent}),
       Plot.text(z.map((v, k) => ({v, k})), {x: "v", y: () => 0.95, text: (d) => String(d.k + 1), fill: C.context})]
   });
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${kruh}<div>${krivka}</div></div>${body}
-    <div style="font-size:15px;min-height:2em">z = (${z.map((v) => cz(nula(v), 2)).join("; ")}), šikmost <b>${cz(nula(g1(fi)), 2)}</b>, špičatost <b>${cz(d3.mean(z, (v) => v ** 4), 2)}</b></div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${kruh}<div style="width:${sloupec}px">
+    <div style="color:${C.accent};font-size:26px;line-height:1.3"><div style="font-size:20px">z</div>${vec(z.map(nula), 2)}</div>${body}
+    <div style="font-size:24px;line-height:1.5;min-height:3.2em"><b style="color:${C.accent}">šikmost g₁ = ${cz(nula(g1(fi)), 2)}</b><br>špičatost b₂ = ${cz(d3.mean(z, (v) => v ** 4), 2)}</div></div></div>${krivka}`;
 }
 ```
 
@@ -190,7 +184,7 @@ U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř
 
 ## Šikmost a špičatost v jedné Pythagorově větě
 
-Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a zbytek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
+Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a zbytek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Z-skóry mají totiž průměr nula a směrodatnou odchylku jedna (to je celý smysl [standardizace](dskr-07-prepocty.qmd)), a rozptyl je průměr druhých mocnin odchylek od průměru. Když je průměr nula, je to prostě průměr druhých mocnin z-skórů, tedy jedna. Totéž říká délka: $\|\mathbf z\|^2=n$. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
 
 $$\mathbf z^2=\mathbf 1+g_1\,\mathbf z+\mathbf r,\qquad b_2=1+g_1^2+\frac{\|\mathbf r\|^2}{n}$$
 

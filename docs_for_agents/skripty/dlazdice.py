@@ -27,7 +27,7 @@ spec.loader.exec_module(ikony)
 CASTI = [
     ("00-matematika", None, None, "cast-matematika"),
     ("01-pravdepodobnost", None, None, "cast-pravdepodobnost"),
-    (None, "Popisná statistika", "Jak data shrnout čísly a obrázky.", "cast-popisna"),
+    ("02-popisna-statistika", None, None, "cast-popisna"),
     (None, "Inferenční statistika", "Co lze z výběru říct o celku: odhady a testování hypotéz.", "cast-inference"),
     (None, "Regresní modely", "Jak jednu veličinu vysvětlit pomocí jiných.", "cast-regrese"),
     (None, "Vícerozměrné metody", "Jak mnoho veličin shrnout do několika směrů: hlavní komponenty a faktory.", "cast-vicerozmerne"),

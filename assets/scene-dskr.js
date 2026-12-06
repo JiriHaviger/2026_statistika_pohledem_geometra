@@ -6,6 +6,7 @@
 //   mean – průměr jako kolmý průmět na přímku stejných hodnot, rozptyl jako délka zbytku
 //   spread – rozptyl v Pythagorově větě a vektor odchylek v podprostoru kolmém k vektoru jedniček
 //   shape – z-skóry tří hodnot na kružnici, šikmost jako funkce úhlu
+//   stejne – dva soubory se stejným průmětem a délkou odchylek, ale jiným tvarem (odchylky na kružnici)
 //   import {ecdfScenes, ecdfDraw, meanScenes, meanDraw} from "../assets/scene-dskr.js"
 
 import {PAL, seg, f2, project3} from "./scenes.js";
@@ -752,3 +753,109 @@ export function zastupceDraw(K, scene, t, P) {
   }
 }
 
+// =====================================================================================
+// 2e) stejný průmět a stejná délka odchylek, jiný tvar: dvě trojice, odchylky na kružnici
+// =====================================================================================
+export const stejneScenes = [
+  {title: "První soubor a jeho průmět", cap: "Tři studenti mají (2; 4; 9) bodů. Průmět na vektor 1 je ȳ · 1 = (5; 5; 5), zbytek je e.", dur: 9},
+  {title: "Druhý soubor, tentýž průmět", cap: "Soubor (1; 8; 6) se promítá na stejný bod: průměr je opět 5.", dur: 9},
+  {title: "Odchylky stejně dlouhé", cap: "Konce obou vektorů e leží na kružnici kolem průmětu: ‖e‖² = 26, rozptyl 26 / 3 u obou.", dur: 10},
+  {title: "Otáčení po kružnici", cap: "Při otáčení se průměr ani rozptyl nemění. Mění se jen směr e, a s ním tvar souboru.", dur: 16},
+  {title: "Stejné shrnutí, jiný tvar", cap: "Průměr a rozptyl popisují polohu a délku. Tvar je směr odchylek, a ten v nich není.", dur: 12}
+];
+
+// natočení odchylek v rovině kolmé k jedničkám: soubor (2; 4; 9) a soubor (1; 8; 6)
+const THA = Math.atan2(12 / Math.sqrt(6), -2 / Math.SQRT2), THB = Math.atan2(3 / Math.sqrt(6), -7 / Math.SQRT2);
+const DTH = ((THB - THA + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+
+export function stejneDraw(K, scene, t, P) {
+  const {text, rich, line, arrow, dot, poly, matrix} = K;
+  const cam = {az: (158 + 3 * (scene + t)) * Math.PI / 180, el: 22 * Math.PI / 180, k: 28, ox: 385, oy: 355};
+  const pr = (q) => project3(q, cam);
+  const O = pr([0, 0, 0]), one = [1, 1, 1], mean = [5, 5, 5], r = Math.sqrt(26), Mp = pr(mean);
+  [[[8, 0, 0], "1. student", -6, 18, "right"], [[0, 8, 0], "2.", 6, 18, "left"], [[0, 0, 8.4], "3. student", 0, -10, "center"]].forEach(([q, name, dx, dy, al]) => {
+    const E = pr(q); arrow(O, E, PAL.axis, 1.8); text(name, E[0] + dx, E[1] + dy, 15, PAL.mute, al);
+  });
+  const inP = (th) => U.map((u, i) => r * (Math.cos(th) * u + Math.sin(th) * V[i]));
+  const tip = (th) => inP(th).map((e, i) => mean[i] + e);
+
+  const L0 = pr(one.map((v) => -3 * v)), L1 = pr(one.map((v) => 7.2 * v));
+  line(L0[0], L0[1], L1[0], L1[1], PAL.axis, 2);
+  arrow(O, pr(one), PAL.fg, 4);
+  rich(["~1"], pr(one)[0] - 4, pr(one)[1] - 12, 22, PAL.fg, "right", 1);
+
+  // kružnice odchylek kolem průmětu
+  const circ = P(2, 0.1, 0.4);
+  if (circ > 0) poly(Array.from({length: 72}, (_, i) => pr(tip(i * Math.PI / 36))), PAL.accent, 0.1 * circ, PAL.accent, 0.6 * circ, 1.5);
+
+  // průmět
+  const am = P(0, 0.35, 0.55);
+  arrow(O, Mp, PAL.mute, 4, am); dot(Mp[0], Mp[1], PAL.mute, am, 5);
+  text("ȳ · 1", Mp[0] - 12, Mp[1] + 4, 18, PAL.mute, "right", "normal", am);
+
+  // data a odchylky: pevné soubory A a B
+  const dim = scene === 3 ? 0.4 : 1;
+  const soubor = (th, col, name, ay, ae) => {
+    const Y = pr(tip(th));
+    arrow(O, Y, col, 4, ay, null, dim); dot(Y[0], Y[1], col, ay * dim, 5.5);
+    rich(name, Y[0] + 12, Y[1] - 6, 24, col, "left", ay * dim);
+    arrow(Mp, Y, PAL.accent, 3.5, ae, null, dim);
+  };
+  soubor(THA, PAL.blue, ["y", "_A"], P(0, 0.05, 0.3), P(0, 0.6, 0.85));
+  soubor(THB, PAL.fg, ["y", "_B"], P(1, 0.05, 0.3), P(1, 0.35, 0.6));
+
+  // otáčející se odchylka
+  const walk = scene === 3 ? (t < 0.5 ? seg(t, 0.05, 0.45) : 1 - seg(t, 0.55, 0.95)) : 0, thW = THA + walk * DTH;
+  if (scene === 3) {
+    const Yw = pr(tip(thW));
+    arrow(O, Yw, PAL.blue, 3.5);
+    arrow(Mp, Yw, PAL.accent, 4.5);
+    dot(Yw[0], Yw[1], PAL.accent, 1, 6);
+    rich(["y"], Yw[0] + 12, Yw[1] - 6, 24, PAL.blue, "left", 1);
+  }
+
+  // tabulka vektorů vpravo
+  const px = 690, x = px - 20;
+  const column = (name, v, i, col, alpha) => {
+    const cx = px + i * 85;
+    rich(name, cx + 8, 150, 22, col, "left", alpha);
+    matrix(v.map((q) => [num(q)]), cx, 162, 21, col, alpha);
+  };
+  const vA = tip(THA), vB = tip(THB);
+  if (scene < 3) {
+    column(["y", "_A"], vA, 0, PAL.blue, 1);
+    column(["y", "_B"], vB, 1, PAL.fg, P(1, 0.1, 0.35));
+    column(["ȳ", "~ · 1"], mean, 2, PAL.mute, P(0, 0.4, 0.6));
+  }
+  if (scene === 3) {
+    column(["y", "_A"], vA, 0, PAL.blue, 0.5);
+    column(["y"], tip(thW), 1, PAL.accent, 1);
+    column(["y", "_B"], vB, 2, PAL.fg, 0.5);
+  }
+  if (scene === 0) text("ȳ = (2 + 4 + 9) / 3 = 5", x, 300, 20, PAL.fg, "left", "normal", P(0, 0.4, 0.6));
+  if (scene === 1) {
+    text("ȳ = (1 + 8 + 6) / 3 = 5", x, 300, 20, PAL.fg, "left", "normal", P(1, 0.1, 0.3));
+    text("tentýž průmět ȳ · 1", x, 332, 19, PAL.mute, "left", "normal", P(1, 0.3, 0.5));
+  }
+  if (scene === 2) {
+    text("A: ‖e‖² = 3² + 1² + 4² = 26", x, 300, 19, PAL.accent, "left", "normal", P(2, 0.3, 0.5));
+    text("B: ‖e‖² = 4² + 3² + 1² = 26", x, 330, 19, PAL.accent, "left", "normal", P(2, 0.45, 0.65));
+    text("rozptyl 26 / 3 u obou", x, 372, 20, PAL.accent, "left", "600", P(2, 0.6, 0.8));
+  }
+  if (scene === 3) {
+    text("průměr 5 a ‖e‖² = 26 stále", x, 300, 19, PAL.fg, "left", "normal");
+    text("mění se jen směr e", x, 332, 20, PAL.accent, "left", "600");
+  }
+  if (scene === 4) {
+    const a = P(4, 0.05, 0.3), X = (v) => 700 + v * 23;
+    line(X(5), 296, X(5), 436, PAL.axis, 1.5, [5, 4], a);
+    text("průměr 5", X(5), 286, 16, PAL.mute, "center", "normal", a);
+    [[[2, 4, 9], 350, PAL.blue, "A"], [[1, 8, 6], 410, PAL.fg, "B"]].forEach(([vals, y, col, name]) => {
+      line(X(0), y, X(10), y, PAL.axis, 2, null, a);
+      text(name, X(0) - 22, y + 6, 20, col, "left", "600", a);
+      vals.forEach((v) => { dot(X(v), y, col, a, 7); text(String(v), X(v), y - 14, 14, PAL.mute, "center", "normal", a); });
+    });
+    text("stejný průměr, stejný rozptyl", x, 470, 19, PAL.fg, "left", "normal", P(4, 0.4, 0.6));
+    text("rozdělení se přesto liší", x, 498, 19, PAL.accent, "left", "600", P(4, 0.55, 0.75));
+  }
+}

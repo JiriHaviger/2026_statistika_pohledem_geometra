@@ -1,14 +1,6 @@
 ---
 title: "Těžiště tabulky: průměr"
 description: "Průměr jako rovnovážný bod a jako kolmý průmět dat."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Deset domácností má dohromady 41 vozidel. Kdyby se rozdělila rovným dílem, připadlo by na každou 4,1. Nikdo takový počet nemá, a přesto je to nejpoužívanější číslo ve statistice. Co přesně říká a proč právě ono?

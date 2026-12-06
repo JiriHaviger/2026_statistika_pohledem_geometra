@@ -1,14 +1,6 @@
 ---
 title: "Obrácená otázka: kvantily, medián a krabicový graf"
 description: "Schody čtené pozpátku: která hodnota odděluje danou část souboru."
-# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
-format:
-  html:
-    theme:
-      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
-      light: [cosmo, ../hag_custom.scss]
-execute:
-  echo: false
 ---
 
 Nabízíte slevu čtvrtině nejméně spokojených zákazníků. Do jakého hodnocení se ještě počítají? Teď neznáme hodnotu a nehledáme podíl, ale naopak: podíl je dán a hledáme hodnotu. Je to stejná křivka čtená od svislé osy k vodorovné.

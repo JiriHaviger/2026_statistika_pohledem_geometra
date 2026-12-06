@@ -1,0 +1,38 @@
+---
+title: "Popisná statistika"
+description: "Jak data shrnout čísly a obrázky: tabulky, křivky, průměr, rozptyl a tvar."
+---
+
+## Kapitoly
+
+Každá dlaždice vede na jednu kapitolu této části.
+
+{{< include _dlazdice.qmd >}}
+
+## Kde se s popisem dat potkáte
+
+Kolik lidí v mé firmě bere méně než průměrný plat?
+
+Je test, který jsme právě napsali, lehčí než loňský, nebo jen měl jiné zadání?
+
+Jak dlouho typicky čekám u lékaře a jak moc to kolísá?
+
+Mám věřit hodnocení čtyři a půl hvězdičky, když ho dalo jen osm lidí?
+
+V každém z těchto případů máme před sebou seznam čísel a potřebujeme ho nahradit několika údaji nebo jedním obrázkem, který se dá přečíst. Popisná statistika (též deskriptivní) učí, jak to udělat čestně, tedy tak, aby se ze seznamu neztratilo to podstatné. Systematicky popisovat tvar souborů naměřených hodnot začal britský matematik [Karl Pearson (1857–1936)]{.smallcaps}.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/pearson.jpg)
+
+**Karl Pearson**
+*1857 – 1936, Londýn*
+
+Britský matematik a statistik. V devadesátých letech 19. století zavedl pojmy histogram a směrodatná odchylka a popisoval tvar rozdělení šikmostí a špičatostí.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+## O čem tato část je
+
+Část popisuje jen data, která máme. Neodhaduje, co platí pro celou populaci, a netestuje hypotézy: to je úkol inferenční statistiky. Začíná tabulkou četností, z ní se postupně stane křivka a čísla, která ji shrnují. Potom se podívá na to, jak se data dají přepočítat a jak se dva soubory porovnávají.
+
+Každá kapitola začíná konkrétní otázkou, pojmy zavádí na příkladech a ukázkách a končí shrnutím **Klíčové poznatky**. Data se tu chápou jako vektor a většina shrnutí jako jeho délka, průmět nebo natočení. Kapitoly na sebe navazují v pořadí v postranním panelu, ale každou lze číst i samostatně: potřebné pojmy se v ní stručně vysvětlí znovu.

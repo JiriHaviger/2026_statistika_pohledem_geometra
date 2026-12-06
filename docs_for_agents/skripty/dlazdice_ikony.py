@@ -144,8 +144,8 @@ IKONY.update({
     "dskr-09-tvar-sfera":
         '<circle class="i-l" cx="60" cy="28" r="23"/><ellipse class="i-m" cx="60" cy="28" rx="23" ry="8"/>'
         '<ellipse class="i-m" cx="60" cy="28" rx="9" ry="23"/>' + bod(73, 17, "i-af", 4),
-    "dskr-10-dva-soubory":
+    "dskr-11-dva-soubory":
         osy() + cara("M14 48 H34 V36 H54 V22 H74 V12 H108", "i-l") + cara("M14 48 H26 V28 H62 V24 H86 V12 H108", "i-a"),
-    "dskr-11-rozklad-rozptylu":
+    "dskr-10-rozklad-rozptylu":
         '<polygon class="i-l" points="24,46 96,46 96,10"/><path class="i-m" d="M88 46 V38 H96"/><line class="i-a" x1="24" y1="46" x2="96" y2="10"/>',
 })
