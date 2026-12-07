@@ -113,7 +113,7 @@ Průměr z $n$ nezávislých pozorování se stejnou konečnou střední hodnoto
 
 Geometricky: odchylka průměru $\bar X_n$ od $\mu$ je vektor, jehož délka je $\sigma/\sqrt n$, a ta s rostoucím $n$ klesá k nule. Průměr se v prostoru náhodných veličin přibližuje konstantě $\mu$, a Čebyševova nerovnost (viz níže) převádí tuto délku na tvrzení o pravděpodobnosti.
 
-Zákon velkých čísel má i velmi názornou geometrickou podobu. Vezměme náhodný vektor, jehož $n$ souřadnic jsou nezávislé standardní normální veličiny, a podívejme se na jeho délku. Čtverec délky je součet $n$ čtverců, a podle zákona velkých čísel se průměr čtverců blíží $1$. Délka vydělená $\sqrt n$ se tedy při velkém $n$ blíží jedné: náhodný vektor ve vysoké dimenzi má téměř vždy stejnou délku, leží na tenké slupce koule.
+Zákon velkých čísel má i velmi názornou geometrickou podobu. Vezměme náhodný vektor, jehož $n$ souřadnic jsou nezávislé standardní normální veličiny, a podívejme se na jeho délku. Druhá mocnina délky je součet $n$ druhých mocnin a podle zákona velkých čísel se průměr druhých mocnin blíží $1$. Délka vydělená $\sqrt n$ se tedy při velkém $n$ blíží jedné: náhodný vektor ve vysoké dimenzi má téměř vždy stejnou délku, leží na tenké slupce koule.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -132,7 +132,7 @@ viewof ng12 = Inputs.range([1, 500], {step: 1, value: 2, label: "n (počet souř
 {
   const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
   const n = ng12, M = 3000;
-  // čtverec délky je chí-kvadrát s n stupni volnosti, tedy gama rozdělení s tvarem n/2 a měřítkem 2
+  // druhá mocnina délky je chí-kvadrát s n stupni volnosti, tedy gama rozdělení s tvarem n/2 a měřítkem 2
   const r = d3.randomLcg(121), g = d3.randomGamma.source(r)(n / 2, 2);
   const len = d3.range(M).map(() => Math.sqrt(g() / n));
   const bw = 0.05;

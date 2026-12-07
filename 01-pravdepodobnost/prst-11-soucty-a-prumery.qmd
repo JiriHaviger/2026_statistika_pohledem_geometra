@@ -30,7 +30,7 @@ cz6 = (x, d = 2) => x.toFixed(d).replace(".", ",")
 
 ## Lineární kombinace více veličin
 
-Lineární kombinace dvou veličin $aX+bY$ se zobecňuje na libovolný počet veličin, $Y=c_1X_1+\dots+c_kX_k$ s pevnými čísly (váhami) $c_i$. Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U rozptylu se každá dvojice veličin přidá jedním členem s kovariancí, takže pro nekorelované veličiny (tedy i pro nezávislé) zbývají jen čtverce vah.
+Lineární kombinace dvou veličin $aX+bY$ se zobecňuje na libovolný počet veličin, $Y=c_1X_1+\dots+c_kX_k$ s pevnými čísly (váhami) $c_i$. Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U rozptylu se každá dvojice veličin přidá jedním členem s kovariancí, takže pro nekorelované veličiny (tedy i pro nezávislé) zbývají jen druhé mocniny vah.
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si

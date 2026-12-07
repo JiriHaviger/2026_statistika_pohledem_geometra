@@ -22,7 +22,7 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Rozdělení jako bod trojúhelníku
 
-Pravděpodobnosti $(p_1,p_2,p_3)$ se součtem jedna jsou souřadnice bodu v trojúhelníku. Vlastně je to vektor v trojrozměrném prostoru ležící v rovině $p_1+p_2+p_3=1$. Všechny vzdálenosti z kapitoly o metrikách se dají použít: součet absolutních rozdílů (tzv. celková variace, po vydělení dvěma největší rozdíl pravděpodobnosti libovolného jevu), euklidovská vzdálenost nebo největší rozdíl. Přibývá i vzdálenost **Hellingerova**: odmocniny pravděpodobností $(\sqrt{p_1},\sqrt{p_2},\sqrt{p_3})$ mají čtverce délek se součtem jedna, leží tedy na **jednotkové kouli**, a vzdálenost dvou rozdělení je úhel (oblouk) mezi odpovídajícími body koule. A konečně míra, která vzdáleností není: [Kullbackova–Leiblerova divergence]{.highlight-term} (ztráta informace při záměně rozdělení), která není symetrická.
+Pravděpodobnosti $(p_1,p_2,p_3)$ se součtem jedna jsou souřadnice bodu v trojúhelníku. Vlastně je to vektor v trojrozměrném prostoru ležící v rovině $p_1+p_2+p_3=1$. Všechny vzdálenosti z kapitoly o metrikách se dají použít: součet absolutních rozdílů (tzv. celková variace, po vydělení dvěma největší rozdíl pravděpodobnosti libovolného jevu), euklidovská vzdálenost nebo největší rozdíl. Přibývá i vzdálenost **Hellingerova**: odmocniny pravděpodobností $(\sqrt{p_1},\sqrt{p_2},\sqrt{p_3})$ mají součet druhých mocnin roven jedné, leží tedy na **jednotkové kouli**, a vzdálenost dvou rozdělení je úhel (oblouk) mezi odpovídajícími body koule. A konečně míra, která vzdáleností není: [Kullbackova–Leiblerova divergence]{.highlight-term} (ztráta informace při záměně rozdělení), která není symetrická.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -114,7 +114,7 @@ kviz([
   {"q": "Rozdělení na třech možnostech je bod v", "options": ["trojúhelníku se součtem souřadnic 1", "čtverci", "úsečce"], "correct": 0, "why": "Trojice nezáporných čísel se součtem 1 vyplní trojúhelník, jehož rohy jsou jisté jevy."},
   {"q": "Rozdělení P = (0,5; 0,3; 0,2) a Q = (0,2; 0,3; 0,5). Celková variace je", "options": ["0,3", "0,6", "0,5"], "correct": 0, "why": "½(0,3 + 0 + 0,3) = 0,3."},
   {"q": "Kullbackova–Leiblerova divergence", "options": ["není vzdálenost, protože není symetrická", "je vždy symetrická", "je vždy nula"], "correct": 0, "why": "KL(P, Q) a KL(Q, P) se obecně liší."},
-  {"q": "Hellingerova vzdálenost je úhel mezi", "options": ["odmocninami pravděpodobností (body na jednotkové kouli)", "pravděpodobnostmi samotnými", "logaritmy pravděpodobností"], "correct": 0, "why": "Odmocniny pravděpodobností mají čtverce délek se součtem 1, leží na jednotkové kouli."}
+  {"q": "Hellingerova vzdálenost je úhel mezi", "options": ["odmocninami pravděpodobností (body na jednotkové kouli)", "pravděpodobnostmi samotnými", "logaritmy pravděpodobností"], "correct": 0, "why": "Odmocniny pravděpodobností mají součet druhých mocnin 1, leží na jednotkové kouli."}
 ])
 ```
 :::

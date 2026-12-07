@@ -44,7 +44,7 @@ Statistika použitá k odhadu neznámého parametru se nazývá [odhad]{.highlig
 
 ## Výběrový průměr
 
-Výběrový průměr je lineární kombinace s vahami $\frac1n$, takže podle pravidel z kapitoly o součtech a průměrech platí $E(\bar X)=\mu$ a $\operatorname{Var}(\bar X)=\sigma^2/n$. Směrodatná odchylka odhadu, v tomto případě $\sigma/\sqrt n$, se nazývá [standardní chyba]{.highlight-term}: říká, o kolik se odhad typicky liší od skutečné hodnoty. Standardní chyba klesá s odmocninou rozsahu, čtyřikrát přesnější odhad potřebuje šestnáctkrát víc dat. Pro velké $n$ je $\bar X$ přibližně normální (centrální limitní věta) a pro normální populaci přesně.
+Výběrový průměr je lineární kombinace s vahami $\frac1n$, takže podle pravidel z kapitoly o součtech a průměrech platí $\mu_{\bar X}=\mu$ a $\operatorname{Var}(\bar X)=\sigma^2/n$. Směrodatná odchylka odhadu, v tomto případě $\sigma/\sqrt n$, se nazývá [standardní chyba]{.highlight-term}: říká, o kolik se odhad typicky liší od skutečné hodnoty. Standardní chyba klesá s odmocninou rozsahu, čtyřikrát přesnější odhad potřebuje šestnáctkrát víc dat. Pro velké $n$ je $\bar X$ přibližně normální (centrální limitní věta) a pro normální populaci přesně.
 
 ::: {.callout-warning}
 ## Pozor: výběr bez vracení z konečné populace
@@ -53,15 +53,17 @@ Vzorec $\sigma/\sqrt n$ předpokládá nezávislá pozorování. Při výběru $
 
 ## Výběrový rozptyl: proč dělíme $n-1$
 
-Rozptyl populace je průměr čtverců odchylek od $\mu$. Z výběru ale $\mu$ neznáme a odchylky se počítají od $\bar X$. To je trik: výběrový průměr leží ve středu pozorování, takže odchylky od něj jsou **v průměru menší** než odchylky od skutečného $\mu$. Součet čtverců odchylek od $\bar X$ proto systematicky podhodnocuje, a když se vydělí $n$, vychází rozptyl příliš malý, v průměru o faktor $\frac{n-1}{n}$. Dělení $n-1$ to přesně vyrovná:
+Rozptyl populace je průměr druhých mocnin odchylek od $\mu$. Z výběru ale $\mu$ neznáme a odchylky se počítají od $\bar X$. To je trik: výběrový průměr leží ve středu pozorování, takže odchylky od něj jsou **v průměru menší** než odchylky od skutečného $\mu$. Součet druhých mocnin odchylek od $\bar X$ proto systematicky podhodnocuje, a když se vydělí $n$, vychází rozptyl příliš malý, v průměru o faktor $\frac{n-1}{n}$. Dělení $n-1$ to přesně vyrovná:
 
-$$S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2,\qquad E(S^2)=\sigma^2.$$
+$$S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2,\qquad \operatorname{E}S^2=\sigma^2.$$
+
+Rovné $\operatorname{E}$ je operátor „střední hodnota výrazu za ním“: $\operatorname{E}S^2$ je průměrná hodnota výběrového rozptylu přes všechny možné výběry.
 
 Číslu $n-1$ se říká počet stupňů volnosti: odchylky od průměru nejsou nezávislé, protože se musejí sečíst na nulu, takže $n$ odchylek obsahuje jen $n-1$ volných informací. Proč je to právě $n-1$, ukazuje geometrie na třech pozorováních: odchylky od průměru mají jen dva rozměry volnosti.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Tři pozorování $3$, $5$ a $10$ jsou souřadnice jednoho bodu ve třech rozměrech. Průměr je jeho kolmý průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé na tuto přímku, proto leží v rovině. Poslední obrázek ukazuje mnoho takových výběrů z normálního rozdělení: odchylky vyplňují kruh v rovině, jejich průměrný čtverec délky je přibližně $2$, tedy $(n-1)\sigma^2$, a ne $3\sigma^2$.
+Tři pozorování $3$, $5$ a $10$ jsou souřadnice jednoho bodu ve třech rozměrech. Průměr je jeho kolmý průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé na tuto přímku, proto leží v rovině. Poslední obrázek ukazuje mnoho takových výběrů z normálního rozdělení: odchylky vyplňují kruh v rovině, průměrná druhá mocnina jejich délky je přibližně $2$, tedy $(n-1)\sigma^2$, a ne $3\sigma^2$.
 :::
 
 ```{ojs}
@@ -76,7 +78,7 @@ import {dfScenes, dfDraw} from "../assets/scene-geom.js"
 scenePlayer({scenes: dfScenes, draw: dfDraw, invalidation})
 ```
 
-Součet čtverců odchylek má tedy v průměru jen $(n-1)\sigma^2$, protože odchylky leží v podprostoru o $n-1$ rozměrech. Dělení $n-1$ proto nastaví odhad přesně na $\sigma^2$. Následující simulace to potvrzuje pro různé rozsahy výběru.
+Součet druhých mocnin odchylek má tedy v průměru jen $(n-1)\sigma^2$, protože odchylky leží v podprostoru o $n-1$ rozměrech. Dělení $n-1$ proto nastaví odhad přesně na $\sigma^2$. Následující simulace to potvrzuje pro různé rozsahy výběru.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -132,12 +134,12 @@ bias15 = {
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Výběrový rozptyl $S^2=\frac1{n-1}\sum(X_i-\bar X)^2$ je **nevychýleným** odhadem $\sigma^2$: $E(S^2)=\sigma^2$. Dělení $n$ dává odhad s průměrnou hodnotou $\frac{n-1}{n}\sigma^2$, tedy podhodnocený. V Excelu je `=VAR.S` (dělení $n-1$) a `=VAR.P` (dělení $n$, pro celou populaci).
+Výběrový rozptyl $S^2=\frac1{n-1}\sum(X_i-\bar X)^2$ je **nevychýleným** odhadem $\sigma^2$: $\operatorname{E}S^2=\sigma^2$. Dělení $n$ dává odhad s průměrnou hodnotou $\frac{n-1}{n}\sigma^2$, tedy podhodnocený. V Excelu je `=VAR.S` (dělení $n-1$) a `=VAR.P` (dělení $n$, pro celou populaci).
 :::
 
 ## Vlastnosti dobrého odhadu
 
-Odhad $\hat\theta$ parametru $\theta$ se posuzuje podle výběrového rozdělení. [Vychýlení]{.highlight-term} (bias) je $E(\hat\theta)-\theta$: odhad je **nevychýlený**, když je nulové. Průměr $\bar X$ a rozptyl $S^2$ jsou nevychýlené. [Konzistentní]{.highlight-term} odhad se s rostoucím $n$ blíží $\theta$ (zákon velkých čísel); konzistentní je $\bar X$ i obě verze rozptylu. Z dvou nevychýlených odhadů je lepší ten s menším rozptylem, říkáme, že je [efektivnější]{.highlight-term}. Celkovou kvalitu měří **střední kvadratická chyba**, průměr čtverce vzdálenosti odhadu od pravdy. Rozkládá se na rozptyl a čtverec vychýlení, a je to opět Pythagorova věta: odhad se od pravdy vzdaluje ve dvou kolmých směrech, náhodným kolísáním a systematickou odchylkou.
+Odhad $\hat\theta$ parametru $\theta$ se posuzuje podle výběrového rozdělení. [Vychýlení]{.highlight-term} (bias) je $\operatorname{E}\hat\theta-\theta$: odhad je **nevychýlený**, když je nulové. Průměr $\bar X$ a rozptyl $S^2$ jsou nevychýlené. [Konzistentní]{.highlight-term} odhad se s rostoucím $n$ blíží $\theta$ (zákon velkých čísel); konzistentní je $\bar X$ i obě verze rozptylu. Z dvou nevychýlených odhadů je lepší ten s menším rozptylem, říkáme, že je [efektivnější]{.highlight-term}. Celkovou kvalitu měří **střední kvadratická chyba**, průměr druhé mocniny vzdálenosti odhadu od pravdy. Rozkládá se na rozptyl a druhou mocninu vychýlení, a je to opět Pythagorova věta: odhad se od pravdy vzdaluje ve dvou kolmých směrech, náhodným kolísáním a systematickou odchylkou.
 
 Mírně vychýlený odhad s malým rozptylem může být lepší než nevychýlený s velkým rozptylem. Například rozptyl s dělením $n$ je vychýlený, ale pro normální data má menší MSE než $S^2$. Základní vlastnosti odhadů (nevychýlenost, konzistence, efektivnost) zavedl v roce 1922 [Ronald Aylmer Fisher (1890–1962)]{.smallcaps}.
 
@@ -283,6 +285,6 @@ kviz([
 - Statistika je funkce náhodného výběru, a proto je sama náhodná; její rozdělení je výběrové rozdělení
 - Průměr z $n$ pozorování má standardní chybu $\sigma/\sqrt n$; při výběru bez vracení z konečné populace se zmenšuje korekcí na konečnost
 - Dělení $n-1$ dělá z $S^2$ nevychýlený odhad: vektor odchylek od průměru leží v podprostoru o $n-1$ rozměrech
-- Odhad hodnotíme vychýlením, konzistencí a rozptylem; střední kvadratická chyba je čtverec vzdálenosti od pravdy a rozkládá se Pythagorovou větou na rozptyl a čtverec vychýlení
+- Odhad hodnotíme vychýlením, konzistencí a rozptylem; střední kvadratická chyba je průměrná druhá mocnina vzdálenosti od pravdy a rozkládá se Pythagorovou větou na rozptyl a druhou mocninu vychýlení
 - Empirická distribuční funkce se s rostoucím $n$ blíží $F$ (Glivenko–Cantelli); bootstrap z jednoho výběru aproximuje výběrové rozdělení libovolné statistiky
 :::

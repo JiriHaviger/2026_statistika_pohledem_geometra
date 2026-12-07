@@ -65,7 +65,7 @@ Za odhad parametru se vezme hodnota, při které jsou pozorovaná data **nejprav
 
 Poslední řádek ukazuje, že MLE nemusí být nevychýlený: odhad rozptylu s dělením $n$ je vychýlený (viz kapitola o výběrových rozděleních). Vychýlení klesá s rostoucím $n$, takže odhad je konzistentní.
 
-Geometricky: u normálních dat je záporná log-věrohodnost úměrná čtverci vzdálenosti dat od modelu. Nejvěrohodnější průměr je proto bod, který je datům nejblíž, tedy jejich kolmý průmět na konstanty, a metoda maximální věrohodnosti splývá s metodou nejmenších čtverců. Fisherova informace pak určuje měřítko vzdálenosti na ose parametru: stejný krok parametru je tím větší krok mezi rozděleními, čím ostřejší je maximum (viz kapitola o vzdálenosti mezi rozděleními).
+Geometricky: u normálních dat je záporná log-věrohodnost úměrná druhé mocnině vzdálenosti dat od modelu. Nejvěrohodnější průměr je proto bod, který je datům nejblíž, tedy jejich kolmý průmět na konstanty, a metoda maximální věrohodnosti splývá s metodou nejmenších čtverců. Fisherova informace pak určuje měřítko vzdálenosti na ose parametru: stejný krok parametru je tím větší krok mezi rozděleními, čím ostřejší je maximum (viz kapitola o vzdálenosti mezi rozděleními).
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -164,7 +164,7 @@ Eshop zaznamenal počet reklamací za $10$ po sobě jdoucích dní: $2,0,1,3,1,0
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: metoda momentů a Bayesův přístup
-**Metoda momentů** (Karl Pearson) srovnává teoretické momenty s výběrovými: u exponenciálního rozdělení $E(X)=1/\lambda$ vede na $\hat\lambda=1/\bar x$, tedy na stejný odhad jako maximální věrohodnost. Pro složitější rozdělení se obě metody liší.
+**Metoda momentů** (Karl Pearson) srovnává teoretické momenty s výběrovými: u exponenciálního rozdělení $\mu=1/\lambda$ vede na $\hat\lambda=1/\bar x$, tedy na stejný odhad jako maximální věrohodnost. Pro složitější rozdělení se obě metody liší.
 
 **Bayesův přístup** nahlíží parametr jako náhodnou veličinu. Podle Bayesovy věty je rozdělení parametru po pozorování dat úměrné součinu věrohodnosti a rozdělení před pozorováním: $\text{posterior}\propto L(\theta)\cdot\text{prior}$. Věrohodnost je tedy tou částí, kterou přispívají data v obou přístupech.
 :::

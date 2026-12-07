@@ -88,7 +88,7 @@ Odchylky se umocňují, aby se nerušily a aby šly sčítat jako strany pravoú
 
 ::: {.callout-note .priklad}
 ## Příklad: dvě zkoušky
-Dva studenti získali v testu $2$ a $8$ bodů. Průměr je $m=5$, odchylky $e_1=-3$ a $e_2=+3$, jejich součet je $0$. Čtverce odchylek jsou $9$ a $9$, rozptyl $\sigma^2=\frac{18}{2}=9$ a směrodatná odchylka $\sigma=3$ body. Vzdálenost dvojice od průměru je $d=\sqrt{18}\doteq 4{,}24$.
+Dva studenti získali v testu $2$ a $8$ bodů. Průměr je $m=5$, odchylky $e_1=-3$ a $e_2=+3$, jejich součet je $0$. Druhé mocniny odchylek jsou $9$ a $9$, rozptyl $\sigma^2=\frac{18}{2}=9$ a směrodatná odchylka $\sigma=3$ body. Vzdálenost dvojice od průměru je $d=\sqrt{18}\doteq 4{,}24$.
 :::
 
 Pojem rozptyl (variance) zavedl v roce 1918 [Ronald Fisher (1890–1962)]{.smallcaps}.
@@ -144,7 +144,7 @@ kviz([
 ::: {.callout-important}
 ## Klíčové poznatky
 - Odchylky od průměru se vždy sečtou na nulu, proto se k měření rozptýlení neberou přímo
-- Vzdálenost bodu od průměru určuje Pythagorova věta, tedy součet čtverců odchylek
+- Vzdálenost bodu od průměru určuje Pythagorova věta, tedy součet druhých mocnin odchylek
 - Rozptyl $\sigma^2=\frac{e_1^2+\dots+e_n^2}{n}$ je druhá mocnina vzdálenosti na jedno pozorování
 - Směrodatná odchylka $\sigma$ je typická vzdálenost od průměru ve stejných jednotkách jako data
 - Posun hodnot rozptyl nemění, násobení $a$ násobí $\sigma$ číslem $|a|$ a rozptyl číslem $a^2$

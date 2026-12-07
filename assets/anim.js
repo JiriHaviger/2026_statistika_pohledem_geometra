@@ -10,6 +10,7 @@
 //   readout(state, ctl)  text (nebo DOM uzel) pod obrázkem
 //   pointer(state, ev, ctl)  ev = {type: "down"|"move"|"up", x, y, pressed}
 //   controls(ctl)        vrátí DOM uzel s vlastními prvky (ctl.state, ctl.redraw(), ctl.running)
+//   Za vlastní prvky se automaticky přidá tlačítko rychlosti (step se volá podle zvolené rychlosti).
 // Animace se nespouští sama při prefers-reduced-motion a stojí, když není vidět.
 
 import {C} from "./jhrules.js";
@@ -67,6 +68,39 @@ export function makeButton(label, onclick) {
   return b;
 }
 
+// Rychlost animací: společná pro celou knihu (simulace i scény v scenes.js), pamatuje se v prohlížeči.
+// Tlačítko „1×“ odpovídá výchozímu tempu, které je 1,5× rychlejší než původní tempo animací (BASE_SPEED).
+const BASE_SPEED = 1.5;
+const SPEEDS = [0.5, 1, 1.5, 2, 3];
+const SPEED_KEY = "jh-anim-speed";
+let speedLevel = 1;
+try {
+  const v = parseFloat(localStorage.getItem(SPEED_KEY));
+  if (SPEEDS.includes(v)) speedLevel = v;
+} catch (e) { /* localStorage nemusí být dostupný (anonymní okno), zůstane 1× */ }
+const speedButtons = new Set();
+
+// násobek původního tempa (čte se v každém snímku, takže změna platí hned)
+export const speedFactor = () => BASE_SPEED * speedLevel;
+const speedLabel = () => String(speedLevel).replace(".", ",") + "×";
+
+// tlačítko, které kliknutím přepíná rychlost 0,5× → 1× → 1,5× → 2× → 3×; všechna tlačítka na stránce se sjednotí
+export function speedButton(style) {
+  const b = makeButton(speedLabel(), () => {
+    speedLevel = SPEEDS[(SPEEDS.indexOf(speedLevel) + 1) % SPEEDS.length];
+    try { localStorage.setItem(SPEED_KEY, String(speedLevel)); } catch (e) { /* jen se nezapamatuje */ }
+    speedButtons.forEach((x) => {
+      if (x.isConnected) x.textContent = speedLabel();
+      else if (x !== b) speedButtons.delete(x);   // tlačítko zaniklé buňky
+    });
+  });
+  if (style) b.style.cssText = style;
+  b.style.minWidth = "52px";
+  b.title = "Rychlost animace (kliknutím přepnete)";
+  speedButtons.add(b);
+  return b;
+}
+
 export function animation({
   width, height = 300, setup, step, draw, readout, pointer, controls,
   fps = 30, autoplay = true, buttons = true, stepsPerFrame = 1
@@ -117,6 +151,7 @@ export function animation({
     bar.append(toggle, makeButton("Znovu", () => ctl.reset()));
   }
   if (controls) bar.append(controls(ctl));
+  if (step) bar.append(speedButton());
 
   function render() {
     ctx.clearRect(0, 0, width, height);
@@ -163,6 +198,7 @@ export function animation({
 
   // smyčka se sama zruší, když buňka zanikne (změna posuvníku, změna šířky okna)
   let seen = false;
+  let stepAcc = 0;   // zlomky kroků (při rychlosti 1,5× se střídá 1 a 2 kroky za snímek)
   const timer = setInterval(() => {
     if (!root.isConnected) {
       if (seen) clearInterval(timer);
@@ -171,7 +207,10 @@ export function animation({
     seen = true;
     if (!visible) return;
     if (running && step) {
-      for (let i = 0; i < stepsPerFrame; i++) step(state, ctl);
+      stepAcc += stepsPerFrame * speedFactor();
+      const n = Math.floor(stepAcc);
+      stepAcc -= n;
+      for (let i = 0; i < n; i++) step(state, ctl);
       dirty = true;
     }
     if (dirty) {

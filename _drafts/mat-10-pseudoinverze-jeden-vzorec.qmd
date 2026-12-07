@@ -1,0 +1,344 @@
+---
+title: "Jeden vzorec pro průměr, regresi i analýzu rozptylu: pseudoinverze"
+description: "Průměr, regresní přímka i průměry skupin jsou kolmé průměty, které počítá jediná matice A⁺."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh nové kapitoly části Geometrické základy, zařazení za kapitolu o singulárním rozkladu; následující kapitoly by se přečíslovaly).*
+
+Průměr se počítá sečtením a vydělením počtem. Regresní přímka má vlastní vzorce pro sklon a absolutní člen. Analýza rozptylu pracuje s průměry skupin. Tři postupy a tři sady vzorců? Ve skutečnosti je to jedna operace: kolmý průmět vektoru dat do podprostoru. Liší se jen tím, který podprostor zvolíme. Tato kapitola ukazuje jedinou matici, která všechny tři výpočty dělá, a co z toho plyne pro rozklad rozptylu a počet stupňů volnosti.
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+import {columnWidth, makeButton} from "../assets/anim.js"
+import {mat, vec} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {pinvScenes, pinvDraw} from "../assets/scene-pinv.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+
+// číslo s desetinnou čárkou a pravým minusem
+cz10 = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace(".", ",").replace("-", "−")
+
+// data: šest studentů, příprava x (hodiny), body z testu y, seminář 0, 1, 2
+DATA10 = ({x: [1, 2, 3, 4, 5, 6], y: [1, 3, 8, 10, 9, 11], g: [0, 0, 1, 1, 2, 2]})
+
+// pseudoinverze A⁺ (matice k × n) jako limita (AᵀA + εI)⁻¹Aᵀ pro malé ε.
+// Pro nezávislé sloupce je to (AᵀA)⁻¹Aᵀ, pro závislé dává Moore–Penroseovu pseudoinverzi (nejkratší koeficienty).
+pinv10 = (A) => {
+  const n = A.length, k = A[0].length;
+  const M = d3.range(k).map((i) => d3.range(k).map((j) => d3.sum(d3.range(n), (r) => A[r][i] * A[r][j])));
+  const eps = 1e-10 * d3.sum(d3.range(k), (i) => M[i][i]);
+  // Gaussova–Jordanova eliminace na [AᵀA + εI | I]
+  const G = M.map((row, i) => [...row.map((v, j) => v + (i === j ? eps : 0)), ...d3.range(k).map((j) => (i === j ? 1 : 0))]);
+  for (let c = 0; c < k; c++) {
+    let p = c;
+    for (let r = c + 1; r < k; r++) if (Math.abs(G[r][c]) > Math.abs(G[p][c])) p = r;
+    [G[c], G[p]] = [G[p], G[c]];
+    const piv = G[c][c];
+    for (let j = 0; j < 2 * k; j++) G[c][j] /= piv;
+    for (let r = 0; r < k; r++) if (r !== c) {
+      const f = G[r][c];
+      for (let j = 0; j < 2 * k; j++) G[r][j] -= f * G[c][j];
+    }
+  }
+  const inv = G.map((row) => row.slice(k));
+  return d3.range(k).map((i) => d3.range(n).map((r) => d3.sum(d3.range(k), (j) => inv[i][j] * A[r][j])));
+}
+```
+
+## Data jako vektor, model jako podprostor
+
+Šest studentů napsalo test. Jejich body tvoří vektor $\mathbf y$ v prostoru o šesti rozměrech, každá souřadnice patří jednomu studentovi. Model říká, jaké předpovědi připouštíme: všechny lineární kombinace sloupců jedné matice $A$, které se v regresi říká [matice plánu]{.highlight-term}. Sloupec jedniček připouští jen předpověď „všichni stejně“. Přidaný sloupec hodin přípravy $x$ připouští všechny přímky. Tři sloupce, které označují seminář studenta, připouštějí libovolný průměr každého semináře.
+
+Ze všech přípustných předpovědí chceme tu nejbližší k datům. Nejbližší bod podprostoru je kolmý průmět $\hat{\mathbf y}$: zbytek $\mathbf e=\mathbf y-\hat{\mathbf y}$ je kolmý na každý sloupec matice $A$. Tato podmínka dává normální rovnice $A^\top A\,\mathbf b=A^\top\mathbf y$ pro koeficienty $\mathbf b$ a z nich jediné řešení, pokud jsou sloupce lineárně nezávislé. Podrobně je průmět do podprostoru vysvětlen v kapitole o [nejbližším bodě v rovině](../00-matematika/mat-06-prumet-do-podprostoru.qmd).
+
+## Pseudoinverze: tři matice jednoho průmětu
+
+Řešení normálních rovnic zapíšeme jedinou maticí. [Pseudoinverze]{.highlight-term} matice $A$ s nezávislými sloupci je $A^+=(A^\top A)^{-1}A^\top$. Z ní vyjdou koeficienty, průmět i zbytek:
+
+$$\mathbf b=A^+\mathbf y,\qquad \hat{\mathbf y}=A\,A^+\mathbf y,\qquad \mathbf e=\left(I-A\,A^+\right)\mathbf y.$$
+
+| Matice | Rozměr | Co vrátí |
+|:---|:---|:---|
+| $A^+$ | $k\times n$ | koeficienty $\mathbf b$: souřadnice průmětu vzhledem ke sloupcům $A$ |
+| $P=A\,A^+$ | $n\times n$ | průmět $\hat{\mathbf y}$: předpovědi v prostoru dat (projekční matice) |
+| $I-P$ | $n\times n$ | zbytek $\mathbf e$, kolmý na všechny sloupce $A$ |
+
+Název připomíná, že $A^+$ se chová jako inverze: $A^+A=I$, takže z předpovědí $A\mathbf b$ vrátí koeficienty $\mathbf b$. Součin v opačném pořadí, $A\,A^+$, ale jednotkový není: je to průmět. Obecnou pseudoinverzi, která existuje pro každou matici, popsal [Eliakim Hastings Moore (1862–1932)]{.smallcaps} v roce 1920 a nezávisle na něm [Roger Penrose (nar. 1931)]{.smallcaps} v roce 1955. Proto se jí říká Moore–Penroseova.
+
+## Průměr je průmět na jedničky
+
+Nejjednodušší model má jediný sloupec jedniček, $A=\mathbf 1$. Pak $\mathbf 1^\top\mathbf 1=n$ a pseudoinverze je řádek samých $\tfrac1n$:
+
+$$\mathbf 1^+=\tfrac1n\,\mathbf 1^\top,\qquad \mathbf 1^+\mathbf y=\bar y.$$
+
+Průměr je tedy **souřadnice kolmého průmětu dat na vektor jedniček**. Průmět sám je vektor, ve kterém má každé pozorování hodnotu průměru, a jeho projekční matice $P=\tfrac1n\mathbf 1\mathbf 1^\top$ má všechny prvky rovny $\tfrac1n$. Zbytek jsou odchylky od průměru. Dělá je [centrovací matice]{.highlight-term} $I-\tfrac1n\mathbf 1\mathbf 1^\top$: na diagonále má $1-\tfrac1n$, mimo ni $-\tfrac1n$. Odchylky jsou kolmé na jedničky, a proto mají součet nula.
+
+::: {.callout-note .priklad}
+## Příklad: tři pozorování
+Data $\mathbf y=(2;4;9)$. Pseudoinverze $\mathbf 1^+=(\tfrac13;\tfrac13;\tfrac13)$ dá $\mathbf 1^+\mathbf y=5$, průmět je $(5;5;5)$, zbytek $(-3;-1;4)$. Pythagorova věta: $2^2+4^2+9^2=101=75+26$, kde $75=3\cdot5^2$ patří průměru a $26$ odchylkám. Vydělením počtem pozorování vyjde rozptyl $26/3$: rozptyl je druhá mocnina délky zbytku po průmětu na jedničky, vydělená $n$.
+:::
+
+Celý příběh na těchto třech číslech ukazuje animace. Tři pozorování jsou bod v prostoru o třech rozměrech, takže se dá nakreslit, co se v šesti nebo tisíci rozměrech jen počítá.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šedý vektor $\mathbf y$ jsou data, modrá čárkovaná přímka jsou všechny vektory se stejnými hodnotami. Oranžový bod je průmět: nejdřív na jedničky (průměr), potom do roviny jedniček a hodin $x$ (přímka). Vlevo jsou matice, se kterými se počítá. Všimněte si, že zbytek po průmětu na jedničky jsou odchylky od průměru a že stejný vzorec $A^+\mathbf y$ dává jednou průměr a podruhé koeficienty přímky.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: pinvScenes, draw: pinvDraw, invalidation})
+```
+
+Animace ukázala, že průměr a regrese se liší jen maticí $A$. Vzorec zůstal stejný.
+
+## Regrese je průmět do roviny jedniček a x
+
+Přidáme-li k jedničkám sloupec hodin přípravy $\mathbf x$, matice $A=(\mathbf 1\;\mathbf x)$ má dva sloupce a jejich kombinace $b_0\mathbf 1+b_1\mathbf x$ jsou všechny přímky. Koeficienty $\mathbf b=A^+\mathbf y$ jsou absolutní člen a sklon regresní přímky. U šesti studentů s body $\mathbf y=(1;3;8;10;9;11)$ a přípravou $1$ až $6$ hodin vyjde $b_0=0$ a $b_1=2$: přímka $\hat y=2x$, každá hodina přípravy přidá v průměru dva body. Žádný zvláštní vzorec pro sklon jsme nepotřebovali.
+
+## Analýza rozptylu je průmět na indikátory skupin
+
+Studenti chodí do tří seminářů, po dvou. Matice $A$ teď má tři sloupce [indikátorů]{.highlight-term} skupin: ve sloupci semináře je jednička u jeho studentů, jinde nula. Sloupce jsou navzájem kolmé, $A^\top A$ je diagonální s počty studentů a pseudoinverze sečte body každého semináře a vydělí počtem. Koeficienty jsou **průměry seminářů** $2$, $9$ a $10$ a průmět dá každému studentovi průměr jeho semináře. Na tom stojí [analýza rozptylu](../02-popisna-statistika/dskr-10-rozklad-rozptylu.qmd): kolik z rozptylu bodů vysvětlí příslušnost ke skupině.
+
+Analýzu rozptylu zavedl ve dvacátých letech 20. století britský statistik [Ronald Aylmer Fisher (1890–1962)]{.smallcaps} při vyhodnocování polních pokusů. Rozdělení statistik přitom často odvozoval geometricky, s výběrem jako bodem v prostoru o $n$ rozměrech.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Londýn a Adelaide*
+
+Britský statistik a genetik. Zavedl analýzu rozptylu, metodu maximální věrohodnosti a zásady plánování pokusů. Výběr chápal jako bod v prostoru o $n$ rozměrech.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Průměr, regrese i analýza rozptylu jsou jeden výpočet: koeficienty $\mathbf b=A^+\mathbf y$, předpovědi $\hat{\mathbf y}=A A^+\mathbf y$. Mění se jen sloupce matice $A$: jedničky, jedničky a $x$, indikátory skupin.
+:::
+
+## Pythagorova věta a počet rozměrů
+
+Obsahuje-li podprostor vektor jedniček (u všech tří modelů ano), dá se odečíst průměr a Pythagorova věta rozloží odchylky od průměru na dvě kolmé části. Celkový součet druhých mocnin odchylek se rozpadne na vysvětlený a reziduální:
+
+$$\|\mathbf y-\bar y\mathbf 1\|^2=\|\hat{\mathbf y}-\bar y\mathbf 1\|^2+\|\mathbf y-\hat{\mathbf y}\|^2.$$
+
+Kolik rozměrů má podprostor, prozradí stopa projekční matice (součet prvků na diagonále). Je rovna hodnosti matice $A$ a je to [počet stupňů volnosti](../01-pravdepodobnost/prst-14-chi-t-f.qmd) modelu. Na zbytek zbývá $n$ minus tento počet.
+
+| Model (sloupce $A$) | Rozměr podprostoru | Vysvětleno | Zbytek | Rozměr zbytku |
+|:---|---:|---:|---:|---:|
+| jedničky (průměr) | $1$ | $0$ | $82$ | $5$ |
+| jedničky a $x$ (přímka) | $2$ | $70$ | $12$ | $4$ |
+| indikátory seminářů | $3$ | $76$ | $6$ | $3$ |
+
+Větší podprostor vysvětlí vždy aspoň tolik co menší, který v něm leží, protože nejbližší bod většího podprostoru nemůže být dál. Model se proto nehodnotí jen podle vysvětleného podílu. Počítá se i to, kolik rozměrů na to spotřeboval, a tak vznikají testy v regresi a v analýze rozptylu.
+
+::: {.callout-note}
+## Jak číst ukázku
+Modré body jsou body studentů, oranžově je předpověď modelu: vodorovná čára (průměr), přímka nebo průměry seminářů. Šedé svislé úsečky jsou zbytky. Pod grafem jsou matice $A$ a $A^+$, koeficienty $\mathbf b=A^+\mathbf y$ a rozklad součtu druhých mocnin. Táhněte body nahoru a dolů: koeficienty se přepočítají, rozměry podprostoru zůstanou. Zkuste tlačítko „jedničky + semináře“: sloupců jsou čtyři, ale rozměr podprostoru je tři.
+:::
+
+```{ojs}
+//| classes: rez-560
+{
+  const MODELS = [
+    {key: "mean", name: "průměr (jedničky)", cols: ["1"]},
+    {key: "line", name: "přímka (jedničky a x)", cols: ["1", "x"]},
+    {key: "groups", name: "semináře (indikátory)", cols: ["s₁", "s₂", "s₃"]},
+    {key: "both", name: "jedničky + semináře", cols: ["1", "s₁", "s₂", "s₃"]}
+  ];
+  const n = DATA10.x.length;
+  const state = {y: DATA10.y.slice(), model: MODELS[1]};
+  const plotW = Math.min(width, 640), plotH = 290;
+  const mL = 44, mR = 14, mT = 26, mB = 38, YMAX = 14;
+
+  const design = (m) => DATA10.x.map((xv, i) => {
+    const ind = [0, 1, 2].map((j) => (DATA10.g[i] === j ? 1 : 0));
+    return m.key === "mean" ? [1] : m.key === "line" ? [1, xv] : m.key === "groups" ? ind : [1, ...ind];
+  });
+
+  const root = document.createElement("div");
+  const btnRow = document.createElement("div");
+  btnRow.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px";
+  const buttons = MODELS.map((m) => {
+    const b = makeButton(m.name, () => { state.model = m; render(); });
+    btnRow.append(b);
+    return b;
+  });
+  btnRow.append(makeButton("původní data", () => { state.y = DATA10.y.slice(); render(); }));
+  const plotBox = document.createElement("div");
+  plotBox.style.cssText = "touch-action:none;cursor:ns-resize";
+  const matBox = document.createElement("div");
+  matBox.style.cssText = "display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:15px;min-height:190px;margin-top:6px";
+  const readout = document.createElement("div");
+  readout.style.cssText = "font-size:19px;line-height:1.5;min-height:3.2em;margin-top:4px";
+  root.append(btnRow, plotBox, matBox, readout);
+
+  function compute() {
+    const A = design(state.model), Ap = pinv10(A), y = state.y;
+    const b = Ap.map((row) => d3.sum(row, (v, i) => v * y[i]));
+    const yh = A.map((row) => d3.sum(row, (v, j) => v * b[j]));
+    const ybar = d3.mean(y);
+    // stopa P = A A⁺ (součet diagonály) je rozměr podprostoru
+    const trace = d3.sum(d3.range(n), (i) => d3.sum(A[i], (v, j) => v * Ap[j][i]));
+    return {A, Ap, b, yh, ybar, r: Math.round(trace),
+      sst: d3.sum(y, (v) => (v - ybar) ** 2), ssm: d3.sum(yh, (v) => (v - ybar) ** 2), sse: d3.sum(y, (v, i) => (v - yh[i]) ** 2)};
+  }
+
+  function plot(res) {
+    const pts = DATA10.x.map((xv, i) => ({x: xv, y: state.y[i], yh: res.yh[i], g: DATA10.g[i]}));
+    const fit = state.model.key === "line"
+      ? [Plot.line([0.5, 6.5].map((xv) => ({x: xv, y: res.b[0] + res.b[1] * xv})), {x: "x", y: "y", stroke: C.accent, strokeWidth: 2.5, clip: true})]
+      : state.model.key === "mean"
+        ? [Plot.ruleY([res.ybar], {x1: 0.5, x2: 6.5, stroke: C.accent, strokeWidth: 2.5})]
+        : [Plot.ruleY([0, 1, 2].map((j) => ({j, y: res.yh[2 * j]})), {x1: (d) => 2 * d.j + 0.6, x2: (d) => 2 * d.j + 2.4, y: "y", stroke: C.accent, strokeWidth: 2.5})];
+    return Plot.plot({
+      width: plotW, height: plotH, style: plotStyle,
+      marginLeft: mL, marginRight: mR, marginTop: mT, marginBottom: mB,
+      x: {domain: [0.5, 6.5], ticks: [1, 2, 3, 4, 5, 6], label: "příprava x (hodiny) →"},
+      y: {domain: [0, YMAX], grid: true, label: "↑ body y"},
+      marks: [
+        Plot.ruleX([2.5, 4.5], {stroke: C.contextLight, strokeDasharray: "3,4"}),
+        Plot.text([0, 1, 2], {x: (j) => 2 * j + 1.5, y: YMAX, text: (j) => `seminář ${j + 1}`, dy: -8, fill: C.context, fontSize: 12}),
+        Plot.ruleX(pts, {x: "x", y1: "y", y2: "yh", stroke: C.context, strokeDasharray: "3,3"}),
+        ...fit,
+        Plot.dot(pts, {x: "x", y: "yh", r: 3.5, fill: C.accent}),
+        Plot.dot(pts, {x: "x", y: "y", r: 6.5, fill: C.primary, stroke: C.bg, strokeWidth: 1.5})
+      ]
+    });
+  }
+
+  function labelled(label, node) {
+    const d = document.createElement("div");
+    d.style.cssText = "display:flex;align-items:center;gap:6px";
+    d.append(label, node);
+    return d;
+  }
+
+  function render() {
+    const res = compute();
+    plotBox.replaceChildren(plot(res));
+    const cols = state.model.cols.join("  ");
+    matBox.replaceChildren(
+      labelled(`A = (${cols})`, mat(res.A, 0)),
+      labelled("A⁺ =", mat(res.Ap, 2)),
+      labelled("b = A⁺y =", vec(res.b, 2))
+    );
+    readout.innerHTML =
+      `celkem ${cz10(res.sst, 1)} = vysvětleno <b style="color:${C.accent}">${cz10(res.ssm, 1)}</b> + zbytek ${cz10(res.sse, 1)}<br>` +
+      `<span style="font-size:15px">rozměr podprostoru (stopa P) = <b>${res.r}</b>, rozměr zbytku = ${n - res.r}` +
+      `${state.model.key === "both" ? " · sloupce jsou závislé (1 = s₁ + s₂ + s₃), pseudoinverze vybrala nejkratší b" : ""}</span>`;
+    buttons.forEach((bt, i) => {
+      const on = MODELS[i] === state.model;
+      bt.style.borderColor = on ? C.text : C.contextLight;
+      bt.style.fontWeight = on ? "bold" : "normal";
+    });
+  }
+
+  // tažení bodů: nejbližší bod podle x, hodnota y podle polohy ukazatele
+  let drag = -1;
+  const toData = (e) => {
+    const svg = plotBox.querySelector("svg");
+    const rc = svg.getBoundingClientRect();
+    const px = (e.clientX - rc.left) * plotW / rc.width, py = (e.clientY - rc.top) * plotH / rc.height;
+    return {x: 0.5 + (px - mL) / (plotW - mL - mR) * 6, y: YMAX - (py - mT) / (plotH - mT - mB) * YMAX};
+  };
+  plotBox.addEventListener("pointerdown", (e) => {
+    const p = toData(e);
+    drag = Math.max(0, Math.min(n - 1, Math.round(p.x) - 1));
+    plotBox.setPointerCapture(e.pointerId);
+    state.y[drag] = Math.max(0, Math.min(YMAX, Math.round(p.y * 2) / 2));
+    render();
+  });
+  plotBox.addEventListener("pointermove", (e) => {
+    if (drag < 0) return;
+    state.y[drag] = Math.max(0, Math.min(YMAX, Math.round(toData(e).y * 2) / 2));
+    render();
+  });
+  const stop = () => { drag = -1; };
+  plotBox.addEventListener("pointerup", stop);
+  plotBox.addEventListener("pointercancel", stop);
+
+  render();
+  return root;
+}
+```
+
+## Závislé sloupce: kdy je potřeba skutečná pseudoinverze
+
+V analýze rozptylu se často píše model „průměr plus efekt skupiny“: sloupec jedniček a k němu indikátory všech skupin. Sloupce jsou pak závislé, protože součet indikátorů je právě sloupec jedniček. Matice $A^\top A$ nemá inverzi a vzorec $(A^\top A)^{-1}A^\top$ selže. Podprostor se přitom nezměnil: jedničky v něm už byly. Průmět i zbytek proto zůstanou stejné, jen koeficienty přestanou být jednoznačné. Stejné předpovědi dá $\mathbf b=(0;2;9;10)$ i $(2;0;7;8)$ i nekonečně mnoho dalších.
+
+Moore–Penroseova pseudoinverze z nich vybere **nejkratší** vektor koeficientů. Geometricky je to opět průmět: všechna řešení leží na přímce v prostoru koeficientů a nejkratší je patní bod kolmice z počátku. Spočítá se ze [singulárního rozkladu](../00-matematika/mat-09-svd-nizka-hodnost.qmd) $A=U\Sigma V^\top$ jako $A^+=V\Sigma^+U^\top$, kde $\Sigma^+$ převrátí nenulová singulární čísla a nulová ponechá. Pro šest studentů vyjde absolutní člen $5{,}25$ a efekty seminářů $-3{,}25$, $3{,}75$ a $4{,}75$. Průměry seminářů jsou opět $2$, $9$ a $10$.
+
+::: {.callout-warning}
+## Pozor: stupně volnosti jsou hodnost, ne počet sloupců
+Model „jedničky + tři semináře“ má čtyři sloupce, ale podprostor jen o třech rozměrech. Stupně volnosti modelu jsou tři (stopa projekční matice, hodnost $A$), na zbytek zbývají $n-3$. Kdo by počítal sloupce, odečetl by o jeden stupeň volnosti víc.
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: střední hodnota rozdělení jako průmět
+U rozdělení s hodnotami $\mathbf x$ a pravděpodobnostmi $\mathbf p$ se skalární součin váží pravděpodobnostmi: $\langle\mathbf u,\mathbf v\rangle=\sum p_i u_i v_i=\mathbf u^\top D\mathbf v$, kde $D$ má pravděpodobnosti na diagonále. Pseudoinverze vektoru jedniček v této metrice je $(\mathbf 1^\top D\mathbf 1)^{-1}\mathbf 1^\top D=\mathbf p^\top$, protože pravděpodobnosti mají součet $1$. Střední hodnota je tedy $\mu=\mathbf p^\top\mathbf x$, souřadnice průmětu na konstantu ve vážené metrice. Rozptyl je druhá mocnina délky zbytku $\mathbf x-\mu\mathbf 1$ ve stejné metrice. Pro data mají všechny váhy hodnotu $\tfrac1n$ a vyjde obyčejný průměr. Rovné $\operatorname{E}$ ze statistické literatury je přesně tento operátor: $\operatorname{E}X=\mathbf p^\top\mathbf x$.
+:::
+
+::: {.callout-tip}
+## 💡 Jak na to v Excelu?
+* **Pseudoinverze pro nezávislé sloupce:** `=SOUČIN.MATIC(INVERZE(SOUČIN.MATIC(TRANSPOZICE(A); A)); TRANSPOZICE(A))`
+* **Koeficienty:** `=SOUČIN.MATIC(Aplus; y)`, pro regresi rovnou `=LINREGRESE(y; x)`
+* **Centrování:** `=y - PRŮMĚR(y)` (totéž, co dělá centrovací matice)
+:::
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: totéž v Pythonu
+```python
+import numpy as np
+A = np.column_stack([np.ones(6), x])      # průměr: jen np.ones(6); semináře: indikátory
+b = np.linalg.pinv(A) @ y                 # koeficienty, funguje i pro závislé sloupce
+P = A @ np.linalg.pinv(A)                 # projekční matice, np.trace(P) = rozměr podprostoru
+e = y - P @ y                             # zbytek
+```
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+```{ojs}
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+kviz([
+  {zadani: "Čtyři zákazníci kavárny utratili 3, 5, 6 a 10 eur. Matice A má jediný sloupec jedniček."},
+  {q: "Kolik je A⁺y?", options: ["24", "6", "1/4"], correct: 1, why: "A⁺ = (1/4, 1/4, 1/4, 1/4), takže A⁺y = 24/4 = 6, průměr."},
+  {q: "Co udělá s útratami centrovací matice I − (1/n)·11ᵀ?", options: ["vydělí je průměrem", "odečte od nich průměr", "seřadí je"], correct: 1, why: "Zbytek po průmětu na jedničky jsou odchylky od průměru: (−3, −1, 0, 4)."},
+  {zadani: "Pojišťovna má škody ze tří poboček. Matice A má tři sloupce indikátorů poboček (1, pokud škoda patří pobočce)."},
+  {q: "Co jsou koeficienty A⁺y?", options: ["průměrné škody poboček", "součty škod poboček", "počty škod"], correct: 0, why: "AᵀA je diagonální s počty škod, A⁺ sečte škody pobočky a vydělí počtem."},
+  {q: "Analytik přidá k indikátorům ještě sloupec jedniček. Co se stane?", options: ["předpovědi se zlepší", "předpovědi zůstanou, koeficienty už nejsou jednoznačné", "nic se nedá spočítat"], correct: 1, why: "Jedničky jsou součet indikátorů, podprostor se nezmění. Pseudoinverze vybere nejkratší koeficienty."},
+  {q: "Kolik stupňů volnosti má model s jedničkami a třemi indikátory?", options: ["4", "3", "2"], correct: 1, why: "Rozhoduje hodnost (rozměr podprostoru), ne počet sloupců."},
+  {zadani: "Lékař sleduje u 10 pacientů dávku léku x a pokles tlaku y a prokládá přímku (sloupce jedniček a x)."},
+  {q: "Kolik rozměrů má podprostor a kolik zbytek?", options: ["2 a 8", "1 a 9", "2 a 10"], correct: 0, why: "Dva nezávislé sloupce dají rovinu, na zbytek zbývá 10 − 2 = 8 rozměrů."},
+  {q: "Celkový součet druhých mocnin odchylek je 82, přímka vysvětlí 70. Kolik je reziduální součet?", options: ["12", "152", "70/82"], correct: 0, why: "Pythagorova věta: 82 = 70 + 12."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Data jsou vektor, model je podprostor daný sloupci matice $A$, nejlepší předpověď je kolmý průmět.
+- Pseudoinverze $A^+$ dá koeficienty, $A A^+$ průmět a $I-A A^+$ zbytek. Je to jeden vzorec pro průměr, regresi i analýzu rozptylu.
+- Průměr je souřadnice průmětu na vektor jedniček, odchylky od průměru jsou zbytek a dělá je centrovací matice.
+- Pythagorova věta rozkládá celkový součet druhých mocnin na vysvětlený a reziduální.
+- Rozměr podprostoru (stopa projekční matice, hodnost $A$) je počet stupňů volnosti modelu.
+- Při závislých sloupcích zůstává průmět jednoznačný, Moore–Penroseova pseudoinverze vybere nejkratší koeficienty.
+:::

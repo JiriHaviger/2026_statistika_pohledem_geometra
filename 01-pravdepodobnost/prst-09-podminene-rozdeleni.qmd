@@ -105,13 +105,13 @@ Podmíněné rozdělení $Y$ za podmínky $X=x$ je $p(y\mid x)=\dfrac{p(x,y)}{P(
 
 ## Podmíněná střední hodnota a regresní funkce
 
-Podmíněné rozdělení má svůj průměr, rozptyl i všechny další charakteristiky. [Podmíněná střední hodnota]{.highlight-term} je střední hodnota $Y$ v podmíněném rozdělení, tedy průměr hodnot $y$ vážený podmíněnými pravděpodobnostmi $p(y\mid x)$. Zapisuje se $E(Y\mid X=x)$.
+Podmíněné rozdělení má svůj průměr, rozptyl i všechny další charakteristiky. [Podmíněná střední hodnota]{.highlight-term} je střední hodnota $Y$ v podmíněném rozdělení, tedy průměr hodnot $y$ vážený podmíněnými pravděpodobnostmi $p(y\mid x)$. Zapisuje se $\operatorname{E}(Y\mid X=x)$, kde rovné $\operatorname{E}$ je operátor „střední hodnota výrazu v závorce“.
 
-Pro nulu dní přípravy je $E(Y\mid X=0)=\frac{0\cdot20+1\cdot12+2\cdot6+3\cdot2}{40}=0{,}75$ bodu, pro tři dny $E(Y\mid X=3)=\frac{0\cdot2+1\cdot6+2\cdot12+3\cdot20}{40}=2{,}25$ bodu. Pro všechny čtyři hodnoty $x$ vyjde $0{,}75;\;1{,}3;\;1{,}7;\;2{,}25$. Tato závislost průměru $Y$ na $x$ se nazývá [regresní funkce]{.highlight-term} $m(x)=E(Y\mid X=x)$. Je to nejlepší předpověď $Y$ při znalosti $X$ v tom smyslu, že minimalizuje střední kvadratickou chybu. Regresní funkce nemusí být přímka, v tabulce roste kolem středu pomaleji než na okrajích. Regresní modely pak hledají jejich tvar z dat.
+Pro nulu dní přípravy je $\operatorname{E}(Y\mid X=0)=\frac{0\cdot20+1\cdot12+2\cdot6+3\cdot2}{40}=0{,}75$ bodu, pro tři dny $\operatorname{E}(Y\mid X=3)=\frac{0\cdot2+1\cdot6+2\cdot12+3\cdot20}{40}=2{,}25$ bodu. Pro všechny čtyři hodnoty $x$ vyjde $0{,}75;\;1{,}3;\;1{,}7;\;2{,}25$. Tato závislost průměru $Y$ na $x$ se nazývá [regresní funkce]{.highlight-term} $m(x)=\operatorname{E}(Y\mid X=x)$. Je to nejlepší předpověď $Y$ při znalosti $X$ v tom smyslu, že minimalizuje střední kvadratickou chybu. Regresní funkce nemusí být přímka, v tabulce roste kolem středu pomaleji než na okrajích. Regresní modely pak hledají jejich tvar z dat.
 
 ::: {.callout-warning}
-## Pozor: $E(Y\mid X)$ je veličina, $E(Y\mid X=x)$ číslo
-Zápis $E(Y\mid X=x)$ je pro dané $x$ číslo (například $1{,}3$). Zápis $E(Y\mid X)$ znamená totéž, ale s dosazeným **náhodným** $X$: je to náhodná veličina $m(X)$, která s pravděpodobnostmi $P(X=x)$ nabývá hodnot $0{,}75;\;1{,}3;\;1{,}7;\;2{,}25$. Tento rozdíl se hodí v následujícím odstavci.
+## Pozor: $\operatorname{E}(Y\mid X)$ je veličina, $\operatorname{E}(Y\mid X=x)$ číslo
+Zápis $\operatorname{E}(Y\mid X=x)$ je pro dané $x$ číslo (například $1{,}3$). Zápis $\operatorname{E}(Y\mid X)$ znamená totéž, ale s dosazeným **náhodným** $X$: je to náhodná veličina $m(X)$, která s pravděpodobnostmi $P(X=x)$ nabývá hodnot $0{,}75;\;1{,}3;\;1{,}7;\;2{,}25$. Tento rozdíl se hodí v následujícím odstavci.
 :::
 
 ## Zákon úplné střední hodnoty a úplného rozptylu
@@ -125,20 +125,20 @@ Celkový průměr je vážený průměr podmíněných průměrů (váhami jsou 
 
 ::: {.callout-note .priklad}
 ## Příklad: příprava a body
-V tabulce je $E(Y)=1{,}5$ a $\operatorname{Var}(Y)=1{,}05$. Průměr podmíněných průměrů je $\frac{40\cdot0{,}75+60\cdot1{,}3+60\cdot1{,}7+40\cdot2{,}25}{200}=1{,}5$, souhlasí. Rozptyl podmíněných průměrů (mezi skupinami) je $\operatorname{Var}(E(Y\mid X))=0{,}249$, takže průměrný rozptyl uvnitř skupin je $1{,}05-0{,}249=0{,}801$. Počet dní přípravy tedy vysvětluje $R^2=\frac{0{,}249}{1{,}05}\approx24\,\%$ rozptylu bodů. Zbylých $76\,\%$ je rozdíl mezi studenty se stejnou přípravou.
+V tabulce je $\mu_Y=1{,}5$ a $\operatorname{Var}(Y)=1{,}05$. Průměr podmíněných průměrů je $\frac{40\cdot0{,}75+60\cdot1{,}3+60\cdot1{,}7+40\cdot2{,}25}{200}=1{,}5$, souhlasí. Rozptyl podmíněných průměrů (mezi skupinami) je $\operatorname{Var}\bigl(\operatorname{E}(Y\mid X)\bigr)=0{,}249$, takže průměrný rozptyl uvnitř skupin je $1{,}05-0{,}249=0{,}801$. Počet dní přípravy tedy vysvětluje $R^2=\frac{0{,}249}{1{,}05}\approx24\,\%$ rozptylu bodů. Zbylých $76\,\%$ je rozdíl mezi studenty se stejnou přípravou.
 :::
 
-Tento rozklad je jádro analýzy rozptylu (rozptyl **mezi** skupinami proti rozptylu **uvnitř** skupin) i koeficientu determinace v regresi. Že se rozptyl rozkládá právě tímto způsobem, plyne ze zákona o podmíněných středních hodnotách; stačí do rozptylu $E[(Y-\mu)^2]$ přičíst a odečíst $E(Y\mid X)$.
+Tento rozklad je jádro analýzy rozptylu (rozptyl **mezi** skupinami proti rozptylu **uvnitř** skupin) i koeficientu determinace v regresi. Že se rozptyl rozkládá právě tímto způsobem, plyne ze zákona o podmíněných středních hodnotách; stačí do rozptylu $\operatorname{E}(Y-\mu)^2$ přičíst a odečíst $\operatorname{E}(Y\mid X)$.
 
 ## Geometricky: podmíněný průměr jako průmět
 
-Náhodné veličiny lze brát jako vektory: směrodatná odchylka je délka vektoru a korelace je kosinus úhlu mezi nimi. Funkce veličiny $X$ tvoří podprostor všech předpovědí, které z $X$ umíme vyčíst. Podmíněný průměr $E(Y\mid X)$ je **kolmý průmět** vektoru $Y$ do tohoto podprostoru: ze všech funkcí $X$ je k $Y$ nejblíž. Zbytek, tedy odchylka od podmíněného průměru, je na podprostor kolmý. Rozklad rozptylu na část mezi skupinami a uvnitř skupin je proto **Pythagorova věta** pro dvě kolmé složky a podíl $R^2$ je čtverec kosinu úhlu mezi $Y$ a jeho průmětem. Přímka je podprostor menší než všechny funkce $X$, takže její průmět je vždy stejně daleko od $Y$ nebo dál: podmíněný průměr nelze lineární předpovědí překonat. Tento pohled rozpracovává kapitola o geometrii náhodných veličin.
+Náhodné veličiny lze brát jako vektory: směrodatná odchylka je délka vektoru a korelace je kosinus úhlu mezi nimi. Funkce veličiny $X$ tvoří podprostor všech předpovědí, které z $X$ umíme vyčíst. Podmíněný průměr $\operatorname{E}(Y\mid X)$ je **kolmý průmět** vektoru $Y$ do tohoto podprostoru: ze všech funkcí $X$ je k $Y$ nejblíž. Zbytek, tedy odchylka od podmíněného průměru, je na podprostor kolmý. Rozklad rozptylu na část mezi skupinami a uvnitř skupin je proto **Pythagorova věta** pro dvě kolmé složky a podíl $R^2$ je druhá mocnina kosinu úhlu mezi $Y$ a jeho průmětem. Přímka je podprostor menší než všechny funkce $X$, takže její průmět je vždy stejně daleko od $Y$ nebo dál: podmíněný průměr nelze lineární předpovědí překonat. Tento pohled rozpracovává kapitola o geometrii náhodných veličin.
 
 ## Dvourozměrné normální rozdělení a regrese k průměru
 
 Pro dvojici veličin s dvourozměrným normálním rozdělením (spojitá obdoba tabulky, tvar ukazuje následující ukázka) je podmíněné rozdělení $Y$ za podmínky $X=x$ opět normální a regresní funkce je **přímka**:
 
-$$E(Y\mid X=x)=\mu_Y+\rho\,\frac{\sigma_Y}{\sigma_X}\,(x-\mu_X),\qquad \operatorname{Var}(Y\mid X=x)=\sigma_Y^2\,(1-\rho^2).$$
+$$\operatorname{E}(Y\mid X=x)=\mu_Y+\rho\,\frac{\sigma_Y}{\sigma_X}\,(x-\mu_X),\qquad \operatorname{Var}(Y\mid X=x)=\sigma_Y^2\,(1-\rho^2).$$
 
 Podmíněný rozptyl nezávisí na $x$ a je tím menší, čím silnější je korelace. Sklon přímky je $\rho\sigma_Y/\sigma_X$. Při $\rho<1$ je přímka **plošší** než přímka rovnosti: kdo je v $X$ nadprůměrný, bývá v $Y$ také nadprůměrný, ale průměrně o méně. Tomuto jevu se říká [regrese k průměru]{.highlight-term}. Poprvé ho popsal [Francis Galton (1822–1911)]{.smallcaps} při studiu výšky rodičů a dětí.
 
@@ -154,7 +154,7 @@ Britský vědec. V roce 1886 popsal, že děti vysokých rodičů jsou průměrn
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Body jsou simulované dvojice výšek otce $X$ a syna $Y$ (obě rozdělení mají průměr $175$ cm a směrodatnou odchylku $7$ cm). Šedá čárkovaná přímka je rovnost $y=x$, oranžová přímka je regresní funkce $E(Y\mid X=x)$ a tmavé body jsou otcové s výškou blízko vybrané hodnoty $x$. Zvyšujte korelaci: přímka se přibližuje diagonále a mrak se zužuje. Při $\rho=0$ je přímka vodorovná, výška otce o synovi nic neříká. Posuvníkem výšky otce vidíte, že vysocí otcové mají syny průměrně nižší, než jsou sami.
+Body jsou simulované dvojice výšek otce $X$ a syna $Y$ (obě rozdělení mají průměr $175$ cm a směrodatnou odchylku $7$ cm). Šedá čárkovaná přímka je rovnost $y=x$, oranžová přímka je regresní funkce $\operatorname{E}(Y\mid X=x)$ a tmavé body jsou otcové s výškou blízko vybrané hodnoty $x$. Zvyšujte korelaci: přímka se přibližuje diagonále a mrak se zužuje. Při $\rho=0$ je přímka vodorovná, výška otce o synovi nic neříká. Posuvníkem výšky otce vidíte, že vysocí otcové mají syny průměrně nižší, než jsou sami.
 :::
 
 ```{ojs}
@@ -246,7 +246,7 @@ kviz([
 ::: {.callout-important}
 ## Klíčové poznatky
 - Podmíněné rozdělení je rozdělení $Y$ ve skupině s danou hodnotou $X$; veličiny jsou nezávislé, právě když na $x$ nezávisí
-- Podmíněný průměr $E(Y\mid X=x)$ jako funkce $x$ je regresní funkce, nejlepší předpověď $Y$ při znalosti $X$
+- Podmíněný průměr $\operatorname{E}(Y\mid X=x)$ jako funkce $x$ je regresní funkce, nejlepší předpověď $Y$ při znalosti $X$
 - Rozptyl se rozkládá na část uvnitř skupin a mezi skupinami; podíl mezi skupinami je $R^2$. Geometricky jde o Pythagorovu větu pro kolmý průmět
 - U dvourozměrného normálního rozdělení je regresní funkce přímka a $R^2=\rho^2$
 - Regrese k průměru: podle extrémní hodnoty vybraná skupina má průměrně méně extrémní druhou veličinu, rozdělení se tím ale nezužuje

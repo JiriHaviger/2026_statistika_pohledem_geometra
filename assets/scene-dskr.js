@@ -731,7 +731,7 @@ export function zastupceDraw(K, scene, t, P) {
     text("kolmo, k průměru: 18,67", px, 318, 18, PAL.fg, "left", "normal", P(4, 0.75, 0.85));
     text("šikmo, ke středu: 24", px, 350, 18, PAL.accent, "left", "normal", P(4, 0.8, 0.9));
     text("24 = 18,67 + 5,33", px, 392, 22, PAL.fg, "left", "600", P(4, 0.85, 0.97));
-    text("(čtverce vzdáleností)", px, 420, 15, PAL.mute, "left", "normal", P(4, 0.85, 0.97));
+    text("(druhé mocniny vzdáleností)", px, 420, 15, PAL.mute, "left", "normal", P(4, 0.85, 0.97));
   }
   if (scene === 5) {
     // redukce rozměru: tři buňky se slévají do jedné

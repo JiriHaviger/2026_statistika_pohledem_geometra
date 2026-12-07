@@ -45,13 +45,13 @@ Stejné pojmy fungují i pro náhodné veličiny jako celek, nejen pro konkrétn
 |:---|:---|
 | náhodná veličina po odečtení průměru | vektor |
 | směrodatná odchylka | délka vektoru |
-| rozptyl | čtverec délky |
+| rozptyl | druhá mocnina délky |
 | kovariance | skalární součin |
 | korelace | kosinus úhlu |
 | nekorelované veličiny | kolmé vektory |
 | rozptyl součtu nekorelovaných veličin | Pythagorova věta |
 | regrese, nejlepší lineární předpověď | kolmý průmět |
-| podíl vysvětleného rozptylu $R^2$ | čtverec kosinu úhlu |
+| podíl vysvětleného rozptylu $R^2$ | druhá mocnina kosinu úhlu |
 
 : Slovník mezi statistikou a geometrií {#tbl-slovnik}
 
@@ -91,7 +91,7 @@ import {corrScenes, corrDraw} from "../assets/scene-geom.js"
 scenePlayer({scenes: corrScenes, draw: corrDraw, invalidation})
 ```
 
-Vektor $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a zbytek kolmý na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je čtverec kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
+Vektor $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a zbytek kolmý na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je druhá mocnina kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
 
 Že je nejlepší předpověď právě kolmý průmět, plyne z toho, že nejkratší cesta z bodu k přímce je kolmá. Metoda nejmenších čtverců, kterou v roce 1805 poprvé publikoval [Adrien-Marie Legendre (1752–1833)]{.smallcaps}, hledá právě takovou přímku, aby **délka chyby byla co nejmenší**.
 
@@ -101,7 +101,7 @@ Vektor $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (pře
 **Adrien-Marie Legendre**
 *1752 – 1833, Paříž*
 
-Francouzský matematik. V roce 1805 publikoval metodu nejmenších čtverců pro určování drah komet: hledá takové parametry, aby součet čtverců chyb, tedy čtverec délky vektoru chyb, byl nejmenší. O prioritu se s ním přel Gauss.
+Francouzský matematik. V roce 1805 publikoval metodu nejmenších čtverců pro určování drah komet: hledá takové parametry, aby součet druhých mocnin chyb, tedy druhá mocnina délky vektoru chyb, byl nejmenší. O prioritu se s ním přel Gauss.
 <small>Portrét: Wikimedia Commons, volné dílo (karikatura)</small>
 :::
 
@@ -154,7 +154,7 @@ viewof sy10 = Inputs.range([0.5, 3], {step: 0.1, value: 2, label: html`σ<sub>Y<
   const b = rho * sy / sx;
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
   return html`${plot}<div style="font-size:14px;min-height:5.4em">Úhel ${cz10(th * 180 / Math.PI, 0)} °, ρ = cos θ = <b>${cz10(rho)}</b>.
-    Délka průmětu (rozptyl předpovědi je její čtverec): <b>${cz10(Math.abs(rho) * sy)}</b>, délka chyby <b>${cz10(sy * Math.sqrt(1 - rho * rho))}</b>.<br>
+    Délka průmětu (rozptyl předpovědi je její druhá mocnina): <b>${cz10(Math.abs(rho) * sy)}</b>, délka chyby <b>${cz10(sy * Math.sqrt(1 - rho * rho))}</b>.<br>
     Pythagorova věta: ${cz10(sy * sy)} = ${cz10(rho * rho * sy * sy)} + ${cz10((1 - rho * rho) * sy * sy)}, vysvětlený podíl R² = ρ² = <b>${cz10(rho * rho)}</b>.
     Sklon regresní přímky ρσ<sub>Y</sub>/σ<sub>X</sub> = ${cz10(b)}.</div>`;
 }
@@ -162,11 +162,11 @@ viewof sy10 = Inputs.range([0.5, 3], {step: 0.1, value: 2, label: html`σ<sub>Y<
 
 ## Podmíněný průměr je projekce na větší podprostor
 
-Přímky jsou jen jedna možnost. Předpovědět $Y$ můžeme libovolnou funkcí veličiny $X$: přímkou, parabolou, jinou křivkou nebo zvlášť pro každou hodnotu $x$. Všechny takové předpovědi tvoří větší podprostor, ve kterém je přímka jen jedním směrem. Kolmý průmět $Y$ do tohoto celého podprostoru je podmíněná střední hodnota $E(Y\mid X)$: **ze všech funkcí $X$ je nejblíž k $Y$**. Proto je podmíněný průměr nejlepší možná předpověď a rozklad $\operatorname{Var}(Y)=\operatorname{Var}(E(Y\mid X))+E(\operatorname{Var}(Y\mid X))$ je opět jen Pythagorova věta, tentokrát pro průmět do většího podprostoru. Podprostory do sebe zapadají: nejmenší tvoří jen konstanty (průměr), větší jsou přímky a největší všechny funkce $X$. Čím větší podprostor, tím kratší chyba, a to nikdy nemůže být naopak.
+Přímky jsou jen jedna možnost. Předpovědět $Y$ můžeme libovolnou funkcí veličiny $X$: přímkou, parabolou, jinou křivkou nebo zvlášť pro každou hodnotu $x$. Všechny takové předpovědi tvoří větší podprostor, ve kterém je přímka jen jedním směrem. Kolmý průmět $Y$ do tohoto celého podprostoru je podmíněná střední hodnota $\operatorname{E}(Y\mid X)$: **ze všech funkcí $X$ je nejblíž k $Y$**. Proto je podmíněný průměr nejlepší možná předpověď a rozklad $\operatorname{Var}(Y)=\operatorname{Var}\bigl(\operatorname{E}(Y\mid X)\bigr)+\operatorname{E}\operatorname{Var}(Y\mid X)$ je opět jen Pythagorova věta, tentokrát pro průmět do většího podprostoru. Podprostory do sebe zapadají: nejmenší tvoří jen konstanty (průměr), větší jsou přímky a největší všechny funkce $X$. Čím větší podprostor, tím kratší chyba, a to nikdy nemůže být naopak.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Dvacet studentů má výkon v testu po spánku $4$, $6$, $8$ a $10$ hodin (po pěti studentech). Šedé body jsou pozorování, oranžová čára je předpověď zvoleného modelu. Model **průměr** je průmět do konstant, **přímka** do přímek a **průměr skupiny** do všech funkcí spánku. Pod grafem je čtverec délky chyby (součet čtverců odchylek), který se s větším podprostorem zmenšuje, a počet rozměrů podprostoru. Všimněte si, že přímka tu skoro nepomůže: výkon po $10$ hodinách spánku klesá a přímka to nezachytí.
+Dvacet studentů má výkon v testu po spánku $4$, $6$, $8$ a $10$ hodin (po pěti studentech). Šedé body jsou pozorování, oranžová čára je předpověď zvoleného modelu. Model **průměr** je průmět do konstant, **přímka** do přímek a **průměr skupiny** do všech funkcí spánku. Pod grafem je druhá mocnina délky chyby (součet druhých mocnin odchylek), který se s větším podprostorem zmenšuje, a počet rozměrů podprostoru. Všimněte si, že přímka tu skoro nepomůže: výkon po $10$ hodinách spánku klesá a přímka to nezachytí.
 :::
 
 ```{ojs}
@@ -203,19 +203,19 @@ viewof model10 = Inputs.radio(["průměr (konstanta)", "přímka", "průměr ka�
   });
   // výška popisu je pevná, ať stránka neskáče při přepínání
   return html`${plot}<div style="font-size:14px;min-height:4.4em">Podprostor má <b>${dim}</b> ${dim === 1 ? "rozměr" : dim < 5 ? "rozměry" : "rozměrů"}.
-    Čtverec délky chyby (součet čtverců): <b>${cz10(ss, 1)}</b> z celkových ${cz10(sst, 1)}, vysvětleno <b>${cz10(100 * (1 - ss / sst), 1)} %</b>.
+    Druhá mocnina délky chyby (součet druhých mocnin): <b>${cz10(ss, 1)}</b> z celkových ${cz10(sst, 1)}, vysvětleno <b>${cz10(100 * (1 - ss / sst), 1)} %</b>.
     Zbývá ${n - dim} ${n - dim === 1 ? "rozměr" : "rozměrů"} pro chybu (stupně volnosti).</div>`;
 }
 ```
 
 ::: {.callout-note .priklad}
 ## Příklad: spánek a výkon
-Celkový čtverec délky odchylek od průměru je $58$. Konstanta nevysvětluje nic ($0\,\%$), přímka jen $4$ z $58$ ($7\,\%$), průměry skupin $50$ z $58$ ($86\,\%$). Zbytek, $8$, je rozdíl mezi studenty se stejným spánkem. Přímka selhala proto, že skutečná závislost není lineární: výkon nejdřív roste a pak klesá. Geometricky: vektor $Y$ je skoro kolmý na všechny přímky, ale leží blízko většího podprostoru funkcí spánku.
+Druhá mocnina délky všech odchylek od průměru je $58$. Konstanta nevysvětluje nic ($0\,\%$), přímka jen $4$ z $58$ ($7\,\%$), průměry skupin $50$ z $58$ ($86\,\%$). Zbytek, $8$, je rozdíl mezi studenty se stejným spánkem. Přímka selhala proto, že skutečná závislost není lineární: výkon nejdřív roste a pak klesá. Geometricky: vektor $Y$ je skoro kolmý na všechny přímky, ale leží blízko většího podprostoru funkcí spánku.
 :::
 
 ## Rozměr podprostoru: stupně volnosti
 
-Rozklad vektoru na kolmé složky má praktický důsledek. Každému podprostoru patří **počet rozměrů**: konstanty jeden, přímky dva, funkce se čtyřmi hodnotami spánku čtyři. Zbytek, tedy $20$ minus počet rozměrů, je počet rozměrů pro chybu. Tomuto počtu se říká **stupně volnosti**. Právě proto se při odhadu rozptylu dělí počtem pozorování minus počet odhadnutých parametrů (průměr: $n-1$, přímka: $n-2$) a proto má podíl dvou čtverců délek rozdělení $F$ (jak z geometrie vznikají rozdělení $\chi^2$, $t$ a $F$, ukazuje kapitola o odvozených rozděleních).
+Rozklad vektoru na kolmé složky má praktický důsledek. Každému podprostoru patří **počet rozměrů**: konstanty jeden, přímky dva, funkce se čtyřmi hodnotami spánku čtyři. Zbytek, tedy $20$ minus počet rozměrů, je počet rozměrů pro chybu. Tomuto počtu se říká **stupně volnosti**. Právě proto se při odhadu rozptylu dělí počtem pozorování minus počet odhadnutých parametrů (průměr: $n-1$, přímka: $n-2$) a proto má podíl druhých mocnin dvou délek rozdělení $F$ (jak z geometrie vznikají rozdělení $\chi^2$, $t$ a $F$, ukazuje kapitola o odvozených rozděleních).
 
 ::: {.callout-warning}
 ## Pozor: kolmé neznamená nezávislé
@@ -226,7 +226,7 @@ Kolmost vektorů říká jen to, že veličiny jsou **nekorelované**, tedy bez 
 ## 💡 Jak na to v Excelu?
 * **Korelace jako kosinus úhlu:** `=CORREL(x; y)`; úhel ve stupních `=ACOS(CORREL(x; y))*180/PI()`
 * **Přímka jako průmět:** sklon `=SKLON(y; x)`, podíl vysvětlený přímkou `=RKQ(y; x)`
-* **Čtverec délky chyby:** `=SUMA.ČTVERCŮ(chyby)`, nebo `=SUMXMY2(y; předpověď)`
+* **Druhá mocnina délky chyby:** `=SUMA.ČTVERCŮ(chyby)`, nebo `=SUMXMY2(y; předpověď)`
 :::
 
 ::: {.callout-note .otestujte}
@@ -242,10 +242,10 @@ import {kviz} from "../assets/kviz.js"
 ```{ojs}
 //| echo: false
 kviz([
-  {"q": "Co v geometrickém pohledu odpovídá směrodatné odchylce?", "options": ["Kosinus úhlu", "Délka vektoru", "Skalární součin"], "correct": 1, "why": "Délka vektoru odchylek je směrodatná odchylka, její čtverec je rozptyl. Skalární součin je kovariance a kosinus úhlu korelace."},
+  {"q": "Co v geometrickém pohledu odpovídá směrodatné odchylce?", "options": ["Kosinus úhlu", "Délka vektoru", "Skalární součin"], "correct": 1, "why": "Délka vektoru odchylek je směrodatná odchylka, její druhá mocnina je rozptyl. Skalární součin je kovariance a kosinus úhlu korelace."},
   {"q": "Dvě veličiny jsou nekorelované. Jak to vypadá geometricky?", "options": ["Vektory jsou kolmé", "Vektory jsou rovnoběžné", "Vektory mají stejnou délku"], "correct": 0, "why": "Korelace je kosinus úhlu, a ten je nulový pro pravý úhel."},
   {"zadani": "Dvě veličiny mají korelaci 0,8."},
-  {"q": "Jaký podíl rozptylu jedné vysvětluje druhá (R²)?", "options": ["0,8", "0,64", "0,36"], "correct": 1, "why": "R² je čtverec kosinu úhlu, tedy 0,8² = 0,64. Zbylých 0,36 je kolmá složka, chyba."},
+  {"q": "Jaký podíl rozptylu jedné vysvětluje druhá (R²)?", "options": ["0,8", "0,64", "0,36"], "correct": 1, "why": "R² je druhá mocnina kosinu úhlu, tedy 0,8² = 0,64. Zbylých 0,36 je kolmá složka, chyba."},
   {"q": "Předpověď Y je kolmý průmět na směr X. Jak je chyba předpovědi umístěna vůči X?", "options": ["Rovnoběžně s X", "Kolmo na X", "Opačně než X"], "correct": 1, "why": "Kolmý průmět dává nejkratší vzdálenost, tedy chyba je kolmá na X. Proto jsou předpověď a chyba nekorelované."},
   {"q": "Průměr každé skupiny je projekce Y na větší podprostor než přímka. Co se stane s délkou chyby?", "options": ["Zvětší se", "Nezmění se", "Nezvětší se (zmenší se nebo zůstane stejná)"], "correct": 2, "why": "Větší podprostor obsahuje i menší, takže nejbližší bod je stejný nebo blíž."},
   {"q": "Veličina X je rovnoměrná na −1, 0, 1 a Y = X². Jsou kolmé?", "options": ["Ano, ale nejsou nezávislé", "Ne", "Ano a jsou nezávislé"], "correct": 0, "why": "Kovariance je nulová, tedy vektory jsou kolmé. Y je ale X plně určeno, takže nezávislé nejsou. Úhel měří jen lineární souvislost."}
@@ -257,7 +257,7 @@ kviz([
 ## Klíčové poznatky
 - Náhodná veličina po odečtení průměru je vektor: směrodatná odchylka je jeho délka, korelace kosinus úhlu, nekorelované veličiny jsou kolmé vektory
 - Rozptyl součtu nekorelovaných veličin je Pythagorova věta, u korelovaných kosinová věta
-- Nejlepší lineární předpověď je kolmý průmět; chyba je kolmá na předpověď a $R^2$ je čtverec kosinu úhlu
+- Nejlepší lineární předpověď je kolmý průmět; chyba je kolmá na předpověď a $R^2$ je druhá mocnina kosinu úhlu
 - Podmíněný průměr je průmět do podprostoru všech funkcí $X$; čím větší podprostor, tím kratší chyba
 - Rozměr podprostoru jsou stupně volnosti, a proto se rozptyl dělí $n-1$ a nikoli $n$
 - Kolmost znamená jen nekorelovanost, ne nezávislost

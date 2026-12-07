@@ -422,7 +422,7 @@ $$\sigma^2=\sum_k \bigl(x_k-\mu\bigr)^2\, p_k,
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: jiné značení
-V literatuře se střední hodnota značí také $E(X)$ a rozptyl $\operatorname{Var}(X)$. V této knize používáme $\mu$ a $\sigma^2$.
+V literatuře se střední hodnota značí také $\operatorname{E}X$ a rozptyl $\operatorname{Var}(X)$. V této knize je $\mu$ číslo (střední hodnota veličiny, případně s indexem, například $\mu_X$) a rovné $\operatorname{E}$ operátor: píše se jen tam, kde se střední hodnota bere z nějakého výrazu, například $\operatorname{E}X^2$ je střední hodnota druhé mocniny $X$.
 :::
 
 [Medián]{.highlight-term} je hodnota, která rozděluje rozdělení na dvě poloviny: $P(X\leq m)\geq 0{,}5$ a $P(X\geq m)\geq 0{,}5$.
@@ -521,7 +521,7 @@ kviz([
       "3,4"
     ],
     "correct": 0,
-    "why": "Průměr čtverců hodnot je 3,4, tedy σ² = 3,4 − 1,6² = 0,84."
+    "why": "Průměr druhých mocnin hodnot je 3,4, tedy σ² = 3,4 − 1,6² = 0,84."
   }
 ])
 ```

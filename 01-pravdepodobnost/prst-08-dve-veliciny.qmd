@@ -159,7 +159,7 @@ Stejné procentní rozdíly při dvojnásobném souboru dají dvojnásobné $\ch
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: geometrie chí-kvadrátu
-Čísla $\frac{O-E}{\sqrt{E}}$ všech políček tvoří vektor a $\chi^2$ je čtverec jeho délky, každé políčko přispívá čtvercem jedné souřadnice (Pythagorova věta). Nulový vektor znamená přesnou nezávislost. Kdy je $\chi^2$ už příliš velké na náhodné kolísání vzorku, posuzuje statistický test; ten se v této části nepočítá.
+Čísla $\frac{O-E}{\sqrt{E}}$ všech políček tvoří vektor a $\chi^2$ je druhá mocnina jeho délky, každé políčko přispívá druhou mocninou jedné souřadnice (Pythagorova věta). Nulový vektor znamená přesnou nezávislost. Kdy je $\chi^2$ už příliš velké na náhodné kolísání vzorku, posuzuje statistický test; ten se v této části nepočítá.
 :::
 
 ## Korelace: souhra dvou veličin

@@ -13,6 +13,7 @@ book:
     logo: Logo.svg
     logo-alt: "Logo Statistika pohledem geometra"
     logo-href: index.html
+    collapse-level: 1   # rozbalená je jen část s aktuální stránkou
   subtitle: "Poznámky z oblastí statistiky, pravděpodobnosti, s důrazem na vizualizaci pojmů a interaktivitu"
   author: "Jirka Haviger"
   date: today
@@ -72,6 +73,7 @@ format:
       # Výchozí je první uvedený (tmavý režim). hag_dark.scss musí být PŘED hag_custom.scss (dřívější vrstva má přednost).
       dark: [cosmo, hag_dark.scss, hag_custom.scss]
       light: [cosmo, hag_custom.scss]
+    include-after-body: assets/navigace.html   # odkaz na rozcestník (dlaždice) mezi šipkami dole na stránce
     code-fold: true
     code-tools: true
     code-copy: true

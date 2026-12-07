@@ -82,6 +82,11 @@ Dvě až tři věty o tom, čím se proslavil.
 
 - **Psát „chvost“ (chvosty, těžké chvosty, ve chvostech), ne „ocas“.** V češtině se používají obě slova, kniha má jednotně chvost
   (pravostranný chvost, dlouhý chvost doprava). Platí i pro popisky v ukázkách a kvízech.
+- **Nepsat „čtverec“ ve smyslu umocnění.** U čísel a veličin se píše **druhá mocnina** („druhá mocnina délky“, „součet druhých mocnin odchylek“,
+  „špičatost je aspoň 1 plus druhá mocnina šikmosti“), jako přídavné jméno **kvadratický** („kvadratické jednotky“, „kvadratická odchylka“, „kvadratická forma“).
+  Slovo **čtverec** jen pro skutečný geometrický útvar (jednotkový čtverec, čtverce nad stranami trojúhelníku v obrázku Pythagorovy věty, jednotková kružnice
+  tvaru čtverce), v termínu „čtvercová matice (tabulka)“ a v zažitém názvu **metoda nejmenších čtverců**; „reziduální součet čtverců“ jen jako literární název
+  v závorce. Platí i pro popisky v ukázkách, animacích a kvízech; funkce Excelu (`SUMA.ČTVERCŮ`) se nepřekládají.
 - **Nepoužívat „zvon“, „zvonovitá křivka“** (v češtině se téměř nepoužívá). Psát „normální rozdělení“, „Gaussova křivka“, „tvar normálního rozdělení“.
 
 - **Nezávislé** se píše jen tam, kde platí $P(A\cap B)=P(A)\,P(B)$, u veličin $p(x,y)=p(x)\,p(y)$ (žádná souvislost jakéhokoli tvaru).
@@ -90,6 +95,18 @@ Dvě až tři věty o tom, čím se proslavil.
 - Vzorce pro rozptyl součtu, rozdílu a průměru ($\operatorname{Var}(X\pm Y)=\operatorname{Var}X+\operatorname{Var}Y$) vyžadují jen **nekorelovanost**. Píše se „nekorelované (tedy i nezávislé)“.
 - Pro obecnou souvislost se používá **souvislost** (bez dalšího přívlastku). Míra souvislosti kategorií je $\chi^2$ a Cramérovo $V$, čísel korelace.
 - Test nezávislosti (kategorie, $\chi^2$) a test korelace ($\rho=0$) se v této části knihy nepočítají. Patří do inferenční statistiky.
+
+## Značení střední hodnoty: číslo $\mu$, operátor $\operatorname{E}$
+
+- **Číslo** (střední hodnota veličiny) je vždy $\mu$, podle potřeby s indexem: $\mu_X$, $\mu_{X+Y}=\mu_X+\mu_Y$, $\mu_{aX+b}=a\mu_X+b$, $\mu_{\bar X}=\mu$.
+  Rozptyl $\sigma^2$, $\sigma_X^2$. Index nahradí většinu závorek.
+- **Operátor** se píše **rovně** jako $\lim$, $\sum$ nebo $\operatorname{Var}$: `\operatorname{E}` (ne kurzívou $E$, ne tučně, ne $E_X$, to v literatuře
+  znamená střední hodnotu přes rozdělení $X$). Jen tam, kde se střední hodnota bere z **výrazu**: $\operatorname{E}X^2$, $\operatorname{E}Z^3$, $\operatorname{E}S^2=\sigma^2$, $\operatorname{E}\hat\theta-\theta$.
+  U jednoduchého argumentu bez závorek, závorky jen u složeného výrazu: $\operatorname{E}(X+Y)^2$, $\operatorname{E}(Y\mid X=x)$. Vnořené $E(\ldots E(\ldots))$ nepsat, nahradit $\mu$.
+- V hlavním textu přednostně slovy („šikmost je střední hodnota třetí mocniny $z$“). Kde se $\operatorname{E}$ v kapitole objeví poprvé, stojí věta, že je to
+  operátor „střední hodnota výrazu za ním“ (kapitola je samonosná).
+- U dat je průměr $\bar x$ (výběrový), $\operatorname{E}$ a $\mu$ patří k rozdělení. Očekávané četnosti $E_{ij}$ v tabulce chí-kvadrát jsou jiný symbol a zůstávají kurzívou.
+- Kvízy jsou prostý text, tam se píše „E(Y | X = x)“ nebo slovy.
 
 ## Geometrický pohled a úspora vzorců
 
@@ -102,16 +119,19 @@ Neobracíme tím látku, jen k obvyklému výkladu přidáváme druhou, vizuáln
 | Statistika | Geometrie |
 |:---|:---|
 | náhodná veličina po odečtení průměru, odchylky pozorování od průměru | vektor |
+| střední hodnota $\mu$, průměr $\bar x$ | souřadnice kolmého průmětu na vektor jedniček (konstantu): $\bar x=\mathbf 1^+\mathbf x$ |
+| odečtení průměru (centrování) | zbytek po průmětu na jedničky, centrovací matice $I-\tfrac1n\mathbf 1\mathbf 1^\top$ |
+| průměr, regrese, ANOVA | jeden vzorec $A^+\mathbf y$ pro různé matice $A$ (jedničky; jedničky a $x$; indikátory skupin) |
 | směrodatná odchylka | délka vektoru |
-| rozptyl | čtverec délky |
+| rozptyl | druhá mocnina délky |
 | kovariance | skalární součin |
 | korelace | kosinus úhlu |
 | nekorelované veličiny | kolmé vektory |
 | rozptyl součtu | Pythagorova věta (nekorelované) nebo kosinová věta (korelované) |
-| regrese, podmíněný průměr $E(Y\mid X)$ | kolmý průmět do podprostoru funkcí $X$ |
-| $R^2$, rozklad rozptylu (ANOVA) | čtverec kosinu, Pythagorova věta pro dvě kolmé složky |
+| regrese, podmíněný průměr $\operatorname{E}(Y\mid X)$ | kolmý průmět do podprostoru funkcí $X$ |
+| $R^2$, rozklad rozptylu (ANOVA) | druhá mocnina kosinu, Pythagorova věta pro dvě kolmé složky |
 | stupně volnosti | počet rozměrů podprostoru |
-| $\chi^2$, $t$, $F$ | čtverec délky, poměr délek, poměr čtverců délek |
+| $\chi^2$, $t$, $F$ | druhá mocnina délky, poměr délek, poměr druhých mocnin délek |
 | kovarianční matice | metrika: Mahalanobisova vzdálenost je obyčejná po vybělení |
 | parciální korelace | kosinus úhlu mezi zbytky po průmětu na třetí veličinu |
 | nejmenší čtverce, maximální věrohodnost u normálních dat | nejkratší vzdálenost, kolmý průmět |

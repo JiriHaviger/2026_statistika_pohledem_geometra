@@ -22,11 +22,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Kolmé vektory
 
-Dva vektory jsou [kolmé]{.highlight-term}, pokud svírají pravý úhel, tedy pokud je jejich skalární součin nulový. Pro kolmé vektory platí Pythagorova věta v obecném počtu rozměrů: čtverec délky součtu je součet čtverců délek. Pro ostatní vektory se musí přidat člen, který kosinus úhlu popisuje (kosinová věta). Proto jsou kolmé složky tak pohodlné: jejich čtverce se prostě sčítají.
+Dva vektory jsou [kolmé]{.highlight-term}, pokud svírají pravý úhel, tedy pokud je jejich skalární součin nulový. Pro kolmé vektory platí Pythagorova věta v obecném počtu rozměrů: druhá mocnina délky součtu je součet druhých mocnin délek. Pro ostatní vektory se musí přidat člen, který kosinus úhlu popisuje (kosinová věta). Proto jsou kolmé složky tak pohodlné: jejich druhé mocniny se prostě sčítají.
 
 ## Nejbližší bod na přímce
 
-Mějme přímku s pevným směrem $\mathbf a$ a vektor $\mathbf y$ mimo ni. [Kolmý průmět]{.highlight-term} $\mathbf y$ na přímku je bod přímky nejblíž k $\mathbf y$ a dostane se jediným dělením: násobek $\mathbf a$ s koeficientem **skalární součin $\mathbf a\cdot\mathbf y$ děleno čtverec délky $\mathbf a$**. Zbytek, $\mathbf y$ minus průmět, je kolmý na přímku. Vektor $\mathbf y$ se tak rozpadla na dvě kolmé složky, a platí pro ně Pythagorova věta.
+Mějme přímku s pevným směrem $\mathbf a$ a vektor $\mathbf y$ mimo ni. [Kolmý průmět]{.highlight-term} $\mathbf y$ na přímku je bod přímky nejblíž k $\mathbf y$ a dostane se jediným dělením: násobek $\mathbf a$ s koeficientem **skalární součin $\mathbf a\cdot\mathbf y$ děleno druhou mocninou délky $\mathbf a$**. Zbytek, $\mathbf y$ minus průmět, je kolmý na přímku. Vektor $\mathbf y$ se tak rozpadla na dvě kolmé složky, a platí pro ně Pythagorova věta.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -77,7 +77,7 @@ Kolmý průmět vektoru $\mathbf y$ na přímku se směrem $\mathbf a$ je násob
 
 ::: {.callout-note .priklad}
 ## Příklad: průměr jako průmět na přímku stejných hodnot
-Tři pozorování $(2;4;9)$ a přímka stejných hodnot, směr $\mathbf a=(1;1;1)$. Skalární součin $\mathbf a\cdot\mathbf y=15$, čtverec délky $\mathbf a\cdot\mathbf a=3$, koeficient $15/3=5$. Průmět je $5\cdot(1;1;1)=(5;5;5)$: **na každé souřadnici průměr**. Zbytek $(-3;-1;4)$ jsou odchylky od průměru, jejich součet je nula (kolmost na $\mathbf a$). Z toho plyne rozklad $2^2+4^2+9^2=101=75+26$: součet čtverců původních hodnot je součtem čtverce průměrné části ($3\cdot5^2$) a čtverce odchylek. Tak jednou větou vyjde, že rozptyl je čtverec délky odchylek.
+Tři pozorování $(2;4;9)$ a přímka stejných hodnot, směr $\mathbf a=(1;1;1)$. Skalární součin $\mathbf a\cdot\mathbf y=15$, druhá mocnina délky $\mathbf a\cdot\mathbf a=3$, koeficient $15/3=5$. Průmět je $5\cdot(1;1;1)=(5;5;5)$: **na každé souřadnici průměr**. Zbytek $(-3;-1;4)$ jsou odchylky od průměru, jejich součet je nula (kolmost na $\mathbf a$). Z toho plyne rozklad $2^2+4^2+9^2=101=75+26$: součet druhých mocnin původních hodnot je součtem druhé mocniny délky průměrné části ($3\cdot5^2$) a druhé mocniny délky odchylek. Tak jednou větou vyjde, že rozptyl je druhá mocnina délky odchylek.
 :::
 
 ::: {.callout-note collapse="true"}
@@ -111,7 +111,7 @@ kviz([
   {"zadani": "Vektor y = (3; 4) se promítá na přímku se směrem a = (1; 0)."},
   {"q": "Průmět y na přímku je", "options": ["(3; 0)", "(0; 4)", "(3; 4)"], "correct": 0, "why": "(a·y)/(a·a) · a = 3/1 · (1; 0) = (3; 0)."},
   {"q": "Zbytek y − průmět je", "options": ["(0; 4)", "(3; 0)", "(−3; 4)"], "correct": 0, "why": "(3; 4) − (3; 0) = (0; 4), kolmé na (1; 0)."},
-  {"q": "Čtverce délek průmětu a zbytku se sečtou na", "options": ["25", "7", "49"], "correct": 0, "why": "9 + 16 = 25 = |y|². Pythagorova věta."}
+  {"q": "Druhé mocniny délek průmětu a zbytku se sečtou na", "options": ["25", "7", "49"], "correct": 0, "why": "9 + 16 = 25 = |y|². Pythagorova věta."}
 ])
 ```
 :::
@@ -119,6 +119,6 @@ kviz([
 ::: {.callout-important}
 ## Klíčové poznatky
 - Vektory jsou kolmé, když je jejich skalární součin nula; pro kolmé vektory platí Pythagorova věta
-- Kolmý průmět na přímku je nejbližší bod přímky: násobek směru s koeficientem (skalární součin děleno čtverec délky)
+- Kolmý průmět na přímku je nejbližší bod přímky: násobek směru s koeficientem (skalární součin děleno druhou mocninou délky)
 - Průměr je průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé zbytky
 :::

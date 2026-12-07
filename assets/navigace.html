@@ -1,0 +1,42 @@
+<script>
+// Spodní navigace: mezi tlačítka Předchozí a Další vloží odkaz na rozcestník s dlaždicemi.
+// Kapitola části odkazuje na úvod své části (dlaždice kapitol), úvod části a stránky mimo části na hlavní rozcestník.
+// Cíl se čte z postranního panelu, takže při přidání kapitoly nebo části se tu nic neupravuje.
+document.addEventListener("DOMContentLoaded", function () {
+  var nav = document.querySelector("nav.page-navigation");
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!nav || !sidebar) return;
+  var active = sidebar.querySelector("a.sidebar-link.active");
+  var links = Array.prototype.slice.call(sidebar.querySelectorAll("a.sidebar-link"));
+  var home = links.find(function (a) { return /\/index\.html$/.test(new URL(a.href, location.href).pathname); });
+  if (!active || active === home) return;   // na hlavním rozcestníku odkaz nemá smysl
+
+  var target = home, label = "Obsah knihy";
+  var section = active.closest("ul.sidebar-section");
+  if (section) {
+    var head = section.closest("li.sidebar-item-section").querySelector(".sidebar-item-container > a.sidebar-link");
+    if (head && head !== active) {
+      target = head;
+      label = head.textContent.trim();
+    }
+  }
+  if (!target) return;
+
+  var box = document.createElement("div");
+  box.className = "nav-page nav-page-up";
+  var a = document.createElement("a");
+  a.className = "pagination-link";
+  a.href = target.href;
+  a.setAttribute("aria-label", "Rozcestník: " + label);
+  a.title = "Rozcestník: " + label;
+  var icon = document.createElement("i");
+  icon.className = "bi bi-grid-3x3-gap";
+  var text = document.createElement("span");
+  text.className = "nav-page-text";
+  text.textContent = label;
+  a.append(icon, " ", text);
+  box.append(a);
+  var next = nav.querySelector(".nav-page-next");
+  nav.insertBefore(box, next);   // když Další chybí (poslední stránka), přidá se na konec
+});
+</script>

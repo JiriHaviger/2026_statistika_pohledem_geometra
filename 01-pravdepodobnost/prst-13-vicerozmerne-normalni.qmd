@@ -148,11 +148,11 @@ Britský vědec. Při studiu výšek rodičů a dětí v roce 1886 zjistil, že 
 
 ## Geometricky: kovarianční matice jako měřítko
 
-Kovarianční matice má i geometrický význam: určuje, jak se v prostoru veličin **měří vzdálenost**. Veličina s velkým rozptylem se „natahuje“, takže stejný rozdíl hodnot v ní znamená menší vzdálenost, a souvislost veličin zkosí osy. Mahalanobisova vzdálenost je obyčejná (euklidovská) vzdálenost v souřadnicích, ve kterých se rozptyly srovnají na jedničku a souvislost zmizí. Těmto souřadnicím se říká vybělené. V ukázce je vidět, že v nich jsou elipsy kruhy. Vlastní vektory kovarianční matice jsou směry hlavních os elipsy a vlastní čísla jsou délky těchto os (čtverce). Z geometrického pohledu je normální rozdělení nejpřirozenější: má stejnou hustotu na kružnicích v prostoru, kde se měří touto vzdáleností.
+Kovarianční matice má i geometrický význam: určuje, jak se v prostoru veličin **měří vzdálenost**. Veličina s velkým rozptylem se „natahuje“, takže stejný rozdíl hodnot v ní znamená menší vzdálenost, a souvislost veličin zkosí osy. Mahalanobisova vzdálenost je obyčejná (euklidovská) vzdálenost v souřadnicích, ve kterých se rozptyly srovnají na jedničku a souvislost zmizí. Těmto souřadnicím se říká vybělené. V ukázce je vidět, že v nich jsou elipsy kruhy. Vlastní vektory kovarianční matice jsou směry hlavních os elipsy a vlastní čísla jsou druhé mocniny délek těchto os. Z geometrického pohledu je normální rozdělení nejpřirozenější: má stejnou hustotu na kružnicích v prostoru, kde se měří touto vzdáleností.
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: vzorec hustoty
-Hustota je $f(\mathbf x)=\dfrac{1}{2\pi\sqrt{\det\boldsymbol\Sigma}}\exp\bigl(-\tfrac12 d^2\bigr)$, kde $d^2=(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)$ je čtverec Mahalanobisovy vzdálenosti.
+Hustota je $f(\mathbf x)=\dfrac{1}{2\pi\sqrt{\det\boldsymbol\Sigma}}\exp\bigl(-\tfrac12 d^2\bigr)$, kde $d^2=(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)$ je druhá mocnina Mahalanobisovy vzdálenosti.
 :::
 
 ## Parciální korelace: vliv třetí veličiny

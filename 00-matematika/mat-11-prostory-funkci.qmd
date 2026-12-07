@@ -69,17 +69,17 @@ viewof m_m11 = Inputs.range([1, 15], {step: 1, value: 3, label: "m (počet sinus
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Funkce lze brát jako vektory s nekonečně mnoha souřadnicemi. Skalární součin je integrál ze součinu, délka je odmocnina z integrálu čtverce a funkce jsou kolmé, je-li integrál jejich součinu nula. Průmět do podprostoru kolmých funkcí má koeficienty $\langle f,g_k\rangle/\langle g_k,g_k\rangle$ a čtverec délky se rozloží Pythagorovou větou.
+Funkce lze brát jako vektory s nekonečně mnoha souřadnicemi. Skalární součin je integrál ze součinu, délka je odmocnina z integrálu druhé mocniny a funkce jsou kolmé, je-li integrál jejich součinu nula. Průmět do podprostoru kolmých funkcí má koeficienty $\langle f,g_k\rangle/\langle g_k,g_k\rangle$ a druhá mocnina délky se rozloží Pythagorovou větou.
 :::
 
 ::: {.callout-note .priklad}
 ## Příklad: podmíněný průměr jako průmět funkce
-Rozdělení výsledků v tabulce se promítne do podprostoru funkcí jen hodnoty $x$, tedy funkcí, jejichž hodnota závisí pouze na $x$. Nejbližší funkce je podmíněný průměr $E(Y\mid X)$, a rozklad rozptylu $\operatorname{Var}(Y)=\operatorname{Var}(E(Y\mid X))+E(\operatorname{Var}(Y\mid X))$ je Pythagorova věta pro tento průmět. Stejným slovníkem se čte i Fourierova řada, kde podprostor tvoří sinusovky.
+Rozdělení výsledků v tabulce se promítne do podprostoru funkcí jen hodnoty $x$, tedy funkcí, jejichž hodnota závisí pouze na $x$. Nejbližší funkce je podmíněný průměr $\operatorname{E}(Y\mid X)$, a rozklad rozptylu $\operatorname{Var}(Y)=\operatorname{Var}\bigl(\operatorname{E}(Y\mid X)\bigr)+\operatorname{E}\operatorname{Var}(Y\mid X)$ je Pythagorova věta pro tento průmět. Stejným slovníkem se čte i Fourierova řada, kde podprostor tvoří sinusovky.
 :::
 
 ::: {.callout-warning}
 ## Pozor: nekonečně mnoho rozměrů potřebuje „úplnost“
-Pro nekonečné množiny vektorů není samozřejmé, že lze funkci libovolně přesně přiblížit lineárními kombinacemi daných funkcí. U sinusovek to platí pro funkce s konečnou délkou (konečným integrálem čtverce). Prostor, ve kterém to platí, se nazývá Hilbertův, a právě jeho vlastnosti (úplnost) dovolují s nekonečně rozměrnými vektory počítat jako s konečnými.
+Pro nekonečné množiny vektorů není samozřejmé, že lze funkci libovolně přesně přiblížit lineárními kombinacemi daných funkcí. U sinusovek to platí pro funkce s konečnou délkou (konečným integrálem druhé mocniny). Prostor, ve kterém to platí, se nazývá Hilbertův, a právě jeho vlastnosti (úplnost) dovolují s nekonečně rozměrnými vektory počítat jako s konečnými.
 :::
 
 ::: {.column-margin .osobnost}
@@ -101,7 +101,7 @@ Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 kviz([
   {"q": "Skalární součin dvou funkcí je", "options": ["integrál z jejich součinu", "součin jejich maxim", "rozdíl hodnot"], "correct": 0, "why": "Je to nekonečně mnoho souřadnic: součet součinů hodnot se mění na integrál."},
   {"q": "Funkce jsou kolmé, když", "options": ["integrál z jejich součinu je nula", "mají stejnou délku", "jedna je násobkem druhé"], "correct": 0, "why": "Kolmost je nulový skalární součin."},
-  {"q": "Vzdálenost dvou funkcí v tomto pohledu je", "options": ["délka jejich rozdílu (odmocnina z integrálu čtverce rozdílu)", "rozdíl jejich průměrů", "největší hodnota součtu"], "correct": 0, "why": "Vzdálenost vektorů je délka rozdílu; pro funkce je to L² vzdálenost."},
+  {"q": "Vzdálenost dvou funkcí v tomto pohledu je", "options": ["délka jejich rozdílu (odmocnina z integrálu druhé mocniny rozdílu)", "rozdíl jejich průměrů", "největší hodnota součtu"], "correct": 0, "why": "Vzdálenost vektorů je délka rozdílu; pro funkce je to L² vzdálenost."},
   {"q": "S přibývajícími sinusovkami v podprostoru se vzdálenost průmětu od funkce", "options": ["nezvětšuje (klesá nebo zůstane stejná)", "zvětšuje", "nemění"], "correct": 0, "why": "Větší podprostor obsahuje menší, takže nejbližší bod je stejný nebo blíž."}
 ])
 ```

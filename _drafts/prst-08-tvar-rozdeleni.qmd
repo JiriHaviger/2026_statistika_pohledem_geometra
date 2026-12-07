@@ -1,0 +1,471 @@
+---
+title: "Mapa tvarů: šikmost, špičatost a Pearsonův systém"
+description: "Všechna rozdělení na jedné mapě: kam se žádné nedostane a proč se součty stahují k normálnímu."
+# náhled draftu se stejným motivem jako kniha (paleta JHRules, vzhled bloků)
+format:
+  html:
+    theme:
+      dark: [cosmo, ../hag_dark.scss, ../hag_custom.scss]
+      light: [cosmo, ../hag_custom.scss]
+execute:
+  echo: false
+---
+
+*Draft k posouzení (návrh nové kapitoly části Pravděpodobnost, zařazení za kapitolu o typických spojitých rozděleních).*
+
+Doba vyřízení pojistné události, výše škody, počet bodů z testu: u každého rozdělení umíme spočítat střední hodnotu a rozptyl. Tvar ale tato dvě čísla nezachytí. Je rozdělení souměrné, nebo má dlouhý chvost na jednu stranu? Objevují se extrémní hodnoty častěji než u normálního rozdělení? Dá se tvar všech rozdělení zakreslit do jedné mapy? A proč je na ní místo, kam se žádné rozdělení nedostane?
+
+```{ojs}
+import {C, plotStyle} from "../assets/jhrules.js"
+```
+
+```{ojs}
+import {columnWidth, makeButton} from "../assets/anim.js"
+```
+
+```{ojs}
+// šířka textového sloupce místo vestavěné šířky celé plochy
+width = columnWidth(Generators)
+```
+
+```{ojs}
+// číslo s desetinnou čárkou a pravým minusem
+cz08 = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace(".", ",").replace("-", "−")
+osa08 = (v) => String(v).replace(".", ",").replace("-", "−")
+
+// funkce gama (Lanczosova aproximace) kvůli momentům Weibullova rozdělení
+// (rekurze přes vnitřní funkci: buňka OJS nesmí odkazovat na vlastní jméno, jinak hlásí circular definition)
+gammaFn08 = {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+             12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  function gamma(z) {
+    if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+    z -= 1;
+    let x = c[0];
+    for (let i = 1; i < 9; i++) x += c[i] / (z + i);
+    const t = z + 7.5;
+    return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+  }
+  return gamma;
+}
+
+// lognormální rozdělení X = e^(σN): šikmost, špičatost a hustota standardizované veličiny (není v Pearsonově systému)
+lnorm08 = (sig) => {
+  const w = Math.exp(sig * sig), m = Math.exp(sig * sig / 2), sd = Math.sqrt((w - 1) * w);
+  const pdfX = (x) => x <= 0 ? 0 : Math.exp(-(Math.log(x) ** 2) / (2 * sig * sig)) / (x * sig * Math.sqrt(2 * Math.PI));
+  return {s: (w + 2) * Math.sqrt(w - 1), b: w ** 4 + 2 * w ** 3 + 3 * w ** 2 - 3, pdf: (z) => sd * pdfX(m + sd * z)};
+}
+
+// Weibullovo rozdělení s tvarem k (měřítko 1): šikmost, špičatost a hustota standardizované veličiny (není v Pearsonově systému)
+weib08 = (k) => {
+  const G = (i) => gammaFn08(1 + i / k);
+  const m = G(1), v = G(2) - m * m, sd = Math.sqrt(v);
+  const s = (G(3) - 3 * m * v - m ** 3) / sd ** 3;
+  const b = (G(4) - 4 * G(3) * m + 6 * G(2) * m * m - 3 * m ** 4) / (v * v);
+  const pdfX = (x) => x <= 0 ? 0 : k * x ** (k - 1) * Math.exp(-(x ** k));
+  return {s, b, pdf: (z) => sd * pdfX(m + sd * z)};
+}
+
+// šedé křivky lognormálních a Weibullových rozdělení na mapě
+lnormCurve08 = d3.range(0.02, 0.531, 0.01).map((sig) => lnorm08(sig)).map((d) => [d.s, d.b])
+weibCurve08 = d3.range(1, 60.01, 0.05).map((k) => weib08(k)).map((d) => [d.s, d.b])
+
+// známá rozdělení: šikmost s a špičatost b (spočteno ze vzorců rozdělení); pdf mají jen rozdělení mimo Pearsonův systém
+NAMED08 = [
+  {name: "normální", s: 0, b: 3, left: false},
+  {name: "rovnoměrné", s: 0, b: 1.8, left: false},
+  {name: "beta (½, ½)", s: 0, b: 1.5, left: true},
+  {name: "t (10)", s: 0, b: 4, left: false},
+  {name: "beta (2, 5)", s: 0.5963, b: 2.88, left: false},
+  {name: "gama (k = 4)", s: 1, b: 4.5, left: false},
+  {name: "exponenciální", s: 2, b: 9, left: true},
+  {name: "lognormální (σ = 0,4)", ...lnorm08(0.4), left: false},
+  {name: "Weibullovo (k = 1,5)", ...weib08(1.5), left: true}
+]
+
+// čárkovaná křivka typu V: pro dané β₁ = s² hledá β₂, kde κ = 1 (půlením intervalu)
+typV08 = (b1) => {
+  const F = (b2) => b1 * (b2 + 3) ** 2 - 4 * (4 * b2 - 3 * b1) * (2 * b2 - 3 * b1 - 6);
+  let lo = 3 + 1.5 * b1 + 1e-9, hi = 500;
+  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (F(m) > 0) lo = m; else hi = m; }
+  return lo;
+}
+
+// oblast Pearsonova systému, do které bod patří
+zone08 = (s, b) => {
+  const b1 = s * s, c2 = 2 * b - 3 * b1 - 6;
+  if (Math.abs(s) < 0.02) return Math.abs(b - 3) < 0.05 ? "normální rozdělení" : b < 3 ? "typ II (souměrné beta)" : "typ VII (Studentovo t)";
+  if (Math.abs(c2) < 0.1) return "typ III (gama)";
+  if (c2 < 0) return "typ I (beta)";
+  const k = b1 * (b + 3) ** 2 / (4 * (4 * b - 3 * b1) * c2);
+  if (Math.abs(k - 1) < 0.03) return "typ V (inverzní gama)";
+  return k > 1 ? "typ VI (beta druhého druhu)" : "typ IV";
+}
+
+// hustota Pearsonova systému se střední hodnotou 0, rozptylem 1, šikmostí s a špičatostí b.
+// Řeší rovnici (ln f)' = −(c1 + A·x) / (c0 + c1·x + c2·x²) numericky od střední hodnoty 0 na obě strany.
+// Kořeny jmenovatele jsou konce nosiče (pokud leží v intervalu ±6).
+pearson08 = (s, b) => {
+  const b1 = s * s, A = 10 * b - 12 * b1 - 18;
+  const c0 = 4 * b - 3 * b1, c1 = s * (b + 3), c2 = 2 * b - 3 * b1 - 6;
+  const L = 6;
+  let lo = -L, hi = L;
+  const roots = [];
+  if (Math.abs(c2) < 1e-9) { if (Math.abs(c1) > 1e-12) roots.push(-c0 / c1); }
+  else {
+    const d = c1 * c1 - 4 * c2 * c0;
+    if (d >= 0) { const q = Math.sqrt(d); roots.push((-c1 - q) / (2 * c2), (-c1 + q) / (2 * c2)); }
+  }
+  roots.forEach((r) => { if (r < 0 && r > lo) lo = r; if (r > 0 && r < hi) hi = r; });
+  const N = 800, h = (hi - lo) / N;
+  const xs = d3.range(N).map((i) => lo + (i + 0.5) * h);   // body uvnitř intervalu, ne přímo v kořenech
+  const g = (x) => -(c1 + A * x) / (c0 + c1 * x + c2 * x * x);
+  const lf = new Array(N);
+  const i0 = Math.max(0, Math.min(N - 1, Math.round(-lo / h - 0.5)));
+  lf[i0] = 0;
+  for (let i = i0; i < N - 1; i++) lf[i + 1] = lf[i] + g(xs[i] + h / 2) * h;
+  for (let i = i0; i > 0; i--) lf[i - 1] = lf[i] - g(xs[i] - h / 2) * h;
+  const mx = d3.max(lf);
+  const raw = lf.map((v) => Math.exp(v - mx));
+  const area = d3.sum(raw) * h;
+  return {xs, f: raw.map((v) => v / area), lo, hi};
+}
+```
+
+## Tvar zbude po odečtení polohy a měřítka
+
+Abychom porovnávali jen tvar, odstraníme z náhodné veličiny $X$ polohu a měřítko. Odečteme střední hodnotu $\mu$ a vydělíme směrodatnou odchylkou $\sigma$. Vznikne standardizovaná veličina $Z=(X-\mu)/\sigma$ se střední hodnotou $0$ a rozptylem $1$. Dvě rozdělení, která se liší jen posunem nebo změnou jednotek (minuty a hodiny, koruny a eura), mají stejné $Z$, a tedy stejný tvar.
+
+Tvar pak popisují střední hodnoty vyšších mocnin $Z$. Třetí mocnina zachovává znaménko a vzdálené hodnoty zesiluje, takže říká, na kterou stranu vede delší chvost. Čtvrtá mocnina znaménko smaže a vzdálené hodnoty zesílí ještě víc, takže měří, jak těžké jsou chvosty. Šikmost rozdělení značíme $\gamma_1$, špičatost $\beta_2$:
+
+$$\gamma_1=\operatorname{E}Z^3,\qquad \beta_2=\operatorname{E}Z^4.$$
+
+Rovné $\operatorname{E}$ je operátor „střední hodnota výrazu za ním“: $\operatorname{E}Z^3$ je střední hodnota třetí mocniny $Z$. Pro data se počítají stejně, jen se místo střední hodnoty vezme průměr (viz kapitola o [šikmosti a špičatosti](../02-popisna-statistika/dskr-08-tvar.qmd) v popisné statistice). U známých rozdělení vycházejí tato čísla:
+
+| Rozdělení | Co popisuje | Šikmost $\gamma_1$ | Špičatost $\beta_2$ |
+|:---|:---|---:|---:|
+| normální | výška, chyba měření | $0$ | $3$ |
+| rovnoměrné | čekání na autobus v pravidelném intervalu | $0$ | $1{,}8$ |
+| Studentovo $t$ s 10 stupni volnosti | souměrné s častějšími extrémy | $0$ | $4$ |
+| beta $(2,5)$ | podíl, hodnota mezi dvěma mezemi | $0{,}60$ | $2{,}88$ |
+| gama $(k=4)$ | doba do čtvrté události | $1$ | $4{,}5$ |
+| exponenciální | doba do první události | $2$ | $9$ |
+
+Šikmost ani špičatost nezávisí na parametrech polohy a měřítka. Všechna normální rozdělení mají šikmost $0$ a špičatost $3$, všechna exponenciální $2$ a $9$, ať je střední doba čekání minuta, nebo hodina. Každé rozdělení je tak jeden bod v rovině se souřadnicemi $(\gamma_1,\beta_2)$.
+
+## Proč je dole prázdno: Pythagorova věta
+
+Zkusíme si do roviny zakreslit co nejvíc rozdělení a narazíme na hranici: pod parabolou $\beta_2=1+\gamma_1^2$ neleží žádné. Proč, ukáže geometrie. Náhodné veličiny jsou vektory: délka veličiny je odmocnina ze střední hodnoty její druhé mocniny, skalární součin dvou veličin je střední hodnota jejich součinu. Konstanta $1$ má délku $1$. Standardizovaná veličina $Z$ má také délku $1$ (rozptyl je $1$) a je ke konstantě kolmá (střední hodnota je $0$). Konstanta a $Z$ tedy tvoří dvě kolmé jednotkové osy roviny.
+
+Teď vezmeme vektor $Z^2$. Druhá mocnina jeho délky je $\operatorname{E}Z^4$, tedy špičatost. Jeho průmět na osu konstanty je skalární součin s konstantou, $\operatorname{E}Z^2=1$, průmět na osu $Z$ je skalární součin se $Z$, $\operatorname{E}Z^3=\gamma_1$, tedy šikmost. Co zbude, je ke konstantě i k $Z$ kolmé. Pythagorova věta pro tři kolmé části pak říká:
+
+$$\beta_2 = 1 + \gamma_1^2 + \text{(délka zbytku)}^2 \;\geq\; 1+\gamma_1^2.$$
+
+Rovnost nastane jen tehdy, když zbytek chybí a $Z^2$ leží v rovině konstanty a $Z$. Pak je $Z^2 = 1 + \gamma_1 Z$, což je kvadratická rovnice, a $Z$ může mít nejvýše dvě hodnoty. Na hranici proto leží právě **dvoubodová rozdělení**: vadný a nevadný kus, líc a rub, zápočet ano a ne. Například alternativní rozdělení s pravděpodobností úspěchu $\pi=0{,}2$ má šikmost $1{,}5$ a špičatost $3{,}25 = 1 + 1{,}5^2$. Každé rozdělení s hustotou leží ostře nad hranicí.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Špičatost je vždy aspoň $1$ plus druhá mocnina šikmosti. Je to Pythagorova věta pro vektor $Z^2$: jeho průměty na konstantu a na $Z$ jsou $1$ a šikmost. Hranice patří dvoubodovým rozdělením.
+:::
+
+Stejnou hranici mají i data. Pro soubory čtyř hodnot je to vidět na [sféře z-skórů](../02-popisna-statistika/dskr-09-tvar-sfera.qmd), kde celý mrak tvarů leží nad stejnou parabolou.
+
+## Mapa a její oblasti
+
+Mapu tvarů a soustavu rozdělení, která ji vyplňuje, navrhl britský statistik [Karl Pearson (1857–1936)]{.smallcaps}. V devadesátých letech 19. století zpracovával biologická měření, která nebyla souměrná, a normální rozdělení na ně nestačilo. Hledal proto rodinu hustot, ve které by se pro každou dvojici šikmosti a špičatosti našla jedna vhodná.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/pearson.jpg)
+
+**Karl Pearson**
+*1857 – 1936, Londýn*
+
+Britský statistik, spoluzakladatel časopisu Biometrika. Zavedl soustavu rozdělení podle šikmosti a špičatosti, test chí-kvadrát a korelační koeficient v dnešní podobě.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+[Pearsonův systém rozdělení]{.highlight-term} je rodina hustot, jejichž sklon logaritmu je podílem lineární a kvadratické funkce. Pro každý bod nad hranicí obsahuje právě jedno rozdělení se střední hodnotou $0$ a rozptylem $1$. Podle toho, kde bod leží, vyjdou známé rodiny:
+
+| Oblast na mapě | Pearsonův typ | Známí zástupci |
+|:---|:---|:---|
+| dolní hranice (parabola) | mimo systém | dvoubodová rozdělení |
+| pás nad hranicí | typ I | beta: podíly a hodnoty mezi dvěma mezemi |
+| svislá osa pod bodem $(0,3)$ | typ II | souměrné beta, rovnoměrné |
+| bod $(0,3)$ | | normální |
+| plná modrá čára | typ III | gama, exponenciální, chí-kvadrát |
+| úzký pás nad ní | typ VI | beta druhého druhu, $F$ rozdělení |
+| čárkovaná čára | typ V | inverzní gama |
+| zbytek nahoře | typ IV | bez běžného jména |
+| svislá osa nad bodem $(0,3)$ | typ VII | Studentovo $t$ |
+| šedé křivky | mimo systém | lognormální, Weibullovo |
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: Pearsonova rovnice
+Hustoty Pearsonova systému splňují rovnici
+$$\frac{d\ln f(x)}{dx} = -\frac{x+b_1}{b_0+b_1x+b_2x^2},$$
+kde pro standardizovanou veličinu platí $b_0=(4\beta_2-3\gamma_1^2)/A$, $b_1=\gamma_1(\beta_2+3)/A$, $b_2=(2\beta_2-3\gamma_1^2-6)/A$ a $A=10\beta_2-12\gamma_1^2-18$. Vrchol hustoty je v bodě $-b_1$. Kořeny jmenovatele jsou konce nosiče: dva kořeny dají typ I (omezený interval), jeden kořen typ III (polopřímka), žádný reálný kořen typ IV (celá přímka). Pro normální rozdělení je $b_1=b_2=0$ a rovnice dává $\ln f(x) = -x^2/2$ plus konstanta. Ukázka níže tuto rovnici řeší numericky.
+:::
+
+Následující ukázka je mapa celého systému. Bodem lze pohybovat a pod mapou se ukazuje hustota rozdělení, které k bodu patří.
+
+::: {.callout-note}
+## Jak číst ukázku
+Na mapě je šedá oblast dole nemožná, světle modrý pás je typ I (beta), plná modrá čára gama, čárkovaná typ V. Šedé křivky jsou lognormální a Weibullova rozdělení, která do Pearsonova systému nepatří. Oranžový bod přetáhněte myší nebo prstem, tlačítka ho přenesou na známá rozdělení. Pod mapou je hustota (oranžově) vedle normálního rozdělení (šedě čárkovaně) a vedle ní Pythagorova věta pro vektor $Z^2$. Zkuste jet s bodem dolů k hranici: hustota se rozpadne na dva vrcholy a blíží se dvoubodovému rozdělení. Posuvník pod tlačítky ukazuje součet $n$ nezávislých veličin s rozdělením zvoleného bodu.
+:::
+
+```{ojs}
+//| classes: rez-560
+{
+  const SX = [-2.4, 2.4], SY = [1, 10];
+  const wide = width >= 640;
+  // mapa přes celou šířku; pod ní hustota a vedle ní (na úzké obrazovce pod ní) Pythagorova věta
+  const mapW = width, mapH = wide ? 430 : 360;
+  const pyW = 190, pyH = 300;
+  const densW = wide ? width - pyW - 20 : width, densH = wide ? 330 : 220;
+  const mL = 46, mR = 14, mT = 24, mB = 38;
+  const state = {s: 0, b: 3, n: 1};
+
+  // pevné křivky mapy
+  const sGrid = d3.range(SX[0], SX[1] + 1e-9, 0.02);
+  const vCurve = sGrid.map((s) => [s, typV08(s * s)]);
+  const vTop = -(vCurve.find((p) => p[1] <= 10) || [-1.8])[0];     // kde čárkovaná čára opouští mapu nahoře (vpravo)
+  const lnLabel = lnorm08(0.45), wbEnd = weibCurve08[weibCurve08.length - 1];
+  const zoneLabels = [
+    {x: -1.6, y: 2.4, t: "nemožné"},
+    {x: -1.2, y: 3.7, t: "typ I"},
+    {x: -1.78, y: 8.9, t: "VI"},
+    {x: -0.75, y: 7.6, t: "typ IV"},
+    {x: 0.06, y: 9.5, t: "typ VII", a: "start"}
+  ];
+
+  const root = document.createElement("div");
+  const btnRow = document.createElement("div");
+  btnRow.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px";
+  // posuvník s popiskem na vlastním řádku (dlouhý popisek se v Inputs.range špatně láme)
+  const slider = Inputs.range([1, 30], {step: 1, value: 1, width: Math.min(320, width - 20)});
+  slider.addEventListener("input", () => { state.n = slider.value; render(); });
+  const sliderLabel = document.createElement("div");
+  sliderLabel.style.cssText = "font-size:15px;margin-top:4px";
+  sliderLabel.textContent = "Součet n nezávislých veličin se zvoleným rozdělením (n = 1 je jedna veličina):";
+  // tlačítko přenese bod na známé rozdělení a vrátí n na 1
+  const buttons = NAMED08.map((d) => {
+    const b = makeButton(d.name, () => { state.s = d.s; state.b = d.b; state.n = 1; slider.value = 1; render(); });
+    btnRow.append(b);
+    return b;
+  });
+  const mapBox = document.createElement("div");
+  mapBox.style.cssText = "touch-action:none;cursor:crosshair";
+  const readout = document.createElement("div");
+  readout.style.cssText = "font-size:18px;line-height:1.45;min-height:4.4em;margin:4px 0";   // místo i pro dvouřádkovou poznámku
+  const row = document.createElement("div");
+  row.style.cssText = wide ? "display:flex;gap:20px;align-items:flex-start" : "display:flex;flex-direction:column;align-items:center";
+  const densBox = document.createElement("div");
+  const pyCol = document.createElement("div");
+  pyCol.style.cssText = `width:${pyW}px`;
+  const pyBox = document.createElement("div");
+  const pyText = document.createElement("div");
+  pyText.style.cssText = "font-size:17px;line-height:1.4;min-height:2.9em;text-align:center";
+  pyCol.append(pyBox, pyText);
+  row.append(densBox, pyCol);
+  root.append(btnRow, sliderLabel, slider, mapBox, readout, row);
+
+  // aktuální bod: součet n nezávislých veličin má šikmost s/√n a přebytek špičatosti (b − 3)/n
+  const current = () => ({s: state.s / Math.sqrt(state.n), b: 3 + (state.b - 3) / state.n});
+
+  function mapPlot(cur) {
+    const trail = d3.range(1, state.n + 1).map((k) => ({x: state.s / Math.sqrt(k), y: 3 + (state.b - 3) / k}));
+    return Plot.plot({
+      width: mapW, height: mapH, style: plotStyle,
+      marginLeft: mL, marginRight: mR, marginTop: mT, marginBottom: mB,
+      x: {domain: SX, label: "šikmost γ₁ →", labelAnchor: "right", tickFormat: osa08},
+      y: {domain: SY, label: "↑ špičatost β₂", grid: true, tickFormat: osa08},
+      marks: [
+        Plot.areaY(sGrid, {x: (s) => s, y1: 1, y2: (s) => Math.min(1 + s * s, 10), fill: C.context, fillOpacity: 0.28}),
+        Plot.areaY(sGrid, {x: (s) => s, y1: (s) => Math.min(1 + s * s, 10), y2: (s) => Math.min(3 + 1.5 * s * s, 10), fill: C.primaryLight, fillOpacity: 0.55}),
+        Plot.areaY(vCurve, {x: (p) => p[0], y1: (p) => Math.min(3 + 1.5 * p[0] ** 2, 10), y2: (p) => Math.min(p[1], 10), fill: C.primaryLight, fillOpacity: 0.22}),
+        Plot.ruleX([0], {y1: 1, y2: 10, stroke: C.contextLight}),
+        Plot.line(sGrid, {x: (s) => s, y: (s) => 1 + s * s, stroke: C.context, strokeWidth: 2, clip: true}),
+        Plot.line(sGrid, {x: (s) => s, y: (s) => 3 + 1.5 * s * s, stroke: C.primary, strokeWidth: 2, clip: true}),
+        Plot.line(vCurve, {x: (p) => p[0], y: (p) => p[1], stroke: C.primary, strokeWidth: 1.5, strokeDasharray: "5,4", clip: true}),
+        Plot.text(zoneLabels.filter((d) => !d.a), {x: "x", y: "y", text: "t", textAnchor: "middle", fill: C.context, fontSize: 11}),
+        Plot.text(zoneLabels.filter((d) => d.a), {x: "x", y: "y", text: "t", textAnchor: "start", fill: C.context, fontSize: 11}),
+        Plot.text([{x: Math.sqrt(14 / 3), y: 10, t: "III"}, {x: vTop, y: 10, t: "V"}], {x: "x", y: "y", text: "t", dy: -8, fill: C.primary, fontSize: 11}),
+        // rozdělení mimo Pearsonův systém: šedé křivky
+        Plot.line(lnormCurve08, {x: (p) => p[0], y: (p) => p[1], stroke: C.context, strokeWidth: 1.3, clip: true}),
+        Plot.line(weibCurve08, {x: (p) => p[0], y: (p) => p[1], stroke: C.context, strokeWidth: 1.3, strokeDasharray: "1,2.5", clip: true}),
+        Plot.text([{x: lnLabel.s, y: lnLabel.b}], {x: "x", y: "y", text: () => "lognormální", dx: -6, textAnchor: "end", fill: C.context, fontSize: 11}),
+        Plot.text([{x: wbEnd[0], y: wbEnd[1]}], {x: "x", y: "y", text: () => "Weibullovo", dx: -6, textAnchor: "end", fill: C.context, fontSize: 11}),
+        Plot.text([{x: -1.75, y: 3.45}], {x: "x", y: "y", text: () => "dvoubodová", fill: C.context, fontSize: 11}),
+        // cesta součtu: od zvoleného rozdělení (n = 1) k aktuálnímu n
+        state.n > 1 ? Plot.line(trail, {x: "x", y: "y", stroke: C.text, strokeDasharray: "2,3", clip: true}) : null,
+        state.n > 1 ? Plot.dot([{x: state.s, y: state.b}], {x: "x", y: "y", r: 6, stroke: C.text, strokeWidth: 1.5, fill: "none"}) : null,
+        Plot.dot(NAMED08, {x: "s", y: "b", r: 3.5, fill: C.text}),
+        Plot.text(NAMED08.filter((d) => !d.left), {x: "s", y: "b", text: "name", dx: 7, textAnchor: "start", fill: C.text, fontSize: 11}),
+        Plot.text(NAMED08.filter((d) => d.left), {x: "s", y: "b", text: "name", dx: -7, textAnchor: "end", fill: C.text, fontSize: 11}),
+        Plot.dot([cur], {x: "s", y: "b", r: 7, fill: C.accent, stroke: C.bg, strokeWidth: 2})
+      ].filter(Boolean)
+    });
+  }
+
+  // Pythagorova věta: Z² = 1·(konstanta) + γ₁·Z + zbytek, tři kolmé části (šikmý průmět prostoru)
+  function pyPlot(cur) {
+    const g = cur.s, r = Math.sqrt(Math.max(0, cur.b - 1 - g * g));
+    const e2 = [0.55, 0.4];                                   // obraz osy Z (do hloubky)
+    const P1 = [1, 0], P2 = [1 + g * e2[0], g * e2[1]], P3 = [P2[0], P2[1] + r];
+    const seg = (a, b) => ({x1: a[0], y1: a[1], x2: b[0], y2: b[1]});
+    const len = Math.hypot(P2[0], P2[1]) || 1, u = [-P2[0] / len, -P2[1] / len], k = 0.16;
+    const corner = [[P2[0] + u[0] * k, P2[1] + u[1] * k], [P2[0] + u[0] * k, P2[1] + u[1] * k + k], [P2[0], P2[1] + k]];
+    return Plot.plot({
+      width: pyW, height: pyH, margin: 10, style: plotStyle,
+      x: {domain: [-0.6, 2.6], axis: null}, y: {domain: [-1.1, 4.1], axis: null},
+      marks: [
+        Plot.line([[0, 0], P2], {stroke: C.contextLight, strokeDasharray: "4,3"}),
+        r > 0.25 && Math.abs(g) > 0.05 ? Plot.line(corner, {stroke: C.context}) : null,
+        Plot.arrow([seg([0, 0], P1)], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.context, strokeWidth: 2.5}),
+        Math.abs(g) > 0.03 ? Plot.arrow([seg(P1, P2)], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.primary, strokeWidth: 2.5}) : null,
+        r > 0.03 ? Plot.arrow([seg(P2, P3)], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.primary, strokeOpacity: 0.55, strokeWidth: 2.5}) : null,
+        Plot.arrow([seg([0, 0], P3)], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.accent, strokeWidth: 3}),
+        Plot.text([{x: 0.5, y: -0.22}], {x: "x", y: "y", text: () => "1", fill: C.context, fontSize: 15}),
+        Math.abs(g) > 0.03 ? Plot.text([{x: (P1[0] + P2[0]) / 2, y: (P1[1] + P2[1]) / 2}], {x: "x", y: "y", text: () => "γ₁", dx: 12, dy: 6, fill: C.primary, fontSize: 15}) : null,
+        r > 0.3 ? Plot.text([{x: P3[0], y: (P2[1] + P3[1]) / 2}], {x: "x", y: "y", text: () => "zbytek", dx: 8, textAnchor: "start", fill: C.primary, fontSize: 13}) : null,
+        Plot.text([{x: P3[0] / 2, y: P3[1] / 2}], {x: "x", y: "y", text: () => "Z²", dx: -10, textAnchor: "end", fill: C.accent, fontSize: 17, fontWeight: "bold"})
+      ].filter(Boolean)
+    });
+  }
+
+  // zvolené rozdělení mimo Pearsonův systém (lognormální, Weibullovo): jeho skutečná hustota se kreslí modře
+  const outside = () => state.n === 1 ? NAMED08.find((d) => d.pdf && Math.abs(d.s - state.s) < 1e-9 && Math.abs(d.b - state.b) < 1e-9) : null;
+
+  function densPlot(cur) {
+    const P = pearson08(cur.s, cur.b);
+    const out = outside();
+    const XMIN = -4, XMAX = 4, YMAX = 1.2;
+    const vis = P.xs.map((x, i) => ({x, y: P.f[i]})).filter((d) => d.x >= XMIN && d.x <= XMAX);
+    const normal = d3.range(XMIN, XMAX + 1e-9, 0.05).map((x) => ({x, y: Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI)}));
+    // konce nosiče uvnitř obrázku: mimo nosič je hustota 0 (plná čára), skok se značí kolečky jako u nespojitých funkcí
+    const ends = [];
+    if (P.lo > XMIN) ends.push({x: P.lo, v: P.f[0], x1: XMIN, x2: P.lo});
+    if (P.hi < XMAX) ends.push({x: P.hi, v: P.f[P.f.length - 1], x1: P.hi, x2: XMAX});
+    const jumps = ends.filter((e) => e.v > 0.03);
+    const truePdf = out ? d3.range(XMIN, XMAX + 1e-9, 0.02).map((x) => ({x, y: out.pdf(x)})) : [];
+    return Plot.plot({
+      width: densW, height: densH, style: plotStyle, marginLeft: 46,
+      x: {domain: [XMIN, XMAX], label: "z = (x − μ)/σ →", tickFormat: osa08},
+      y: {domain: [0, YMAX], label: "↑ hustota", grid: true, tickFormat: osa08},
+      marks: [
+        Plot.areaY(vis, {x: "x", y: (d) => Math.min(d.y, YMAX), fill: C.primaryLight, fillOpacity: 0.45}),
+        Plot.line(normal, {x: "x", y: "y", stroke: C.context, strokeDasharray: "4,4"}),
+        Plot.ruleY([0], {stroke: C.context}),
+        Plot.line(vis, {x: "x", y: "y", stroke: C.accent, strokeWidth: 2.2, clip: true}),
+        Plot.ruleY(ends, {x1: "x1", x2: "x2", y: 0, stroke: C.accent, strokeWidth: 2.2}),
+        Plot.dot(jumps, {x: "x", y: () => 0, r: 4.5, fill: C.bg, stroke: C.accent, strokeWidth: 2}),
+        Plot.dot(jumps.filter((e) => e.v < YMAX), {x: "x", y: "v", r: 4.5, fill: C.accent}),
+        out ? Plot.line(truePdf, {x: "x", y: "y", stroke: C.primary, strokeWidth: 2.2, clip: true}) : null
+      ].filter(Boolean)
+    });
+  }
+
+  function render() {
+    const cur = current();
+    mapBox.replaceChildren(mapPlot(cur));
+    pyBox.replaceChildren(pyPlot(cur));
+    const r2 = Math.max(0, cur.b - 1 - cur.s * cur.s);
+    pyText.innerHTML = `β₂ = 1 + γ₁² + zbytek²<br><b style="color:${C.accent}">${cz08(cur.b)}</b> = 1 + ${cz08(cur.s * cur.s)} + ${cz08(r2)}`;
+    readout.innerHTML = `<b style="color:${C.accent}">šikmost γ₁ = ${cz08(cur.s)}, špičatost β₂ = ${cz08(cur.b)}</b><br>` +
+      `<span style="font-size:15px">${zone08(cur.s, cur.b)}${state.n > 1 ? ` · součet ${state.n} nezávislých veličin (kroužek je jedna veličina)` : ""}` +
+      `${outside() ? ` · modře skutečná hustota (${outside().name}), oranžově Pearsonův zástupce se stejnou šikmostí a špičatostí` : ""}</span>`;
+    densBox.replaceChildren(densPlot(cur));
+    buttons.forEach((b, i) => {
+      const on = Math.abs(NAMED08[i].s - state.s) < 1e-6 && Math.abs(NAMED08[i].b - state.b) < 1e-6;
+      b.style.borderColor = on ? C.text : C.contextLight;
+      b.style.fontWeight = on ? "bold" : "normal";
+    });
+  }
+
+  // tažení bodu: souřadnice ukazatele se přepočtou lineárně podle okrajů grafu
+  let drag = false;
+  const move = (e) => {
+    const svg = mapBox.querySelector("svg");
+    if (!svg) return;
+    const rc = svg.getBoundingClientRect();
+    const px = (e.clientX - rc.left) * mapW / rc.width, py = (e.clientY - rc.top) * mapH / rc.height;
+    let s = SX[0] + (px - mL) / (mapW - mL - mR) * (SX[1] - SX[0]);
+    let b = SY[1] - (py - mT) / (mapH - mT - mB) * (SY[1] - SY[0]);
+    s = Math.max(-2.35, Math.min(2.35, s));
+    if (Math.abs(s) < 0.04) s = 0;                                    // souměrná rozdělení se dají trefit
+    if (Math.abs(b - (3 + 1.5 * s * s)) < 0.08) b = 3 + 1.5 * s * s;  // přichytit na čáru gama
+    b = Math.max(1 + s * s + 0.04, Math.min(9.95, b));               // pod hranici nelze
+    state.s = s; state.b = b;
+    render();
+  };
+  mapBox.addEventListener("pointerdown", (e) => { drag = true; mapBox.setPointerCapture(e.pointerId); move(e); });
+  mapBox.addEventListener("pointermove", (e) => { if (drag) move(e); });
+  mapBox.addEventListener("pointerup", () => { drag = false; });
+  mapBox.addEventListener("pointercancel", () => { drag = false; });
+
+  render();
+  return root;
+}
+```
+
+Hustota pod mapou je Pearsonův zástupce bodu. U normálního, rovnoměrného, exponenciálního, gama, beta i Studentova rozdělení je to přesně ono rozdělení, protože všechna patří do Pearsonova systému.
+
+Vodorovná osa hustoty je standardizovaná, $z=(x-\mu)/\sigma$, aby všechna rozdělení měla střední hodnotu $0$ a směrodatnou odchylku $1$. Proto exponenciální hustota začíná v bodě $-1$, i když doba čekání záporná být nemůže. U exponenciálního rozdělení se střední hodnota rovná směrodatné odchylce, takže čas $x=0$ odpovídá $z=(0-\mu)/\mu=-1$. U součtu $n$ čekání leží začátek nosiče na $z=-\sqrt n$, čas je ale pořád nezáporný.
+
+## Jeden bod, mnoho rozdělení
+
+Mapa ale nezná celé rozdělení, jen dvě čísla. Geometricky je to průmět: rozdělení jsou vektory v prostoru funkcí, který má nekonečně mnoho rozměrů, a mapa z každého ukáže jen dvě souřadnice. Do stejného bodu se tak promítne nekonečně mnoho různých rozdělení. Pearsonův systém z nich vybírá jedno s jednoduchou hustotou.
+
+::: {.callout-warning}
+## Pozor: stejná šikmost a špičatost neznamená stejné rozdělení
+Lognormální nebo Weibullovo rozdělení, směs dvou normálních rozdělení nebo diskrétní rozdělení mohou mít stejnou šikmost a špičatost jako Pearsonův zástupce, a přesto jinou hustotu. V ukázce to uvidíte po stisku tlačítka lognormální nebo Weibullovo: skutečná hustota (modře) se od Pearsonovy (oranžově) liší hlavně u vrcholu a v chvostu. Šikmost $0$ a špičatost $3$ tedy ještě neznamenají normální rozdělení. Mapa dobře slouží k orientaci a k výběru vhodné rodiny, ne jako důkaz.
+:::
+
+## Součty míří do středu mapy
+
+Sečteme-li $n$ nezávislých veličin se stejným rozdělením, šikmost součtu se zmenší $\sqrt n$-krát a přebytek špičatosti nad trojkou $n$-krát. Šikmost součtu je tedy $\gamma_1/\sqrt n$ a špičatost $3+(\beta_2-3)/n$. Stejné to je u průměru, protože průměr je jen součet v jiných jednotkách a tvar se změnou jednotek nemění. Bod součtu se proto s rostoucím $n$ stahuje do bodu $(0,3)$, kde leží normální rozdělení. Na mapě je vidět, proč se součty a průměry blíží normálnímu rozdělení (podrobně viz kapitola o [limitních větách](../01-pravdepodobnost/prst-12-limitni-vety.qmd)).
+
+Pěkně je to vidět u exponenciálního rozdělení. Součet $k$ nezávislých exponenciálních čekání je doba do $k$-té události a má rozdělení gama. Bod součtu proto jede po plné modré čáře gama z bodu $(2,9)$ dolů k normálnímu rozdělení. V ukázce zvolte exponenciální rozdělení a posuňte $n$.
+
+::: {.callout-note .priklad}
+## Příklad: pojišťovna
+Škoda z jedné pojistky má šikmost $2$ a špičatost $9$ (jako exponenciální rozdělení). Pojišťovna sčítá škody z $25$ nezávislých pojistek. Šikmost součtu je $2/\sqrt{25}=0{,}4$ a špičatost $3+6/25=3{,}24$. Součet je mnohem blíž normálnímu rozdělení než jedna pojistka, ale ještě má znatelný chvost doprava: velké celkové škody jsou častější, než by odpovídalo normálnímu rozdělení.
+:::
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Součet nebo průměr $n$ nezávislých veličin má šikmost menší $\sqrt n$-krát a přebytek špičatosti menší $n$-krát. Bod na mapě se stahuje k normálnímu rozdělení, šikmost přitom mizí pomaleji než přebytek špičatosti.
+:::
+
+::: {.callout-note .otestujte}
+## Otestujte se
+
+```{ojs}
+import {kviz} from "../assets/kviz.js"
+```
+
+```{ojs}
+kviz([
+  {zadani: "Doba obsluhy zákazníka v kavárně má exponenciální rozdělení se střední hodnotou 3 minuty."},
+  {q: "Kde na mapě (šikmost; špičatost) toto rozdělení leží?", options: ["(0; 3)", "(2; 9)", "(3; 9)"], correct: 1, why: "Všechna exponenciální rozdělení mají šikmost 2 a špičatost 9, na střední hodnotě nezáleží."},
+  {q: "Změní se bod, když dobu obsluhy budeme měřit v sekundách?", options: ["ano, posune se doprava", "ne", "ano, posune se nahoru"], correct: 1, why: "Šikmost a špičatost se počítají ze standardizované veličiny, změna jednotek je nezmění."},
+  {q: "Kavárna sčítá doby obsluhy 4 nezávislých zákazníků. Jaká je šikmost součtu?", options: ["2", "1", "0,5"], correct: 1, why: "2/√4 = 1. Součet má rozdělení gama s k = 4 a špičatostí 3 + 6/4 = 4,5."},
+  {zadani: "Analytik pojišťovny dostal z modelu pro výši škod šikmost 1,5 a špičatost 2."},
+  {q: "Je taková dvojice možná?", options: ["ano", "ne, špičatost musí být aspoň 3,25", "ne, špičatost musí být aspoň 3"], correct: 1, why: "Špičatost je vždy aspoň 1 + šikmost² = 1 + 2,25 = 3,25. V modelu je chyba."},
+  {q: "Jaké rozdělení leží přesně na dolní hranici mapy?", options: ["rovnoměrné", "rozdělení se dvěma hodnotami, například vadný a nevadný kus", "normální"], correct: 1, why: "Rovnost nastane jen tehdy, když má veličina nejvýše dvě hodnoty."},
+  {zadani: "Body z testu jsou souměrné kolem průměru, ale velmi dobré a velmi špatné výsledky se objevují častěji než u normálního rozdělení."},
+  {q: "Kde přibližně leží rozdělení bodů?", options: ["šikmost 0, špičatost větší než 3", "šikmost 0, špičatost menší než 3", "šikmost větší než 0, špičatost 3"], correct: 0, why: "Souměrnost dává šikmost 0, těžší chvosty špičatost nad 3 (například Studentovo t)."},
+  {q: "Dvě rozdělení mají obě šikmost 0 a špičatost 3. Musí být obě normální?", options: ["ano", "ne"], correct: 1, why: "Mapa je jen průmět: do jednoho bodu se promítne nekonečně mnoho rozdělení."}
+])
+```
+:::
+
+::: {.callout-important}
+## Klíčové poznatky
+- Po odečtení střední hodnoty a vydělení směrodatnou odchylkou zbude tvar. Popisuje ho šikmost (směr delšího chvostu) a špičatost (tíha chvostů).
+- Každé rozdělení je bod na mapě šikmosti a špičatosti. Normální leží v bodě (0, 3), exponenciální v (2, 9).
+- Špičatost je vždy aspoň 1 plus druhá mocnina šikmosti. Je to Pythagorova věta pro vektor $Z^2$, hranici tvoří dvoubodová rozdělení.
+- Pearsonův systém přiřadí každému bodu jednu hustotu. Oblasti mapy odpovídají známým rodinám: beta, gama, Studentovo $t$ a další.
+- Bod neurčuje rozdělení jednoznačně: mapa je průmět nekonečněrozměrného prostoru rozdělení do roviny.
+- Součty a průměry nezávislých veličin se po mapě stahují k normálnímu rozdělení.
+:::

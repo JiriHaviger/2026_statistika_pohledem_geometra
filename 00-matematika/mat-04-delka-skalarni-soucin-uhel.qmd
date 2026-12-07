@@ -22,7 +22,7 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Délka vektoru
 
-Vektor $(3,4)$ má délku $\sqrt{3^2+4^2}=5$. Pro tři rozměry se Pythagorova věta použije dvakrát, a obecně je délka vektoru odmocnina ze součtu čtverců jeho souřadnic. Tento vzorec platí pro libovolný počet souřadnic a nazývá se [euklidovská délka]{.highlight-term}. Právě tak je v statistice směrodatná odchylka (až na dělení počtem pozorování) délkou vektoru odchylek.
+Vektor $(3,4)$ má délku $\sqrt{3^2+4^2}=5$. Pro tři rozměry se Pythagorova věta použije dvakrát, a obecně je délka vektoru odmocnina ze součtu druhých mocnin jeho souřadnic. Tento vzorec platí pro libovolný počet souřadnic a nazývá se [euklidovská délka]{.highlight-term}. Právě tak je v statistice směrodatná odchylka (až na dělení počtem pozorování) délkou vektoru odchylek.
 
 ## Skalární součin a kosinus úhlu
 
@@ -72,7 +72,7 @@ viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Délka vektoru je odmocnina ze součtu čtverců souřadnic. Skalární součin je součet součinů souřadnic a rovná se součinu délek krát kosinus úhlu. Kosinus úhlu je tedy skalární součin děleno součinem délek a leží mezi $-1$ a $1$. Vzorce platí pro libovolný počet souřadnic.
+Délka vektoru je odmocnina ze součtu druhých mocnin souřadnic. Skalární součin je součet součinů souřadnic a rovná se součinu délek krát kosinus úhlu. Kosinus úhlu je tedy skalární součin děleno součinem délek a leží mezi $-1$ a $1$. Vzorce platí pro libovolný počet souřadnic.
 :::
 
 ::: {.callout-note .priklad}
@@ -113,7 +113,7 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Délka vektoru je odmocnina ze součtu čtverců souřadnic (Pythagorova věta), v libovolném počtu rozměrů
+- Délka vektoru je odmocnina ze součtu druhých mocnin souřadnic (Pythagorova věta), v libovolném počtu rozměrů
 - Skalární součin je součet součinů souřadnic a rovná se součinu délek krát kosinus úhlu; kosinus leží mezi −1 a 1
 - Ve statistice je směrodatná odchylka délka vektoru odchylek a korelace kosinus úhlu mezi dvěma takovými vektory
 :::

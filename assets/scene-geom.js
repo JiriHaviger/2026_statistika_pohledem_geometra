@@ -50,7 +50,7 @@ export function corrDraw(K, scene, t, P) {
     rich(["σ", "_X", " = 3"], O[0] + sX * kk / 2, O[1] + 30, 18, PAL.blue, "center", P(0, 0.45, 0.6));
     rich(["σ", "_Y", " = 4"], (O[0] + Y[0]) / 2 - 36, (O[1] + Y[1]) / 2, 18, PAL.mute, "right", P(0, 0.75, 0.9));
     text("délka vektoru = směrodatná odchylka", 520, 220, 19, PAL.fg, "left", "normal", P(0, 0.6, 0.8));
-    text("rozptyl = čtverec délky", 520, 252, 19, PAL.fg, "left", "normal", P(0, 0.7, 0.9));
+    text("rozptyl = druhá mocnina délky", 520, 252, 19, PAL.fg, "left", "normal", P(0, 0.7, 0.9));
     text("nulový vektor = žádné kolísání", 520, 284, 19, PAL.mute, "left", "normal", P(0, 0.8, 0.95));
     return;
   }
@@ -124,7 +124,7 @@ export function corrDraw(K, scene, t, P) {
   {
     const a1 = P(4, 0.05, 0.2), a2 = P(4, 0.3, 0.45), a3 = P(4, 0.6, 0.75);
     rich(["R² = cos² θ"], 80, 170, 26, PAL.accent, "left", a1);
-    text("Čtverec kosinu úhlu je podíl rozptylu, který jedna veličina vysvětluje druhou.", 80, 202, 17, PAL.fg, "left", "normal", a1);
+    text("Druhá mocnina kosinu úhlu je podíl rozptylu, který jedna veličina vysvětluje druhou.", 80, 202, 17, PAL.fg, "left", "normal", a1);
     const c = [240, 330];
     arrow(c, [c[0] + 160, c[1]], PAL.blue, 5, a2);
     arrow(c, [c[0], c[1] - 160], PAL.mute, 5, a2);
@@ -144,7 +144,7 @@ export const dfScenes = [
   {title: "Průměr je kolmý průmět", cap: "Přímka stejných hodnot (1, 1, 1): nejbližší bod k y na ní je průměr, tedy bod (6, 6, 6). Spojnice je kolmá.", dur: 9},
   {title: "Odchylky leží v rovině", cap: "Vektor odchylek d = y − x̄·1 je kolmý na směr jedniček, proto leží v rovině a ta má jen n − 1 = 2 rozměry.", dur: 10},
   {title: "Pohled kolmo na rovinu", cap: "Natočíme pohled, aby rovina ležela v obrazovce. Tři osy pozorování se promítnou do tří paprsků po 120°.", dur: 10},
-  {title: "Proč se dělí n − 1", cap: "Mnoho výběrů z normálního rozdělení: průměrný čtverec délky odchylek je 2 σ², tedy (n − 1) σ², ne 3 σ².", dur: 12}
+  {title: "Proč se dělí n − 1", cap: "Mnoho výběrů z normálního rozdělení: průměrná druhá mocnina délky odchylek je 2 σ², tedy (n − 1) σ², ne 3 σ².", dur: 12}
 ];
 
 // pseudonáhodná čísla se pevným základem (stejný obrázek při každém načtení)
@@ -233,9 +233,9 @@ export function dfDraw(K, scene, t, P) {
     ctx.save(); ctx.globalAlpha = P(4, 0.5, 0.7); ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.5; ctx.beginPath();
     ctx.arc(cB[0], cB[1], Math.SQRT2 * kC, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     ctx.save(); ctx.fillStyle = PAL.fg; ctx.beginPath(); ctx.arc(cB[0], cB[1], 4, 0, 7); ctx.fill(); ctx.restore();
-    rich(["průměrný čtverec délky odchylek = " + f2(cloudMean)], 480, 140, 22, PAL.accent, "center", P(4, 0.6, 0.78));
+    rich(["průměrná druhá mocnina délky odchylek = " + f2(cloudMean)], 480, 140, 22, PAL.accent, "center", P(4, 0.6, 0.78));
     text("n − 1 = 2, nikoli n = 3: odchylky mají jen dva rozměry volnosti", 480, 176, 17, PAL.fg, "center", "normal", P(4, 0.72, 0.9));
-    text("Proto se čtverec délky dělí n − 1 a výběrový rozptyl je nevychýlený.", 480, 506, 17, PAL.mute, "center", "normal", P(4, 0.85, 1));
+    text("Proto se druhá mocnina délky dělí n − 1 a výběrový rozptyl je nevychýlený.", 480, 506, 17, PAL.mute, "center", "normal", P(4, 0.85, 1));
   }
 }
 

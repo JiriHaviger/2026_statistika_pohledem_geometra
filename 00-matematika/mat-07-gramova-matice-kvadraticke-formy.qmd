@@ -3,7 +3,7 @@ title: "Tabulka skalárních součinů: Gramova matice a elipsy"
 description: "Tabulka všech skalárních součinů a elipsy, které z ní vznikají."
 ---
 
-Máte tři vektory a chcete znát jejich délky i všechny úhly mezi nimi. Stačí vyplnit jedinou tabulku: na diagonále čtverce délek a mimo ni skalární součiny dvojic. Takové tabulce se říká Gramova matice, a když vektory nahradíme odchylkami veličin od průměru, je to přesně kovarianční matice. Stejná tabulka má druhý význam: určuje, jak se v prostoru měří vzdálenost, a odpovídajícím obrázkem je elipsa.
+Máte tři vektory a chcete znát jejich délky i všechny úhly mezi nimi. Stačí vyplnit jedinou tabulku: na diagonále druhé mocniny délek a mimo ni skalární součiny dvojic. Takové tabulce se říká Gramova matice, a když vektory nahradíme odchylkami veličin od průměru, je to přesně kovarianční matice. Stejná tabulka má druhý význam: určuje, jak se v prostoru měří vzdálenost, a odpovídajícím obrázkem je elipsa.
 
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
@@ -22,11 +22,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Tabulka délek a úhlů
 
-[Gramova matice]{.highlight-term} vektorů $\mathbf v_1,\dots,\mathbf v_k$ je čtvercová tabulka, jejíž prvek na místě $(i,j)$ je skalární součin $\mathbf v_i\cdot\mathbf v_j$. Na diagonále jsou čtverce délek, mimo ni skalární součiny, ze kterých vyjdou kosiny úhlů. Je symetrická a má jednu důležitou vlastnost: žádná lineární kombinace vektorů nemůže mít zápornou délku. To se promítne do tvaru tabulky a říká se tomu [pozitivní (semi)definitnost]{.highlight-term}. Pro odchylky veličin od průměru je kovarianční matice (po dělení počtem pozorování) Gramova matice a z ní vychází čtverce směrodatných odchylek, kovariance i korelace.
+[Gramova matice]{.highlight-term} vektorů $\mathbf v_1,\dots,\mathbf v_k$ je čtvercová tabulka, jejíž prvek na místě $(i,j)$ je skalární součin $\mathbf v_i\cdot\mathbf v_j$. Na diagonále jsou druhé mocniny délek, mimo ni skalární součiny, ze kterých vyjdou kosiny úhlů. Je symetrická a má jednu důležitou vlastnost: žádná lineární kombinace vektorů nemůže mít zápornou délku. To se promítne do tvaru tabulky a říká se tomu [pozitivní (semi)definitnost]{.highlight-term}. Pro odchylky veličin od průměru je kovarianční matice (po dělení počtem pozorování) Gramova matice a z ní vycházejí rozptyly, kovariance i korelace.
 
 ## Kvadratická forma a elipsa
 
-Matice $A$ definuje [kvadratickou formu]{.highlight-term} $q(\mathbf x)=\mathbf x^\top A\mathbf x$, číslo, které každému vektoru přiřadí „čtverec délky v nové míře“. Pro jednotkovou matici je to obyčejný čtverec délky. Množina vektorů, pro které je $q(\mathbf x)=1$, je „jednotková kružnice“ nové míry. Pro pozitivně definitní matici je to **elipsa**, pro nedefinitní matici hyperbola. Osy elipsy ukazují, které směry se při měření natahují a které zkracují.
+Matice $A$ definuje [kvadratickou formu]{.highlight-term} $q(\mathbf x)=\mathbf x^\top A\mathbf x$, číslo, které každému vektoru přiřadí „druhou mocninu délky v nové míře“. Pro jednotkovou matici je to obyčejná druhá mocnina délky. Množina vektorů, pro které je $q(\mathbf x)=1$, je „jednotková kružnice“ nové míry. Pro pozitivně definitní matici je to **elipsa**, pro nedefinitní matici hyperbola. Osy elipsy ukazují, které směry se při měření natahují a které zkracují.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -81,7 +81,7 @@ Gramova matice je tabulka skalárních součinů, kovarianční matice je Gramov
 
 ::: {.callout-note .priklad}
 ## Příklad: tři veličiny a jejich úhly
-Vektory $\mathbf a=(3;0)$, $\mathbf b=(0;4)$ a $\mathbf c=(3;4)=\mathbf a+\mathbf b$ mají čtverce délek $9$, $16$ a $25$ a skalární součiny $\mathbf a\cdot\mathbf b=0$, $\mathbf a\cdot\mathbf c=9$, $\mathbf b\cdot\mathbf c=16$. Gramova matice je
+Vektory $\mathbf a=(3;0)$, $\mathbf b=(0;4)$ a $\mathbf c=(3;4)=\mathbf a+\mathbf b$ mají druhé mocniny délek $9$, $16$ a $25$ a skalární součiny $\mathbf a\cdot\mathbf b=0$, $\mathbf a\cdot\mathbf c=9$, $\mathbf b\cdot\mathbf c=16$. Gramova matice je
 
 $$\begin{pmatrix}9&0&9\\0&16&16\\9&16&25\end{pmatrix}.$$
 
@@ -110,7 +110,7 @@ Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
 kviz([
-  {"q": "Na diagonále Gramovy matice jsou", "options": ["čtverce délek vektorů", "kosiny úhlů", "samé jedničky"], "correct": 0, "why": "Prvek (i, i) je skalární součin vektoru se sebou, tedy čtverec délky."},
+  {"q": "Na diagonále Gramovy matice jsou", "options": ["druhé mocniny délek vektorů", "kosiny úhlů", "samé jedničky"], "correct": 0, "why": "Prvek (i, i) je skalární součin vektoru se sebou, tedy druhá mocnina délky."},
   {"q": "Kovarianční matice je (po dělení n)", "options": ["Gramova matice odchylek od průměru", "inverzní matice dat", "tabulka průměrů"], "correct": 0, "why": "Skalární součin odchylek dvou veličin je kovariance, odchylek veličiny se sebou rozptyl."},
   {"q": "Pozitivně definitní matice má množinu x'Ax = 1 ve tvaru", "options": ["elipsy", "hyperboly", "přímky"], "correct": 0, "why": "Všechny směry se „natahují“, množina je uzavřená křivka: elipsa."},
   {"q": "Symetrická matice s jedničkami na diagonále a dvojkami mimo diagonálu není pozitivně definitní, protože", "options": ["pro x = (1; −1) vychází x'Ax = −2", "má jedničky na diagonále", "je symetrická"], "correct": 0, "why": "x'Ax = 1·1 + 2·2·1·(−1) + 1·1 = −2: záporná „délka“ v nové míře, matice je nedefinitní."}
@@ -120,7 +120,7 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Gramova matice je tabulka skalárních součinů: diagonála jsou čtverce délek, mimo ni vyjdou úhly; kovarianční matice je Gramova matice odchylek
-- Kvadratická forma $\mathbf x^\top A\mathbf x$ je čtverec délky v nové míře a její „jednotková kružnice“ je elipsa
+- Gramova matice je tabulka skalárních součinů: diagonála jsou druhé mocniny délek, mimo ni vyjdou úhly; kovarianční matice je Gramova matice odchylek
+- Kvadratická forma $\mathbf x^\top A\mathbf x$ je druhá mocnina délky v nové míře a její „jednotková kružnice“ je elipsa
 - Kovarianční matice je pozitivně semidefinitní: žádná kombinace veličin nemá záporný rozptyl
 :::

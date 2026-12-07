@@ -39,7 +39,7 @@ Pokud některá ukázka z tohoto pravidla vybočí, text u ní to vždy řekne.
 
 ::: {.callout-note}
 ## Ovládání ukázek
-Ukázky můžete pouštět plynule (**Plynule** / **Pauza**), nebo po krocích tlačítky **+1**, **+10** a **+100**, a vždy je lze vrátit na začátek tlačítkem **Restart**. Prvních několik kroků stojí za to sledovat pomalu, protože v nich je vidět celý princip. S rostoucím počtem pokusů se pozorování uklidňuje a blíží se teorii.
+Ukázky můžete pouštět plynule (**Plynule** / **Pauza**), nebo po krocích tlačítky **+1**, **+10** a **+100**, a vždy je lze vrátit na začátek tlačítkem **Restart**. Tlačítko s rychlostí (**1×**) přepíná tempo animací od 0,5× do 3×, volba platí pro celou knihu a prohlížeč si ji pamatuje. Prvních několik kroků stojí za to sledovat pomalu, protože v nich je vidět celý princip. S rostoucím počtem pokusů se pozorování uklidňuje a blíží se teorii.
 :::
 
 ## Jak číst bloky v textu

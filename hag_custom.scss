@@ -85,6 +85,16 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
   .sidebar-logo { max-height: 140px; width: auto; }
 }
 
+// Názvy částí knihy v postranním panelu tučně (kapitoly zůstávají normálním písmem)
+.sidebar-item-section > .sidebar-item-container > .sidebar-link .menu-text { font-weight: 700; }
+
+// Spodní navigace: prostřední odkaz na rozcestník části (vkládá ho assets/navigace.html)
+.page-navigation .nav-page-up {
+  flex: 0 0 auto;
+  text-align: center;
+  white-space: nowrap;
+}
+
 // Dlouhé vzorce se na úzké obrazovce posouvají do strany, nepřetékají mimo stránku
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 

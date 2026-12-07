@@ -28,7 +28,7 @@ Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jed
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho zjednodušení z prvních $k$ vrstev. Posuvníkem měníte $k$. Sledujte, jak se obrázek zpřesňuje: s jednou vrstvou je to jen hrubá skvrna, ale po několika vrstvách je úsměv rozeznatelný. Číslo pod obrázkem ukazuje, jaký podíl celkové „energie“ (součtu čtverců singulárních čísel) $k$ vrstev zachytí. U dat tomu odpovídá podíl rozptylu vysvětlený prvními komponentami.
+Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho zjednodušení z prvních $k$ vrstev. Posuvníkem měníte $k$. Sledujte, jak se obrázek zpřesňuje: s jednou vrstvou je to jen hrubá skvrna, ale po několika vrstvách je úsměv rozeznatelný. Číslo pod obrázkem ukazuje, jaký podíl celkové „energie“ (součtu druhých mocnin singulárních čísel) $k$ vrstev zachytí. U dat tomu odpovídá podíl rozptylu vysvětlený prvními komponentami.
 :::
 
 ```{ojs}
@@ -96,7 +96,7 @@ svd_m09 = {
   const err = Math.sqrt(d3.sum(S.slice(k), (s) => s * s));
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
   return html`<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${mk(smile_m09)}${mk(approx)}</div>
-    <div style="font-size:14px;min-height:4.4em;margin-top:6px">${k} ${k === 1 ? "vrstva" : k < 5 ? "vrstvy" : "vrstev"} zachytí <b>${cz(100 * cum, 1)} %</b> energie (součtu čtverců singulárních čísel), délka zbytku je ${cz(err, 2)}.<br>
+    <div style="font-size:14px;min-height:4.4em;margin-top:6px">${k} ${k === 1 ? "vrstva" : k < 5 ? "vrstvy" : "vrstev"} zachytí <b>${cz(100 * cum, 1)} %</b> energie (součtu druhých mocnin singulárních čísel), délka zbytku je ${cz(err, 2)}.<br>
     Singulární čísla: ${S.slice(0, 6).map((s) => cz(s, 2)).join("; ")} …</div>`;
 }
 ```
@@ -148,9 +148,9 @@ Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 ```{ojs}
 kviz([
   {"q": "První vrstva singulárního rozkladu je", "options": ["nejsilnější a zachycuje hlavní strukturu", "nejslabší", "průměr tabulky"], "correct": 0, "why": "Singulární čísla jsou seřazena sestupně a první vrstva je nejsilnější."},
-  {"q": "Singulární čísla jsou 5, 3, 1. Podíl energie první vrstvy je", "options": ["25/35 ≈ 71 %", "5/9 ≈ 56 %", "5/3 ≈ 167 %"], "correct": 0, "why": "Energie je součet čtverců: 25 + 9 + 1 = 35, první vrstva 25/35."},
+  {"q": "Singulární čísla jsou 5, 3, 1. Podíl energie první vrstvy je", "options": ["25/35 ≈ 71 %", "5/9 ≈ 56 %", "5/3 ≈ 167 %"], "correct": 0, "why": "Energie je součet druhých mocnin: 25 + 9 + 1 = 35, první vrstva 25/35."},
   {"q": "Nejlepší zjednodušení tabulky pomocí k vrstev získáme", "options": ["ponecháním prvních k vrstev", "ponecháním posledních k vrstev", "náhodným výběrem"], "correct": 0, "why": "Eckartova–Youngova věta: prvních k vrstev dává nejlepší aproximaci hodnosti k."},
-  {"q": "V PCA odpovídají singulární čísla centrovaných dat", "options": ["odmocninám rozptylů komponent (až na dělení)", "průměrům veličin", "korelacím"], "correct": 0, "why": "Čtverce singulárních čísel jsou (až na dělení) rozptyly hlavních komponent."}
+  {"q": "V PCA odpovídají singulární čísla centrovaných dat", "options": ["odmocninám rozptylů komponent (až na dělení)", "průměrům veličin", "korelacím"], "correct": 0, "why": "Druhé mocniny singulárních čísel jsou (až na dělení) rozptyly hlavních komponent."}
 ])
 ```
 :::

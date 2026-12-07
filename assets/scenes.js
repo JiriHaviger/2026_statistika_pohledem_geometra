@@ -8,6 +8,7 @@
 // P(k, a, b): plynulý náběh 0 → 1 v úseku <a, b> scény k (před scénou 0, po scéně 1).
 
 import {C} from "./jhrules.js";
+import {speedButton, speedFactor} from "./anim.js";   // společná rychlost animací v celé knize
 
 export const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const ease = (t) => t * t * (3 - 2 * t);
@@ -122,15 +123,16 @@ export function scenePlayer({scenes, draw, invalidation, hold = 2.2}) {
 
   const ctl = document.createElement("div");
   ctl.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap;";
+  const btnStyle = `font:inherit;font-size:15px;background:transparent;color:${C.text};border:1px solid ${C.contextLight};border-radius:4px;padding:6px 14px;cursor:pointer;`;
   const btn = (label) => {
     const b = document.createElement("button"); b.textContent = label; b.type = "button";
-    b.style.cssText = `font:inherit;font-size:15px;background:transparent;color:${C.text};border:1px solid ${C.contextLight};border-radius:4px;padding:6px 14px;cursor:pointer;`;
+    b.style.cssText = btnStyle;
     return b;
   };
-  const prev = btn("◀ Zpět"), play = btn("❚❚ Pauza"), next = btn("Další ▶");
+  const prev = btn("◀ Zpět"), play = btn("❚❚ Pauza"), next = btn("Další ▶"), speed = speedButton(btnStyle);
   play.style.cssText += `background:${C.primary};border-color:${C.primary};color:#fff;min-width:110px;`;
   const dots = document.createElement("span"); dots.style.cssText = "display:flex;gap:8px;margin-left:10px;";
-  ctl.append(prev, play, next, dots);
+  ctl.append(prev, play, next, speed, dots);
   root.append(cv, ctl);
 
   let scene = 0, el = 0, playing = true, userPaused = false, visible = false, dirty = true, stopped = false, last = performance.now();
@@ -172,7 +174,7 @@ export function scenePlayer({scenes, draw, invalidation, hold = 2.2}) {
     if (stopped) return;
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
     if (playing && visible) {
-      el += dt;
+      el += dt * speedFactor();   // čas scény i pauza mezi scénami (hold) běží podle zvolené rychlosti
       if (el > dur[scene] + hold) {
         if (scene < scenes.length - 1) { scene++; el = 0; upd(); }
         else { playing = false; el = dur[scene]; upd(); }

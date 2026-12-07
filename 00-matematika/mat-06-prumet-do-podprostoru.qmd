@@ -45,7 +45,7 @@ Nejbližší bod podprostoru k $\mathbf y$ je kolmý průmět $\hat{\mathbf y}=P
 
 ## Totéž v mnoha rozměrech
 
-Obrázek zůstává stejný, mění se jen počty. Měření v osmnácti rozměrech a podprostor o $k$ rozměrech: nejbližší bod podprostoru k $\mathbf y$ je opět průmět, zbytek je kolmý a Pythagorova věta rozdělí čtverec délky na čtverec předpovědi a čtverec chyby. Který podprostor se promítá, určují sloupce matice $X$: jediný sloupec jedniček je průměr, sloupec jedniček a hodnot $x$ je regresní přímka a sloupce indikátorů skupin je analýza rozptylu. Čtverci délky zbytku se říká součet čtverců reziduí a metodě, která volí nejbližší bod, metoda nejmenších čtverců.
+Obrázek zůstává stejný, mění se jen počty. Měření v osmnácti rozměrech a podprostor o $k$ rozměrech: nejbližší bod podprostoru k $\mathbf y$ je opět průmět, zbytek je kolmý a Pythagorova věta rozdělí druhou mocninu délky na druhou mocninu délky předpovědi a druhou mocninu délky chyby. Který podprostor se promítá, určují sloupce matice $X$: jediný sloupec jedniček je průměr, sloupec jedniček a hodnot $x$ je regresní přímka a sloupce indikátorů skupin je analýza rozptylu. Druhé mocnině délky zbytku se říká součet druhých mocnin reziduí (v literatuře reziduální součet čtverců) a metodě, která volí nejbližší bod, metoda nejmenších čtverců.
 
 ::: {.callout-note .priklad}
 ## Příklad: regrese jako průmět
@@ -90,7 +90,7 @@ kviz([
   {"q": "Normální rovnice vyjadřují, že zbytek je kolmý na", "options": ["každý sloupec matice X", "první sloupec matice X", "vektor y"], "correct": 0, "why": "Xᵀ e = 0 znamená nulový skalární součin zbytku s každým sloupcem."},
   {"q": "Matice X má jediný sloupec jedniček. Průmět vektoru y na něj je", "options": ["průměr v každé souřadnici", "největší hodnota", "součet hodnot"], "correct": 0, "why": "Koeficient je (1ᵀy)/(1ᵀ1) = součet děleno n, tedy průměr."},
   {"q": "Pro projekční matici P platí", "options": ["P² = P", "P² = 2P", "P² = −P"], "correct": 0, "why": "Průmět průmětu je týž bod, proto je druhé promítnutí zbytečné: P·P = P."},
-  {"q": "Čtverec délky y se rozpadne na", "options": ["čtverec délky průmětu a čtverec délky zbytku", "dvakrát čtverec průmětu", "součet délek průmětu a zbytku"], "correct": 0, "why": "Kolmé složky: Pythagorova věta, a to pro čtverce, ne pro délky."}
+  {"q": "Druhá mocnina délky y se rozpadne na", "options": ["druhou mocninu délky průmětu a druhou mocninu délky zbytku", "dvojnásobek druhé mocniny délky průmětu", "součet délek průmětu a zbytku"], "correct": 0, "why": "Kolmé složky: Pythagorova věta, a to pro druhé mocniny délek, ne pro délky."}
 ])
 ```
 :::
@@ -99,6 +99,6 @@ kviz([
 ## Klíčové poznatky
 - Sloupce matice určují podprostor (přímku, rovinu, …); nejbližší bod podprostoru k y je kolmý průmět
 - Zbytek je kolmý na všechny sloupce, z toho plynou normální rovnice $X^\top X\mathbf b=X^\top\mathbf y$ a projekční matice $P=X(X^\top X)^{-1}X^\top$
-- Čtverec délky se rozloží Pythagorovou větou na průmět a zbytek; metoda nejmenších čtverců je hledání nejbližšího bodu
+- Druhá mocnina délky se rozloží Pythagorovou větou na průmět a zbytek; metoda nejmenších čtverců je hledání nejbližšího bodu
 - Průměr, regrese a analýza rozptylu jsou průměty do různých podprostorů
 :::

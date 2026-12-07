@@ -40,13 +40,13 @@ $\mu$ a $\sigma$ jsou pevná čísla rozdělení. Průměr a směrodatná odchyl
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: proč se odchylky umocňují na druhou
-Odchylky od průměru se vzájemně ruší (jejich součet je nula), takže je nelze prostě sečíst. Zrušení by ale odstranila i absolutní hodnota. Čtverec má tři skutečné důvody:
+Odchylky od průměru se vzájemně ruší (jejich součet je nula), takže je nelze prostě sečíst. Zrušení by ale odstranila i absolutní hodnota. Druhá mocnina má tři skutečné důvody:
 
 1. **Rozptyly se sčítají.** Pro nekorelované veličiny platí $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$ (Bienayméova identita), střední absolutní odchylka nic takového nesplňuje. [Ronald Fisher (1890–1962)]{.smallcaps} právě tímto zdůvodnil zavedení pojmu *rozptyl* (variance) v práci z roku 1918: dvě nezávislé příčiny variability se směrodatnými odchylkami $\sigma_1$ a $\sigma_2$ dávají dohromady odchylku $\sqrt{\sigma_1^2+\sigma_2^2}$, a proto je žádoucí používat jako míru variability druhou mocninu směrodatné odchylky. Odchylky se tedy skládají jako odvěsny pravoúhlého trojúhelníku (Pythagorova věta).
-2. **Nejmenší čtverce.** Součet čtverců odchylek je nejmenší právě v průměru, součet absolutních hodnot v mediánu. [Adrien-Marie Legendre (1752–1833)]{.smallcaps} publikoval metodu nejmenších čtverců v roce 1805 a [Carl Friedrich Gauss (1777–1855)]{.smallcaps} ji v roce 1809 spojil s pravděpodobností a s normálním rozdělením, jehož hustota obsahuje čtverec, $e^{-(x-\mu)^2/(2\sigma^2)}$.
-3. **Počítání.** Čtverec je hladká funkce, dá se derivovat a rozkládat (rozklad součtu čtverců na části), absolutní hodnota ne. Cenou je větší citlivost na odlehlé hodnoty.
+2. **Nejmenší čtverce.** Součet druhých mocnin odchylek je nejmenší právě v průměru, součet absolutních hodnot v mediánu. [Adrien-Marie Legendre (1752–1833)]{.smallcaps} publikoval metodu nejmenších čtverců v roce 1805 a [Carl Friedrich Gauss (1777–1855)]{.smallcaps} ji v roce 1809 spojil s pravděpodobností a s normálním rozdělením, jehož hustota obsahuje druhou mocninu, $e^{-(x-\mu)^2/(2\sigma^2)}$.
+3. **Počítání.** Druhá mocnina je hladká funkce, dá se derivovat a rozkládat (rozklad součtu druhých mocnin na části), absolutní hodnota ne. Cenou je větší citlivost na odlehlé hodnoty.
 
-Rozptyl $\sigma^2$ je v „čtverečních“ jednotkách, proto se z něj bere odmocnina, tedy směrodatná odchylka $\sigma$. V odborné literatuře se průměr nazývá střední hodnota a značí $E(X)$, rozptyl $\operatorname{Var}(X)$.
+Rozptyl $\sigma^2$ je v kvadratických jednotkách, proto se z něj bere odmocnina, tedy směrodatná odchylka $\sigma$. V odborné literatuře se průměr nazývá střední hodnota a značí $\operatorname{E}X$, rozptyl $\operatorname{Var}(X)$.
 :::
 
 ## Posun a změna měřítka
@@ -162,10 +162,10 @@ Spokojenost na škále $1$ až $10$ má $\mu=6$ a $\sigma=2$. Převod na škálu
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: zápis pomocí $E$ a $\operatorname{Var}$
-V literatuře se stejný vztah píše $E(aX+b)=a\,E(X)+b$ a $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
+V literatuře se stejný vztah píše $\operatorname{E}(aX+b)=a\operatorname{E}X+b$ a $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
 :::
 
-Geometricky se u $Y=aX+b$ děje toto. Odchylky pozorování od průměru tvoří vektor (každé pozorování je jedna souřadnice) a jeho délka je směrodatná odchylka, až na dělení počtem pozorování. Posun $b$ tento vektor nemění, posune se jen počátek, od kterého se hodnoty měří. Násobek $a$ vektor natáhne $|a|$-krát a při záporném $a$ ho navíc obrátí. Proto se směrodatná odchylka, tedy délka, násobí $|a|$ a rozptyl, tedy její čtverec, násobí $a^2$.
+Geometricky se u $Y=aX+b$ děje toto. Odchylky pozorování od průměru tvoří vektor (každé pozorování je jedna souřadnice) a jeho délka je směrodatná odchylka, až na dělení počtem pozorování. Posun $b$ tento vektor nemění, posune se jen počátek, od kterého se hodnoty měří. Násobek $a$ vektor natáhne $|a|$-krát a při záporném $a$ ho navíc obrátí. Proto se směrodatná odchylka, tedy délka, násobí $|a|$ a rozptyl, tedy její druhá mocnina, násobí $a^2$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -214,7 +214,7 @@ viewof bg10 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
 
 ## Dvě veličiny: součet, rozdíl a váhy
 
-Doba cesty do práce je součet doby jízdy tramvají a metrem. Obecně jde o kombinaci $Z=aX+bY$ (značení $a$ a $b$ je tu nové: už to nejsou násobek a posun, ale váhy dvou veličin). Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U kolísání je to složitější: rozptyly se sčítají (s čtverci vah) u **nekorelovaných** veličin, tedy bez lineární souvislosti (patří mezi ně i nezávislé veličiny). Pokud mezi veličinami lineární souvislost je, přibývá ještě člen s kovariancí, který se podrobně vysvětluje v kapitole o [dvou veličinách](prst-08-dve-veliciny.qmd).
+Doba cesty do práce je součet doby jízdy tramvají a metrem. Obecně jde o kombinaci $Z=aX+bY$ (značení $a$ a $b$ je tu nové: už to nejsou násobek a posun, ale váhy dvou veličin). Průměr kombinace je vždy kombinace průměrů, ať jsou veličiny jakkoli závislé. U kolísání je to složitější: rozptyly se sčítají (s druhými mocninami vah) u **nekorelovaných** veličin, tedy bez lineární souvislosti (patří mezi ně i nezávislé veličiny). Pokud mezi veličinami lineární souvislost je, přibývá ještě člen s kovariancí, který se podrobně vysvětluje v kapitole o [dvou veličinách](prst-08-dve-veliciny.qmd).
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
