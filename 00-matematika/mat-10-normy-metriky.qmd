@@ -61,7 +61,7 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
   const dA = dist[met_m10](A), dB = dist[met_m10](B);
   const lim = 3;
   const plot = Plot.plot({
-    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480) * 0.85, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(ball, {x: "x", y: "y", stroke: C.primary, strokeWidth: 3}),

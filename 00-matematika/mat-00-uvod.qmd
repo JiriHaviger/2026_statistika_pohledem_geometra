@@ -47,7 +47,7 @@ viewof x2_m00 = Inputs.range([0, 10], {step: 0.5, value: 4, label: "2. pozorová
   const a = x1_m00, b = x2_m00;
   const seg = (x1, y1, x2, y2, stroke, w, dash) => Plot.link([{x1, y1, x2, y2}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const plot = Plot.plot({
-    width: Math.min(width - 190, 520), height: Math.min(width - 190, 520) * 0.75, style: plotStyle, marginLeft: 44, aspectRatio: 1,
+    width: Math.min(width - 190, 520), height: Math.min(width - 190, 520), style: plotStyle, marginLeft: 44, marginRight: 20, marginTop: 20, marginBottom: 44,   // stejné měřítko obou os
     x: {domain: [0, 10], grid: true, label: "1. pozorování"}, y: {domain: [0, 10], grid: true, label: "2. pozorování"},
     marks: [
       seg(0, 0, 10, 10, C.contextLight, 1.5, "5,4"),

@@ -250,7 +250,7 @@ viewof fg11 = Inputs.range([0, 360], {step: 5, value: 35, label: "natočení poh
   const P = V.map(proj), Ps = proj(S);
   const lim = 3.3;
   const plot = Plot.plot({
-    width, height: Math.min(380, Math.round(width * 0.8)), style: plotStyle, marginLeft: 10, marginRight: 10, marginTop: 10, marginBottom: 10, aspectRatio: 1,
+    width: Math.min(width, 400), height: Math.min(width, 400), style: plotStyle, marginLeft: 10, marginRight: 10, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
     x: {domain: [-lim, lim], axis: null}, y: {domain: [-lim, lim], axis: null},
     marks: [
       // čárkovaně postupné skládání: druhý vektor na konec prvního, třetí na konec druhého

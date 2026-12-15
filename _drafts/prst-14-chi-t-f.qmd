@@ -217,7 +217,7 @@ viewof phi14 = Inputs.range([0, 180], {step: 5, value: 45, label: "úhel os φ (
   const L = 4;
   const seg = (p, q, stroke, w) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w});
   const plot = Plot.plot({
-    width, height: 320, style: plotStyle, marginLeft: 44, aspectRatio: 1,
+    width: Math.min(width, 400), height: Math.min(width, 400), style: plotStyle, marginLeft: 44, marginRight: 20, marginTop: 20, marginBottom: 44,   // stejné měřítko obou os
     x: {domain: [-L, L], grid: true, label: "X₁"}, y: {domain: [-L, L], grid: true, label: "X₂"},
     marks: [
       Plot.dot(pts, {x: "x", y: "y", r: 2.5, fill: C.contextLight}),

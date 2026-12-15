@@ -50,7 +50,7 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
   const seg = (a, b, stroke, w, dash) => Plot.link([{x1: a[0], y1: a[1], x2: b[0], y2: b[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const L = 7, n2 = (v) => v[0] * v[0] + v[1] * v[1];
   const plot = Plot.plot({
-    width: Math.min(width - 270, 480), height: Math.min(width - 270, 480) * 0.85, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    width: Math.min(width - 270, 480), height: Math.min(width - 270, 480), style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 20, marginBottom: 20,   // stejné měřítko obou os
     x: {domain: [-3, 6], axis: null}, y: {domain: [-3, 6], axis: null},
     marks: [
       seg([-L * u[0], -L * u[1]], [L * u[0], L * u[1]], C.primary, 3),

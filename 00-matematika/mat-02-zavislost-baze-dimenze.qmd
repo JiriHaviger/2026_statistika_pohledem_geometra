@@ -43,7 +43,7 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi v
   const dep = Math.abs(det) < 0.05;
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const plot = Plot.plot({
-    width: Math.min(width - 240, 480), height: Math.min(width - 240, 480) * 0.75, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    width: Math.min(width - 240, 480), height: (Math.min(width - 240, 480) - 40) * 5 / 8 + 20, style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
     x: {domain: [-4, 4], axis: null}, y: {domain: [-1, 4], axis: null},
     marks: [
       dep ? seg([-4, 0], [4, 0], C.contextLight, 4) : Plot.line([u, [u[0] + v[0], u[1] + v[1]], v, [0, 0], u], {x: (d) => d[0], y: (d) => d[1], fill: C.primaryLight, fillOpacity: 0.5, stroke: C.contextLight}),

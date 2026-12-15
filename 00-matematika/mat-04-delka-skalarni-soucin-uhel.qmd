@@ -48,7 +48,7 @@ viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const arc = d3.range(0, th_m04 + 1, 2).map((d) => [0.7 * Math.cos(d * Math.PI / 180), 0.7 * Math.sin(d * Math.PI / 180)]);
   const plot = Plot.plot({
-    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480) * 0.65, style: plotStyle, marginLeft: 20, aspectRatio: 1,
+    width: Math.min(width - 250, 480), height: (Math.min(width - 250, 480) - 40) * 4.6 / 8.4 + 20, style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
     x: {domain: [-4.2, 4.2], axis: null}, y: {domain: [-0.4, 4.2], axis: null},
     marks: [
       seg([-4, 0], [4, 0], C.contextLight, 1),

@@ -135,7 +135,7 @@ Obsahuje-li podprostor vektor jedniček (u všech tří modelů ano), dá se ode
 
 $$\|\mathbf y-\bar y\mathbf 1\|^2=\|\hat{\mathbf y}-\bar y\mathbf 1\|^2+\|\mathbf y-\hat{\mathbf y}\|^2.$$
 
-Kolik rozměrů má podprostor, prozradí stopa projekční matice (součet prvků na diagonále). Je rovna hodnosti matice $A$ a je to [počet stupňů volnosti](../01-pravdepodobnost/prst-14-chi-t-f.qmd) modelu. Na zbytek zbývá $n$ minus tento počet.
+Kolik rozměrů má podprostor, prozradí stopa projekční matice (součet prvků na diagonále). Je rovna hodnosti matice $A$ a je to [počet stupňů volnosti](prst-14-chi-t-f.qmd) modelu. Na zbytek zbývá $n$ minus tento počet.
 
 | Model (sloupce $A$) | Rozměr podprostoru | Vysvětleno | Zbytek | Rozměr zbytku |
 |:---|---:|---:|---:|---:|

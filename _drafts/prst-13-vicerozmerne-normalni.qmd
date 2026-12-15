@@ -22,6 +22,10 @@ import {C, plotStyle} from "../assets/jhrules.js"
 ```{ojs}
 //| echo: false
 import {columnWidth} from "../assets/anim.js"
+import {mat} from "../assets/geomtex.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {formaScenes, formaDraw, metrikaScenes, metrikaDraw} from "../assets/scene-kovariance.js"
+import {parcialniScenes, parcialniDraw} from "../assets/scene-parcialni.js"
 ```
 
 ```{ojs}
@@ -41,26 +45,58 @@ Pro $p$ veličin $X_1,\dots,X_p$ se jejich průměry zapíší do vektoru $\bold
 
 $$\boldsymbol\Sigma=\begin{pmatrix}\sigma_X^2&\rho\sigma_X\sigma_Y\\ \rho\sigma_X\sigma_Y&\sigma_Y^2\end{pmatrix}.$$
 
-Stejná tabulka s jedničkami na diagonále, kde jsou místo kovariancí korelace, je [korelační matice]{.highlight-term}. Její užitečnost uvidíte hned u lineárních kombinací: vzorec $\operatorname{Var}(aX+bY)=a^2\sigma_X^2+b^2\sigma_Y^2+2ab\,\rho\sigma_X\sigma_Y$ se zapíše jako $(a\;b)\,\boldsymbol\Sigma\,\binom{a}{b}$ a pro libovolný počet veličin to platí stejně.
+Stejná tabulka s jedničkami na diagonále, kde jsou místo kovariancí korelace, je [korelační matice]{.highlight-term}.
 
-::: {.callout-note .zapamatuj}
-## Zapamatujte si
-Pro vektor vah $\mathbf c$ je $\operatorname{Var}(\mathbf c^\top\mathbf X)=\mathbf c^\top\boldsymbol\Sigma\,\mathbf c\ge0$. Obecněji pro matici $A$ má vektor $A\mathbf X$ střední hodnotu $A\boldsymbol\mu$ a kovarianční matici $A\boldsymbol\Sigma A^\top$. Kovarianční matice je proto vždy **nezáporně definitní**: žádná lineární kombinace nemůže mít záporný rozptyl. Nezáporná definitnost omezuje hodnoty korelací, nelze je zvolit libovolně.
-:::
+## Matice, která se dá vidět: stín a mísa
 
-## Dvourozměrné normální rozdělení
-
-Pro dvě veličiny je [vícerozměrné normální rozdělení]{.highlight-term} $N(\boldsymbol\mu,\boldsymbol\Sigma)$ určeno vektorem průměrů a kovarianční maticí. Body se stejnou hustotou leží na **elipsách** se středem v průměru. Hustota klesá s [Mahalanobisovou vzdáleností]{.highlight-term} od středu, tedy vzdáleností, která bere v úvahu rozptyly i souvislost veličin (přesný vzorec je v rozbalovacím bloku níže). Směr hlavní osy elipsy ukazuje směr největší variability.
+Čtyři čísla v tabulce toho na pohled moc neříkají. Nakreslíme je proto jako elipsu, která shrnuje tvar mraku bodů. Elipsa umí odpovědět i na otázku, na kterou tabulka přímo neodpovídá: jaký je rozptyl **v libovolném směru**, tedy rozptyl vážené kombinace obou veličin? Směr zapíšeme jednotkovým vektorem vah $\mathbf c$ a rozptyl v tomto směru je $\mathbf c^\top\boldsymbol\Sigma\,\mathbf c$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Body jsou simulované dvojice $(X,Y)$, tmavší elipsa obsahuje body do vzdálenosti $1$ a světlejší do vzdálenosti $2$ (Mahalanobisovy). Oranžová úsečka je hlavní osa, směr největšího rozptylu. Přepínač **Pohled** ukáže stejná data ve „vybělených“ souřadnicích, ve kterých jsou elipsy kruhy. Zkuste $\rho=0$ a stejné směrodatné odchylky: elipsy jsou kruhy už v původních souřadnicích. Zvyšujte $\rho$: elipsy se protáhnou a natočí. Změňte jen jednu směrodatnou odchylku: elipsa se natáhne podél osy, ale při $\rho=0$ zůstává rovnoběžná s osami.
+Modrá elipsa patří ke kovarianční matici s rozptyly $5$ a $2$ a kovariancí $2$. Oranžově je vždy to, co se měří: nejdřív stín elipsy, potom výška mísy. Sledujte, jak se stín při otáčení prodlužuje a zkracuje a že jeho nejdelší a nejkratší poloha jsou na sebe kolmé.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: formaScenes, draw: formaDraw, invalidation})
+```
+
+Předpis, který každému směru přiřadí číslo $\mathbf c^\top\boldsymbol\Sigma\,\mathbf c$, je **kvadratická forma** a jejím obrázkem je mísa (obecně o nich mluví kapitola o [Gramově matici a elipsách](../00-matematika/mat-07-gramova-matice-kvadraticke-formy.qmd)). Že je matice symetrická, je v obrázku vidět také: nejvyšší a nejnižší směr mísy svírají pravý úhel. Jsou to hlavní osy elipsy, tedy [vlastní vektory](../00-matematika/mat-08-vlastni-vektory.qmd) matice, a výšky nad nimi jsou její vlastní čísla.
+
+::: {.callout-note .zapamatuj}
+## Zapamatujte si
+Rozptyl ve směru $\mathbf c$ je $\mathbf c^\top\boldsymbol\Sigma\,\mathbf c$: druhá mocnina poloviny stínu elipsy a zároveň výška mísy. Mísa nikdy neklesne pod podlahu, protože rozptyl nemůže být záporný. Proto je každá kovarianční matice **nezáporně definitní** a korelace více veličin nelze zvolit libovolně.
+:::
+
+## Kovarianční matice jako měřítko vzdálenosti
+
+Dva lidé se od průměru liší stejně, jeden ale zapadá do mraku ostatních a druhý je výjimka. Třeba proto, že je vysoký a lehký zároveň. Obyčejná vzdálenost od středu tento rozdíl nevidí, protože nezná tvar mraku. Stačí ale obrázek otočit a přeškálovat tak, aby z elipsy byla kružnice, a potom měřit obyčejným pravítkem.
+
+::: {.callout-note}
+## Jak číst ukázku
+Bod $A$ leží podél mraku, oranžový bod $B$ napříč. Vlevo je kovarianční matice právě zobrazených souřadnic: sledujte, jak po otočení zmizí kovariance a po sjednocení měřítka zůstanou na diagonále jedničky. Poslední scéna se vrací k původním souřadnicím a ukazuje, jak ze vzdálenosti vznikne hustota.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: metrikaScenes, draw: metrikaDraw, invalidation})
+```
+
+Vzdálenost naměřená po těchto dvou krocích je **Mahalanobisova vzdálenost**; s ostatními způsoby měření ji porovnává kapitola o [normách a metrikách](../00-matematika/mat-10-normy-metriky.qmd). Postup je obdoba z-skóru pro více veličin najednou: u jedné veličiny dělíme směrodatnou odchylkou, tady se navíc musí odstranit souvislost. Proto budeme mluvit o **standardizovaných souřadnicích**. Ve zpracování signálů a strojovém učení se tomu říká bělení (anglicky *whitening*), podle bílého šumu.
+
+## Dvourozměrné normální rozdělení
+
+Pro dvě veličiny je [vícerozměrné normální rozdělení]{.highlight-term} $N(\boldsymbol\mu,\boldsymbol\Sigma)$ určeno vektorem průměrů a kovarianční maticí. Hustota je kopec, který klesá s Mahalanobisovou vzdáleností od středu, takže body se stejnou hustotou leží na **elipsách** (přesný vzorec je v rozbalovacím bloku pod ukázkou). Vyzkoušejte si, jak tvar mraku závisí na obou směrodatných odchylkách a na korelaci.
+
+::: {.callout-note}
+## Jak číst ukázku
+Body jsou simulované dvojice $(X,Y)$, tmavší elipsa obsahuje body do vzdálenosti $1$ a světlejší do vzdálenosti $2$ (Mahalanobisovy). Oranžová úsečka je hlavní osa, směr největšího rozptylu. Přepínač **Pohled** ukáže stejná data ve standardizovaných souřadnicích, ve kterých jsou z elips kružnice. Zkuste $\rho=0$ a stejné směrodatné odchylky: kružnice uvidíte už v původních souřadnicích. Zvyšujte $\rho$: elipsy se protáhnou a natočí. Změňte jen jednu směrodatnou odchylku: elipsa se natáhne podél osy, ale při $\rho=0$ zůstává rovnoběžná s osami.
 :::
 
 ```{ojs}
 //| echo: false
 //| classes: rez-slider-3 cols-2
-viewof pohled13 = Inputs.radio(["původní data", "vybělená data"], {label: "Pohled", value: "původní data"})
+viewof pohled13 = Inputs.radio(["původní souřadnice", "standardizované souřadnice"], {label: "Pohled", value: "původní souřadnice"})
 viewof sx13 = Inputs.range([0.5, 3], {step: 0.1, value: 1.5, label: html`σ<sub>X</sub>`})
 viewof sy13 = Inputs.range([0.5, 3], {step: 0.1, value: 1, label: html`σ<sub>Y</sub>`})
 viewof r13 = Inputs.range([-0.95, 0.95], {step: 0.05, value: 0.6, label: "ρ (korelace)"})
@@ -82,8 +118,8 @@ z13 = {
   const sx = sx13, sy = sy13, rho = r13;
   const c = Math.sqrt(1 - rho * rho);
   // Choleského rozklad: L = [[σx, 0], [ρσy, σy√(1−ρ²)]]
-  // pohled „vybělená data“: souřadnice, ve kterých jsou veličiny nekorelované a mají jednotkový rozptyl; elipsy jsou kruhy
-  const white = pohled13 === "vybělená data";
+  // pohled „standardizované souřadnice“: souřadnice, ve kterých jsou veličiny nekorelované a mají jednotkový rozptyl; elipsy jsou kruhy
+  const white = pohled13 === "standardizované souřadnice";
   const pts = z13.map(([a, b]) => white ? {x: a, y: b} : {x: sx * a, y: sy * (rho * a + c * b)});
   const ell = (d) => d3.range(0, 361, 3).map((t) => {
     const u = d * Math.cos(t * Math.PI / 180), v = d * Math.sin(t * Math.PI / 180);
@@ -97,10 +133,10 @@ z13 = {
   const ax = [{x: -3.6 * Math.sqrt(l1) * Math.cos(ang), y: -3.6 * Math.sqrt(l1) * Math.sin(ang)}, {x: 3.6 * Math.sqrt(l1) * Math.cos(ang), y: 3.6 * Math.sqrt(l1) * Math.sin(ang)}];
   // podíl simulovaných bodů uvnitř elipsy vzdálenosti 2: očekáváno 1 − e^(−2) = 86,5 %
   const inside = z13.filter(([p, q]) => p * p + q * q <= 4).length / z13.length;
-  const lim = white ? 4 : 9;
+  const lim = white ? 4 : 7;
   const plot = Plot.plot({
-    width, height: 360, style: plotStyle, marginLeft: 44, aspectRatio: 1,
-    x: {domain: [-lim, lim], grid: true, label: white ? "vybělená souřadnice 1" : "X"}, y: {domain: [-lim, lim], grid: true, label: white ? "vybělená souřadnice 2" : "Y"},
+    width: Math.min(width, 460), height: Math.min(width, 460), style: plotStyle, marginLeft: 44, marginRight: 20, marginTop: 20, marginBottom: 44,   // stejné měřítko obou os
+    x: {domain: [-lim, lim], grid: true, label: white ? "standardizovaná souřadnice 1" : "X"}, y: {domain: [-lim, lim], grid: true, label: white ? "standardizovaná souřadnice 2" : "Y"},
     marks: [
       Plot.dot(pts, {x: "x", y: "y", r: 2.5, fill: C.contextLight}),
       Plot.line(ell(1), {x: "x", y: "y", stroke: C.primary, strokeWidth: 2.5}),
@@ -110,12 +146,17 @@ z13 = {
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`${plot}<div style="font-size:14px;min-height:6.6em">
-    Σ = [[${cz13(a)}; ${cz13(k)}], [${cz13(k)}; ${cz13(b)}]], det Σ = ${cz13(a * b - k * k)}.<br>
+  return html`${plot}<div style="font-size:14px;min-height:7.6em">
+    Σ = ${mat([[a, k], [k, b]], 2)}<br>
     Vlastní čísla (rozptyly ve směru hlavních os): <b>${cz13(l1)}</b> a <b>${cz13(l2)}</b>, jejich součet ${cz13(tr)} = σ<sub>X</sub>² + σ<sub>Y</sub>².<br>
     Do vzdálenosti 2 leží ${cz13(100 * inside, 1)} % simulovaných bodů (teoreticky 86,5 %).</div>`;
 }
 ```
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: vzorec hustoty
+Hustota je $f(\mathbf x)=\dfrac{1}{2\pi\sqrt{\det\boldsymbol\Sigma}}\exp\bigl(-\tfrac12 d^2\bigr)$, kde $d^2=(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)$ je druhá mocnina Mahalanobisovy vzdálenosti.
+:::
 
 Podívejme se na některé vlastnosti tohoto rozdělení, které z něj dělají tak pohodlný model.
 
@@ -146,20 +187,25 @@ Britský vědec. Při studiu výšek rodičů a dětí v roce 1886 zjistil, že 
 <small>Portrét: Wikimedia Commons, volné dílo</small>
 :::
 
-## Geometricky: kovarianční matice jako měřítko
-
-Kovarianční matice má i geometrický význam: určuje, jak se v prostoru veličin **měří vzdálenost**. Veličina s velkým rozptylem se „natahuje“, takže stejný rozdíl hodnot v ní znamená menší vzdálenost, a souvislost veličin zkosí osy. Mahalanobisova vzdálenost je obyčejná (euklidovská) vzdálenost v souřadnicích, ve kterých se rozptyly srovnají na jedničku a souvislost zmizí. Těmto souřadnicím se říká vybělené. V ukázce je vidět, že v nich jsou elipsy kruhy. Vlastní vektory kovarianční matice jsou směry hlavních os elipsy a vlastní čísla jsou druhé mocniny délek těchto os. Z geometrického pohledu je normální rozdělení nejpřirozenější: má stejnou hustotu na kružnicích v prostoru, kde se měří touto vzdáleností.
-
-::: {.callout-note collapse="true"}
-## Pro zájemce: vzorec hustoty
-Hustota je $f(\mathbf x)=\dfrac{1}{2\pi\sqrt{\det\boldsymbol\Sigma}}\exp\bigl(-\tfrac12 d^2\bigr)$, kde $d^2=(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)$ je druhá mocnina Mahalanobisovy vzdálenosti.
-:::
-
 ## Parciální korelace: vliv třetí veličiny
 
-Korelace mezi dvěma veličinami může vzniknout jen proto, že obě souvisejí s třetí. Počet prodaných zmrzlin $X$ koreluje s počtem utonulých $Y$, ale ne proto, že by zmrzlina topila: obě rostou s teplotou $Z$. Odstranit vliv $Z$ umožňuje [parciální korelace]{.highlight-term} $\rho_{XY\cdot Z}$: korelace $X$ a $Y$ po odečtení lineárního vlivu $Z$ z obou. Geometricky se $X$ i $Y$ promítnou kolmo na směr $Z$ a parciální korelace je kosinus úhlu mezi zbytky, tedy mezi složkami, které na $Z$ nezávisejí. Pro společně normální veličiny je to korelace podmíněného rozdělení $(X,Y)$ za podmínky $Z=z$ a spočítá se z obyčejných korelací:
+Korelace mezi dvěma veličinami může vzniknout jen proto, že obě souvisejí s třetí. Počet prodaných zmrzlin $X$ koreluje s počtem utonulých $Y$, ale ne proto, že by zmrzlina topila: obě rostou s teplotou $Z$. Co z jejich souvislosti zbude, když vliv teploty odečteme? Veličiny nakreslíme jako vektory, jejichž kosinus úhlu je korelace. Odečíst vliv $Z$ pak znamená podívat se na ně přesně ve směru $Z$.
 
-$$\rho_{XY\cdot Z}=\frac{\rho_{XY}-\rho_{XZ}\,\rho_{YZ}}{\sqrt{(1-\rho_{XZ}^2)(1-\rho_{YZ}^2)}}.$$
+::: {.callout-note}
+## Jak číst ukázku
+Modré vektory jsou veličiny $X$ a $Y$, oranžové jsou jejich stíny na rovinu kolmou k $Z$. Porovnávejte dva úhly: mezi modrými vektory (obyčejná korelace) a mezi oranžovými stíny (korelace po odečtení vlivu $Z$). Ve třetí scéně stíny svírají pravý úhel, i když vektory ne. V poslední je to naopak.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: parcialniScenes, draw: parcialniDraw, invalidation})
+```
+
+Kosinus úhlu mezi stíny je [parciální korelace]{.highlight-term} $\rho_{XY\cdot Z}$. Její vzorec jen čte obrázek: v čitateli je skalární součin stínů, ve jmenovateli jejich délky.
+
+$$\rho_{XY\cdot Z}=\frac{\rho_{XY}-\rho_{XZ}\,\rho_{YZ}}{\sqrt{1-\rho_{XZ}^2}\,\sqrt{1-\rho_{YZ}^2}}$$
+
+Pro společně normální veličiny je to zároveň korelace $X$ a $Y$ mezi případy se stejnou hodnotou $Z$, tedy ve dnech se stejnou teplotou. Vyzkoušejte si další trojice korelací:
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -263,7 +309,8 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Kovarianční matice shrnuje všechny rozptyly a kovariance; je symetrická a nezáporně definitní. Určuje, jak se měří vzdálenost: Mahalanobisova vzdálenost je obyčejná vzdálenost po vybělení
+- Kovarianční matice shrnuje všechny rozptyly a kovariance; je symetrická a nezáporně definitní. Jejím obrázkem je elipsa: polovina stínu elipsy v daném směru je směrodatná odchylka v tomto směru
+- Kovarianční matice určuje, jak se měří vzdálenost: Mahalanobisova vzdálenost je obyčejná vzdálenost po otočení do hlavních os a sjednocení měřítka
 - Společně normální veličiny mají elipsy stejné hustoty, normální okrajová i podmíněná rozdělení a lineární regresní funkci; nekorelované jsou nezávislé
 - Parciální korelace odstraňuje lineární vliv třetí veličiny (geometricky kosinus úhlu mezi zbytky po kolmém průmětu); korelace sama neurčí příčinu
 - Vlastní čísla kovarianční matice jsou rozptyly ve směru hlavních os

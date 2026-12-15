@@ -157,6 +157,18 @@ Britský matematik, zakladatel matematické statistiky. V roce 1900 navrhl stati
 Stejné procentní rozdíly při dvojnásobném souboru dají dvojnásobné $\chi^2$: při $n=400$ a stejných podílech vychází $\chi^2\doteq 73{,}9$. Proto se síla souvislosti u tabulek různé velikosti porovnává pomocí $V$, které zůstává $0{,}43$.
 :::
 
+Číslo $V$ se podle svého autora nazývá [Cramérovo $V$]{.highlight-term}. Zavedl ho švédský matematik [Harald Cramér (1893–1985)]{.smallcaps} v učebnici z roku 1946: $\chi^2$ vydělil největší hodnotou, jaké může v tabulce dané velikosti dosáhnout, a výsledek odmocnil. Proto $V$ leží vždy mezi nulou a jedničkou.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/cramer.jpg)
+
+**Harald Cramér**  
+*1893 – 1985, Stockholm*
+
+Švédský matematik, statistik a pojistný matematik. Jeho učebnice *Mathematical Methods of Statistics* (1946) spojila statistickou praxi s přesnou teorií pravděpodobnosti.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: geometrie chí-kvadrátu
 Čísla $\frac{O-E}{\sqrt{E}}$ všech políček tvoří vektor a $\chi^2$ je druhá mocnina jeho délky, každé políčko přispívá druhou mocninou jedné souřadnice (Pythagorova věta). Nulový vektor znamená přesnou nezávislost. Kdy je $\chi^2$ už příliš velké na náhodné kolísání vzorku, posuzuje statistický test; ten se v této části nepočítá.

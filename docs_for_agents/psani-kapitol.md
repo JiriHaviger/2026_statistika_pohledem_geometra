@@ -1,7 +1,19 @@
-# Psaní a úprava kapitol: forma, osobnosti, kvíz, příklady
+# Psaní kapitol: od obrázku k textu
 
-Platí pro všechny nové i upravované kapitoly. Barvy bloků, nadpisy a kvíz jsou technicky popsané v `bloky-a-tmavy-rezim.md`,
-animace v `animace-konvence.md`. Tady je to, co spojuje kapitolu do jednoho stylu. Nemusí se to znovu ladit.
+Platí pro všechny nové i upravované kapitoly. Hlavní zásada **„Nejdřív obrázek, potom text a vzorec“** je v `CLAUDE.md` (co a proč),
+tady je, **jak** ji provést. Barvy bloků, nadpisy a kvíz jsou technicky popsané v `bloky-a-tmavy-rezim.md`, animace v `animace-konvence.md`.
+
+## Postup: jak kapitola vzniká
+
+1. **Hlavní myšlenky.** Vypsat dvě až čtyři věty, které si má čtenář odnést.
+2. **Obrázek ke každé z nich.** Co je na něm nakreslené, co se pohne a které číslo se při tom změní. Pomůže slovník níže (sloupec „Jak to nakreslit“).
+   Myšlenka, ke které obrázek nejde vymyslet, patří do „Pro zájemce“, nebo je třeba ji říct jinak.
+3. **Jeden číselný příklad** s hezkými čísly (například matice s vlastními čísly 6 a 1), který projde všemi obrázky, vzorci i textem.
+4. **Vzorec.** Zapsat až potom a přiřadit každému jeho členu, co je to v obrázku.
+5. **Text.** Doplnit jen to, co obrázek neřekne: otázku na začátku, důvod, proč se na obrázek dívat, jednu větu shrnutí a meze platnosti.
+6. **Kontrola.** Projít jen obrázky, titulky scén a popisky: dává hlavní myšlenka smysl i bez textu? Potom škrtnout odstavce, které obrázek jen opakují.
+
+U starší kapitoly, která je psaná textem, se postupuje stejně: najít odstavce „Geometricky…“ a nahradit je obrázkem. Neopisovat je jinými slovy.
 
 ## Cílová skupina a příklady
 
@@ -24,11 +36,12 @@ animace v `animace-konvence.md`. Tady je to, co spojuje kapitolu do jednoho styl
 
 ## Stavba kapitoly
 
-1. Úvodní odstavec s konkrétní otázkou, potom sekce `##`.
+1. Úvodní odstavec s konkrétní otázkou, potom sekce `##`. Texty vykají.
+   Sekce má obvykle pořadí **krátký důvod → Jak číst ukázku → obrázek nebo animace → věta shrnutí → vzorec nebo Zapamatujte si**.
 2. Po každém nadpisu **text**, nikdy hned callout, kód ani tabulka. Úroveň `###` se nepoužívá.
 3. Pojem při definici `[pojem]{.highlight-term}`, jeden definiční výskyt v knize.
 4. Důležité pravidlo nebo vzorec: callout **Zapamatujte si**. Častý omyl: **Pozor**. Konkrétní čísla: **Příklad**. Omezení: **Upozornění**.
-5. Ukázky (OJS): před nimi callout **Jak číst ukázku** (Poznámka), viz pravidla níže.
+5. Animace po scénách (výklad) stojí před posuvníkovou ukázkou (hraní). Před každou je callout **Jak číst ukázku** (Poznámka), viz pravidla níže.
 6. Příklad s více částmi: nejdřív úvodní příklady, potom tabulka pojmů, potom pojmy použité na těch příkladech, teprve pod tím další příklady (rozbalovací).
 7. Na konci: **Otestujte se**, potom **Klíčové poznatky** (callout-important), případně Reference. Bez nadpisu `## Shrnutí`.
 
@@ -96,6 +109,19 @@ Dvě až tři věty o tom, čím se proslavil.
 - Pro obecnou souvislost se používá **souvislost** (bez dalšího přívlastku). Míra souvislosti kategorií je $\chi^2$ a Cramérovo $V$, čísel korelace.
 - Test nezávislosti (kategorie, $\chi^2$) a test korelace ($\rho=0$) se v této části knihy nepočítají. Patří do inferenční statistiky.
 
+## Prostor proměnných a prostor pozorování
+
+Prostor se jmenuje **podle os** (mezinárodní zvyklost). Zavedeno v `mat-01`, v celé knize používat jen tyto dva názvy:
+
+| Název | Osy | Co se kreslí | Datová matice | K čemu |
+|:---|:---|:---|:---|:---|
+| **prostor proměnných** (*variable space*) | proměnné | pozorování jako **body** | řádky | bodový graf, elipsy, odlehlé hodnoty, hlavní komponenty, shluky |
+| **prostor pozorování** (*observation space*, *subject space*) | pozorování | proměnné jako **vektory** | sloupce | délka, úhel, průmět, regrese, rozklad rozptylu, stupně volnosti |
+
+- Nepoužívat „prostor případů“, „prostor testů“, „prostor studentů“ ani „prostor objektů“. Řádek datové matice je **pozorování**, sloupec **proměnná**.
+- U obrázku s daty uvést, ve kterém prostoru jsme. Když kapitola mezi prostory přechází, říct to větou (elipsa je v prostoru proměnných, úhel mezi veličinami v prostoru pozorování).
+- U náhodných veličin (bez dat) se mluví o prostoru náhodných veličin; je to obdoba prostoru pozorování.
+
 ## Značení střední hodnoty: číslo $\mu$, operátor $\operatorname{E}$
 
 - **Číslo** (střední hodnota veličiny) je vždy $\mu$, podle potřeby s indexem: $\mu_X$, $\mu_{X+Y}=\mu_X+\mu_Y$, $\mu_{aX+b}=a\mu_X+b$, $\mu_{\bar X}=\mu$.
@@ -108,51 +134,59 @@ Dvě až tři věty o tom, čím se proslavil.
 - U dat je průměr $\bar x$ (výběrový), $\operatorname{E}$ a $\mu$ patří k rozdělení. Očekávané četnosti $E_{ij}$ v tabulce chí-kvadrát jsou jiný symbol a zůstávají kurzívou.
 - Kvízy jsou prostý text, tam se píše „E(Y | X = x)“ nebo slovy.
 
-## Geometrický pohled a úspora vzorců
+## Slovník: statistika, geometrie, jak to nakreslit
 
-Kniha se nazývá „pohledem geometra“. Není to jen název: v každé kapitole má být aspoň odstavec, který ukáže, že se téma dá **vidět** jako délky, úhly, průměty nebo vzdálenosti.
-Neobracíme tím látku, jen k obvyklému výkladu přidáváme druhou, vizuální vrstvu. Vzorové kapitoly: `01-pravdepodobnost/prst-10a-geometrie-nahodnych-velicin.qmd`
-(vektory, úhly, průměty) a `01-pravdepodobnost/prst-16a-vzdalenost-rozdeleni.qmd` (funkce jako vektory, metriky).
+Překlad používat jednotně. Prostřední sloupec sám o sobě **nestačí**, v kapitole má být vidět to, co je v posledním.
 
-**Slovník překladu (používat jednotně):**
+| Statistika | Geometrie | Jak to nakreslit |
+|:---|:---|:---|
+| veličina nebo proměnná po odečtení průměru | vektor | vektor v prostoru pozorování, vedle něj jeho čísla |
+| střední hodnota $\mu$, průměr $\bar x$ | souřadnice kolmého průmětu na vektor jedniček: $\bar x=\mathbf 1^+\mathbf x$ | kolmice z bodu dat na přímku jedniček, pata zvýrazněná |
+| odečtení průměru (centrování) | zbytek po průmětu na jedničky, matice $I-\tfrac1n\mathbf 1\mathbf 1^\top$ | úsečka od paty k bodu dat, složky jsou odchylky |
+| průměr, regrese, ANOVA | jeden vzorec $A^+\mathbf y$ pro různé matice $A$ | tentýž vektor $\mathbf y$ a jeho průmět na přímku nebo do roviny |
+| směrodatná odchylka | délka vektoru; v daném směru polovina stínu elipsy | délka úsečky, otáčející se stín elipsy |
+| rozptyl | druhá mocnina délky; kvadratická forma $\mathbf c^\top\boldsymbol\Sigma\mathbf c$ | výška mísy nad směrem $\mathbf c$ |
+| kovariance | skalární součin | stín jednoho vektoru na druhý krát délka druhého |
+| korelace | kosinus úhlu | dva vektory a oblouk úhlu, vedle bodový graf |
+| nekorelované veličiny | kolmé vektory | značka pravého úhlu |
+| rozptyl součtu | Pythagorova nebo kosinová věta | trojúhelník ze dvou vektorů a jejich součtu |
+| regrese, podmíněný průměr $\operatorname{E}(Y\mid X)$ | kolmý průmět do podprostoru funkcí $X$ | kolmice z konce $\mathbf y$ do roviny |
+| $R^2$, rozklad rozptylu (ANOVA) | druhá mocnina kosinu, Pythagorova věta | pravoúhlý trojúhelník: celek, vysvětlená část, zbytek |
+| stupně volnosti | počet rozměrů podprostoru | přímka, rovina, prostor, ve kterém se vektor smí pohybovat |
+| $\chi^2$, $t$, $F$ | druhá mocnina délky, poměr délek, poměr druhých mocnin délek | vektor náhodné délky, úhel vektoru k podprostoru |
+| kovarianční matice | elipsa, kvadratická forma a metrika | elipsa kolem mraku bodů; otočení do hlavních os a sjednocení měřítka |
+| Mahalanobisova vzdálenost | obyčejná vzdálenost ve standardizovaných souřadnicích | dva stejně vzdálené body, elipsa se změní na kružnici |
+| vlastní vektory a čísla $\boldsymbol\Sigma$ | hlavní osy, rozptyly v jejich směru | osy elipsy, nejvyšší a nejnižší místo okraje mísy |
+| parciální korelace | kosinus úhlu mezi zbytky po průmětu na třetí veličinu | stíny dvou vektorů na rovinu kolmou k třetímu, pohled shora |
+| nejmenší čtverce, maximální věrohodnost u normálních dat | nejkratší vzdálenost, kolmý průmět | posouvání bodu po přímce, délka zbytku se mění |
+| hustoty, pravděpodobnostní funkce | vektory v prostoru funkcí, různé vzdálenosti | dvě křivky a plocha mezi nimi, bod v trojúhelníku rozdělení |
+| Fisherova informace | metrika na prostoru parametrů | stejný krok parametru, různě velký posun křivky |
 
-| Statistika | Geometrie |
+Vzorové kapitoly a animace:
+
+| Kde | Co je vidět |
 |:---|:---|
-| náhodná veličina po odečtení průměru, odchylky pozorování od průměru | vektor |
-| střední hodnota $\mu$, průměr $\bar x$ | souřadnice kolmého průmětu na vektor jedniček (konstantu): $\bar x=\mathbf 1^+\mathbf x$ |
-| odečtení průměru (centrování) | zbytek po průmětu na jedničky, centrovací matice $I-\tfrac1n\mathbf 1\mathbf 1^\top$ |
-| průměr, regrese, ANOVA | jeden vzorec $A^+\mathbf y$ pro různé matice $A$ (jedničky; jedničky a $x$; indikátory skupin) |
-| směrodatná odchylka | délka vektoru |
-| rozptyl | druhá mocnina délky |
-| kovariance | skalární součin |
-| korelace | kosinus úhlu |
-| nekorelované veličiny | kolmé vektory |
-| rozptyl součtu | Pythagorova věta (nekorelované) nebo kosinová věta (korelované) |
-| regrese, podmíněný průměr $\operatorname{E}(Y\mid X)$ | kolmý průmět do podprostoru funkcí $X$ |
-| $R^2$, rozklad rozptylu (ANOVA) | druhá mocnina kosinu, Pythagorova věta pro dvě kolmé složky |
-| stupně volnosti | počet rozměrů podprostoru |
-| $\chi^2$, $t$, $F$ | druhá mocnina délky, poměr délek, poměr druhých mocnin délek |
-| kovarianční matice | metrika: Mahalanobisova vzdálenost je obyčejná po vybělení |
-| parciální korelace | kosinus úhlu mezi zbytky po průmětu na třetí veličinu |
-| nejmenší čtverce, maximální věrohodnost u normálních dat | nejkratší vzdálenost, kolmý průmět |
-| hustoty, pravděpodobnostní funkce | vektory v prostoru funkcí; vzdálenosti: celková variace, Kolmogorov, Hellinger, $L^2$, Wasserstein |
-| Fisherova informace | metrika na prostoru parametrů (stejný krok parametru je jiný krok mezi rozděleními) |
+| `prst-13` (`scene-kovariance.js`, `scene-parcialni.js`) | kvadratická forma jako mísa, standardizace, parciální korelace jako stíny; **hlavní vzor** pro pořadí obrázek, shrnutí, vzorec |
+| `mat-01` (ukázka s datovou maticí) | tatáž čísla v prostoru proměnných a v prostoru pozorování |
+| `dskr-10`, `prst-11` (`scene-anova.js`, `scene-geom.js`) | rozklad rozptylu, skládání vektorů |
+| `prst-10a`, `prst-16a` | obsahově dobré (veličiny a rozdělení jako vektory), geometrie je ale zčásti jen v textu |
 
-**Jak psát:**
+**Na co nezapomenout:**
 
-- Geometrii vykládat **slovy a obrázkem** (ukázka s vektory, průměty, rotací os), ne dalšími vzorci. Odstavec „Geometricky:“ může stát v textu,
-  podrobnější nebo pokročilou verzi dát do rozbalovacího bloku „Pro zájemce“.
-- Kolmost znamená jen **nekorelovanost** (ne nezávislost), úhel měří jen lineární souvislost; tento varovný odstavec patří vždy ke geometrii korelace.
-- Odkazy na kapitoly o geometrii jen pasivně. Každá kapitola musí obsahovat potřebný minimální slovník (co je délka a úhel), ne jen odkaz.
-- U každé nové kapitoly zvážit, kde je „kolmý průmět“, „vzdálenost“ nebo „počet rozměrů“.
+- Kolmost znamená jen **nekorelovanost** (ne nezávislost), úhel měří jen lineární souvislost. Toto upozornění patří vždy ke geometrii korelace.
+- Minimální slovník (co je délka a úhel) má kapitola ve svém obrázku. Odkazy na geometrické kapitoly jsou jen pasivní.
+- Souřadnicím, ve kterých je kovarianční matice jednotková, se říká **standardizované souřadnice**. „Bělení“ (*whitening*) jen jako jednorázová poznámka.
 
-**Úspora vzorců.** Každý další vzorec odvádí pozornost od principu a snižuje počet čtenářů:
+## Vzorce
 
-- Zobrazený vzorec (`$$…$$`) jen pro definici a hlavní větu kapitoly. Ostatní zapsat slovy nebo uvnitř věty (`$…$`).
+Vzorcům se nevyhýbáme, ale čtenář je má **přečíst z obrázku**. Vzorec bez obrázku odvádí pozornost od principu.
+
+- Zobrazený vzorec (`$$…$$`) jen pro definici a hlavní větu kapitoly, obvykle **až za obrázkem**. Věta u něj říká, co je který člen
+  („v čitateli je skalární součin stínů, ve jmenovateli jejich délky“). Ostatní zapsat slovy nebo uvnitř věty (`$…$`).
+- Čísla ve vzorci a v obrázku jsou stejná a mají, pokud to jde, stejnou barvu.
 - Rámeček **Zapamatujte si** má nést větu v češtině, vzorec jen pokud je to opravdu pravidlo k pamatování.
 - **Klíčové poznatky** psát slovy, symboly jen tam, kde bez nich věta nedává smysl.
-- Odvození, pokročilé tvary (hustota vícerozměrného rozdělení, exponenciální rodina, maticový zápis) patří do rozbalovacích bloků „Pro zájemce“.
-- Před přidáním vzorce zvážit, zda stačí obrázek, ukázka nebo věta.
+- Odvození a pokročilé tvary (hustota vícerozměrného rozdělení, exponenciální rodina) patří do rozbalovacích bloků „Pro zájemce“.
 
 ## Kvíz „Otestujte se“
 

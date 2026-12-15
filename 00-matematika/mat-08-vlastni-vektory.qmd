@@ -53,7 +53,7 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr vektor
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const lim = 4.2;
   const plot = Plot.plot({
-    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480) * 0.85, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(circle.map((p) => ({x: p[0], y: p[1]})), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),

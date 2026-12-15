@@ -51,7 +51,7 @@ viewof v2_m12 = Inputs.range([0.05, 0.95], {step: 0.01, value: 0.6, label: "Q: z
   const kl = (a, b) => d3.sum(a, (p, i) => p * Math.log(p / b[i]));
   const tri = [...V, V[0]].map((p) => ({x: p[0], y: p[1]}));
   const plot = Plot.plot({
-    width: Math.min(width, 480), height: Math.min(width, 480) * 0.9, style: plotStyle, margin: 36, aspectRatio: 1,
+    width: Math.min(width, 480), height: (Math.min(width, 480) - 72) * 1.1 / 1.2 + 72, style: plotStyle, margin: 36,   // stejné měřítko obou os
     x: {domain: [-0.1, 1.1], axis: null}, y: {domain: [-0.1, 1], axis: null},
     marks: [
       Plot.line(tri, {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),

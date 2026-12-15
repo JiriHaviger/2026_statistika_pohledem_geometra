@@ -29,7 +29,7 @@ třídou přidanou ke stejnému bloku.
 
 - V textu jen úrovně `#` (název) a `##`, úroveň `###` se nepoužívá (v záložkách a okrajích ano). Ukázky a bloky se nadpisem nečlení, stačí jejich titulek v calloutu.
 - Po nadpisu vždy následuje běžný text, nikdy přímo callout, kód ani tabulka.
-- Callout nad interaktivní ukázkou se jmenuje **Jak číst ukázku** (ne „Jak ovládat ukázku“), podrobně `pisani-kapitol.md`.
+- Callout nad interaktivní ukázkou se jmenuje **Jak číst ukázku** (ne „Jak ovládat ukázku“), podrobně `psani-kapitol.md`.
 - **Shrnutí** a **Otestujte se** nemají vlastní nadpis `##`: jsou to calloutu (`callout-important`, `callout-note .otestujte`).
 - Kvíz je před Klíčovými poznatky: `::: {.callout-note .otestujte}` s nadpisem `## Otestujte se`, uvnitř dvě OJS buňky (`import {kviz} from "../assets/kviz.js"` a `kviz([...])`). Rozložení je zadání | odpovědi | výsledek, položka `{zadani, tabulka}` vloží delší zadání příkladu a za ním následuje více otázek. Otázky mají být praktické (autopůjčovna, servis, pojišťovna…) a bez umělého natahování, počet není pevný.
 - Ilustrace u osobností bez volného portrétu mají světlou a tmavou variantu: `![](…x.jpg){.light-content}` a `![](…x-dark.jpg){.dark-content}`.

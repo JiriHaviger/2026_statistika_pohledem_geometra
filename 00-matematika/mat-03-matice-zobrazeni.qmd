@@ -64,7 +64,7 @@ viewof d_m03 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "d"})
   const det = a * d - b * c;
   const lim = 4;
   const plot = Plot.plot({
-    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480) * 0.85, style: plotStyle, marginLeft: 30, aspectRatio: 1,
+    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(line(sq), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),

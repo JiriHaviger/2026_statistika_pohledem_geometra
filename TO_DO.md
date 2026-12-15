@@ -1,0 +1,87 @@
+# TO DO: Statistika pohledem geometra
+
+Stav k 15. 12. 2026 (poslední commit 7. 12. 2026). Hotové položky odškrtnout `[x]`, po dokončení celé sekce smazat.
+
+Značky: **(domluveno)** = rozhodl autor nebo to plyne z pokynů, **(návrh)** = navrhl Claude, čeká na rozhodnutí.
+
+## Kde kniha je
+
+| Část | V knize | Rozepsáno mimo knihu |
+|:---|:---|:---|
+| Geometrické základy | 13 kapitol (`mat-00` až `mat-12`) | 1 draft |
+| Pravděpodobnost | 11 kapitol (`prst-01` až `prst-08`, `prst-10` až `prst-12`) | 10 draftů |
+| Popisná statistika | 11 kapitol (`dskr-01` až `dskr-11`), hotová podle návrhu struktury | nic |
+| Inferenční statistika | nic, na rozcestníku „připravuje se“ | 3 drafty |
+| Regresní modely | nic, na rozcestníku „připravuje se“ | nic |
+| Vícerozměrné metody | nic, na rozcestníku „připravuje se“ | nic |
+
+## 1. Projít a zařadit hotové drafty
+
+Oba drafty jsou napsané, čeká se na autorovo čtení a na kontrolu v prohlížeči.
+
+- [ ] `_drafts/mat-10-pseudoinverze-jeden-vzorec.qmd`: průměr, regrese a ANOVA jedním vzorcem $A^+\mathbf y$.
+  - [ ] Zkontrolovat v prohlížeči novou animaci (`assets/scene-pinv.js`) a ukázku s tažením bodů.
+  - [ ] Zařadit za `mat-09` **(zařazení do matematiky domluveno)**. Dnešní `mat-10` až `mat-12` se přečíslují na 11 až 13, včetně odkazů a ikon.
+  - [ ] Kapitola odkazuje na `prst-14`, která v knize zatím není. Zařadit ji dřív, nebo odkaz dočasně vynechat.
+- [ ] `_drafts/prst-08-tvar-rozdeleni.qmd`: mapa tvarů a Pearsonův systém.
+  - [ ] Dočíst text. Ukázka už je po připomínkách upravená.
+  - [ ] Zařadit za `prst-07` **(návrh)**. Znamená to přečíslovat `prst-08` a další; druhá možnost je těsně před limitní věty.
+
+## 2. Dokončit pravděpodobnost
+
+Část v knize končí kapitolou `prst-12` (limitní věty). Další kapitoly leží v `_drafts/` (přesunuty 15. 12. 2026). Mají text, ukázky, kvíz i Klíčové poznatky.
+
+Čísla jsou volná, stačí projít a zapojit:
+
+- [ ] `prst-09` podmíněné rozdělení a regresní funkce
+- [ ] `prst-13` kovarianční matice a vícerozměrné normální rozdělení
+- [ ] `prst-14` rozdělení chí-kvadrát, t a F (potřebuje ji inference)
+- [ ] `prst-15` výběrová rozdělení a vlastnosti odhadů (potřebuje ji inference)
+- [ ] `prst-16` věrohodnost a odhad
+- [ ] `prst-17` šance, logit a exponenciální rodina (základ pro zobecněné lineární modely)
+
+Nejdřív rozhodnout, jestli a kam patří:
+
+- [ ] `prst-0315` proč se odchylky umocňují: téma se překrývá s `dskr-06` (rozptyl).
+- [ ] `prst-10a` náhodné veličiny jako vektory: plánovaná za `prst-10`. Ověřit překryv s `mat-04` až `mat-06` a `mat-11`.
+- [ ] `prst-16a` vzdálenost mezi rozděleními: plánovaná za `prst-16`. Ověřit překryv s `mat-11` a `mat-12`.
+
+Při zapojení každé kapitoly:
+
+- [ ] smazat řádek „Draft k posouzení“ a blok `format:` z hlavičky,
+- [ ] doplnit `description:` a ikonu v `docs_for_agents/skripty/dlazdice_ikony.py`,
+- [ ] přesunout soubor z `_drafts/` do `01-pravdepodobnost/`, přidat do `_quarto.yml`, opravit odkazy, spustit `quarto render` a projít ve světlém i tmavém režimu.
+
+## 3. Inferenční statistika (nová část)
+
+- [ ] Projít drafty `tst-01` (logika testu), `tst-02` (interval spolehlivosti) a `tst-03` (jedna střední hodnota a podíl).
+- [ ] `tst-02`: doplnit historickou osobnost a geometrický odstavec, obojí v ní chybí.
+- [ ] Sepsat strukturu celé části, podobně jako `docs_for_agents/dskr-struktura.md`.
+- [ ] Další kapitoly **(návrh; témata, na která kniha už odkazuje jako na inferenci)**:
+  - [ ] t-test pro dva nezávislé výběry (navazuje na `dskr-10`)
+  - [ ] párový t-test (navazuje na `dskr-11`)
+  - [ ] analýza rozptylu a poměr F (navazuje na `dskr-10` a draft o pseudoinverzi)
+  - [ ] chí-kvadrát test nezávislosti
+  - [ ] test korelace
+- [ ] Založit složku části s `intro.qmd` a `_metadata.yml`, upravit `_quarto.yml` a řádek v `CASTI` (`dlazdice.py`).
+
+## 4. Později
+
+- [ ] Regresní modely (`mod-NN`): regrese, zobecněné lineární modely, path analysis.
+- [ ] Vícerozměrné metody: hlavní komponenty a faktory.
+- [ ] Rozhodnout, co s `03-datova-veda/` (jen zástupný `index.qmd`, v knize není).
+
+## 5. Drobnosti a úklid
+
+- [ ] `prst-10`: doplnit historickou osobnost do okraje (jediná kapitola v knize bez ní).
+- [ ] Odložená úprava v `git stash` (z dřívějšího počítače): blok „Pozor: součet veličin není součet hustot“. Rozhodnout, zda ho přidat do `prst-10`, potom stash smazat.
+- [ ] Geometrický odstavec v každé kapitole: prověřit `prst-01`, `prst-02`, `prst-06` a `prst-07`, kde se slovo „geometrie“ vůbec nevyskytuje.
+- [x] Smazat staré HTML náhledy v `_drafts/` (15. 12. 2026).
+- [x] `CLAUDE.md`: opravit větu, že `_drafts/` je prázdná (15. 12. 2026).
+
+## Doporučené pořadí (návrh)
+
+1. Zapojit `prst-09` a `prst-13` až `prst-16`: jsou nejblíž dokončení a inference na nich stojí.
+2. Zařadit oba drafty z bodu 1 (s přečíslováním najednou).
+3. Dopsat inferenční statistiku.
+4. Regrese a vícerozměrné metody.
