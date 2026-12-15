@@ -8,7 +8,7 @@ V Manhattanu se vzdálenost měří po ulicích: dvě ulice na východ a tři na
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -22,13 +22,23 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Tři způsoby, jak měřit
 
-Vzdálenost bodu od počátku se v rovině může počítat třemi základními způsoby: **po osách** (součet absolutních hodnot souřadnic, tzv. manhattanská vzdálenost, $L^1$), **vzdušnou čarou** (euklidovská, $L^2$, odmocnina ze součtu druhých mocnin) a **podle největší souřadnice** (Čebyševova, $L^\infty$). Každý předpis je [norma]{.highlight-term}, a vzdálenost dvou bodů je norma jejich rozdílu. Obecně je [metrika]{.highlight-term} předpis vzdálenosti, který splňuje tři rozumné požadavky: je nezáporná a nulová jen mezi stejnými body, je symetrická a platí trojúhelníková nerovnost (obchůzka není kratší než přímá cesta).
+Vzdálenost bodu od počátku se v rovině může počítat třemi základními způsoby: **po osách** (součet absolutních hodnot souřadnic, tzv. manhattanská vzdálenost, $L^1$), **vzdušnou čarou** (euklidovská, $L^2$, odmocnina ze součtu druhých mocnin) a **podle největší souřadnice** (Čebyševova, $L^\infty$). Každý předpis je [norma]{.highlight-term}, a vzdálenost dvou bodů je norma jejich rozdílu. Že všechny tři jsou normy, plyne z nerovnosti, kterou dokázal [Hermann Minkowski (1864–1909)]{.smallcaps}. Obecně je [metrika]{.highlight-term} předpis vzdálenosti, který splňuje tři rozumné požadavky: je nezáporná a nulová jen mezi stejnými body, je symetrická a platí trojúhelníková nerovnost (obchůzka není kratší než přímá cesta).
 
-Každá norma má svou „jednotkovou kružnici“: množinu bodů ve vzdálenosti jedna. Pro $L^2$ je to kruh, pro $L^1$ kosočtverec, pro $L^\infty$ čtverec. Čtvrtý tvar vznikne, když vzdálenost zvážíme kovarianční maticí: [Mahalanobisova vzdálenost]{.highlight-term} bere v úvahu rozptyly a souvislost veličin a její jednotková kružnice je elipsa z kapitoly o tabulce skalárních součinů. Mahalanobisova vzdálenost je obyčejná vzdálenost po transformaci, která z dat odstraní rozdílné rozptyly a souvislosti.
+Každá norma má svou „jednotkovou kružnici“: množinu bodů ve vzdálenosti jedna. Pro $L^2$ je to kruh, pro $L^1$ kosočtverec, pro $L^\infty$ čtverec. Čtvrtý tvar vznikne, když vzdálenost zvážíme kovarianční maticí: [Mahalanobisova vzdálenost]{.highlight-term}, kterou v roce 1936 navrhl indický statistik [Prasanta Chandra Mahalanobis (1893–1972)]{.smallcaps}, bere v úvahu rozptyly a souvislost veličin a její jednotková kružnice je elipsa z kapitoly o tabulce skalárních součinů. Mahalanobisova vzdálenost je obyčejná vzdálenost po transformaci, která z dat odstraní rozdílné rozptyly a souvislosti.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/mahalanobis.jpg)
+
+**Prasanta Chandra Mahalanobis**  
+*1893 – 1972, Kalkata*
+
+Indický statistik, zakladatel Indického statistického institutu (1931). V roce 1936 navrhl vzdálenost, která bere v úvahu souvislost veličin a rozdílné rozptyly a dodnes nese jeho jméno.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrá křivka je jednotková kružnice vybrané vzdálenosti (body ve vzdálenosti 1). Dva body $A=(2;0)$ a $B=(1{,}5;1{,}5)$ mají u každé vzdálenosti jinou polohu vůči křivce. Čísla pod grafem udávají vzdálenosti obou bodů od počátku. Přepínejte vzdálenosti: pořadí, který z bodů je dál, se mění. Při Mahalanobisově vzdálenosti nastavte posuvníkem korelaci (souvislost veličin): bod $B$, který leží ve směru souvislosti, se tak vzdálenostně „přiblíží“.
+Modrá křivka je jednotková kružnice vybrané vzdálenosti (body ve vzdálenosti 1). Dva body $A=(2;0)$ a $B=(1{,}5;1{,}5)$ mají u každé vzdálenosti jinou polohu vůči křivce. Čísla vpravo udávají matici metriky a vzdálenosti obou bodů od počátku. Přepínejte vzdálenosti: pořadí, který z bodů je dál, se mění. Při Mahalanobisově vzdálenosti nastavte posuvníkem korelaci (souvislost veličin): bod $B$, který leží ve směru souvislosti, se tak vzdálenostně „přiblíží“.
 :::
 
 ```{ojs}
@@ -61,7 +71,7 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
   const dA = dist[met_m10](A), dB = dist[met_m10](B);
   const lim = 3;
   const plot = Plot.plot({
-    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: Math.min(width - 310, 460), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(ball, {x: "x", y: "y", stroke: C.primary, strokeWidth: 3}),
@@ -72,15 +82,91 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při přepínání
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
-    <div style="font-size:15px;min-width:240px">
-      <div>A = ${vec(A, 1)}, B = ${vec(B, 1)}</div>
-      ${met_m10 === "Mahalanobis" ? html`<div style="margin-top:8px">Σ = ${mat([[1, r], [r, 1]], 2)}</div>` : ""}
-      <div style="margin-top:10px">${met_m10}:<br>vzdálenost A od počátku <b>${cz(dA, 2)}</b><br>vzdálenost B <b>${cz(dB, 2)}</b></div>
-      <div style="margin-top:8px">Dál od počátku je ${Math.abs(dA - dB) < 0.02 ? "oba stejně" : dA > dB ? html`<b>A</b>` : html`<b>B</b>`}.</div>
-    </div></div>`;
+  const jeMah = met_m10 === "Mahalanobis", jeL2 = met_m10.startsWith("L2");
+  const Minv = [[1 / (1 - r * r), -r / (1 - r * r)], [-r / (1 - r * r), 1 / (1 - r * r)]];
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
+    ${cisla([
+      {n: "matice M ve vzorci √(xᵀ M x)", v: jeL2 ? mat([[1, 0], [0, 1]], 0) : jeMah ? mat(Minv, 2) : "žádná: není kvadratická forma", s: jeL2 || jeMah ? 18 : 14},
+      {n: jeMah ? "kovarianční matice Σ (M je její inverze)" : " ", v: jeMah ? mat([[1, r], [r, 1]], 2) : " ", s: 16},
+      {n: "vzdálenost bodu A (šedý) od počátku", v: cz(dA, 2), s: 22},
+      {n: "vzdálenost bodu B (oranžový)", v: cz(dB, 2), c: C.accent, s: 22},
+      {n: "dál od počátku je", v: Math.abs(dA - dB) < 0.02 ? "oba stejně" : dA > dB ? "A" : "B", s: 20}
+    ], {vyska: "19em", sirka: "15em"})}</div>`;
 }
 ```
+
+## Metrika zapsaná maticí
+
+Euklidovská vzdálenost se dá zapsat jako $d(\mathbf x,\mathbf y)=\sqrt{(\mathbf x-\mathbf y)^\top M(\mathbf x-\mathbf y)}$ s jednotkovou maticí $M=I$. Vyměníme-li jednotkovou matici za jinou symetrickou pozitivně definitní matici, dostaneme jinou metriku. Mahalanobisova vzdálenost je tentýž vzorec s $M=\boldsymbol\Sigma^{-1}$, tedy s inverzí kovarianční matice. Součet absolutních hodnot ($L^1$) a největší souřadnice ($L^\infty$) matici nemají, protože nejsou kvadratické formy: jejich jednotková „kružnice“ má rohy. Jednotková kružnice metriky s maticí $M$ je elipsa, jejíž osy mají směry vlastních vektorů matice $M$. Existují také nové souřadnice $\mathbf y=M^{1/2}\mathbf x$, ve kterých se metrika změní zpět na obyčejnou: elipsa se v nich stane kružnicí a souřadnicová síť se zkosí.
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo jsou původní souřadnice: modrá elipsa je jednotková kružnice metriky s maticí $M$, šedá čtvercová síť jsou původní souřadnicové osy. Vpravo je totéž v nových souřadnicích $\mathbf y=M^{1/2}\mathbf x$: elipsa je kružnice a síť je zkosená. Body $A$ a $B$ mají v obou obrázcích stejnou vzdálenost od počátku, vlevo ji počítá matice $M$, vpravo obyčejné měření. Tlačítka vloží typické matice: u jednotkové matice jsou oba obrázky stejné, u matice „Mahalanobis“ se elipsa vlevo natočí a protáhne.
+:::
+
+```{ojs}
+//| classes: rez-slider-3 side-buttons
+viewof a_m10b = Inputs.range([0.3, 3.5], {step: 0.1, value: 1, label: "M, prvek a"})
+viewof b_m10b = Inputs.range([-3, 3], {step: 0.1, value: 0, label: "M, prvek b"})
+viewof c_m10b = Inputs.range([0.3, 3.5], {step: 0.1, value: 1, label: "M, prvek c"})
+{
+  const set = (a, b, c) => {
+    for (const [el, v] of [[viewof a_m10b, a], [viewof b_m10b, b], [viewof c_m10b, c]]) {
+      el.value = v; el.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+  };
+  const btn = (txt, ...m) => Inputs.button(txt, {reduce: () => set(...m)});
+  return html`<div class="tlacitka-2">
+    ${btn("jednotková matice I", 1, 0, 1)}${btn("natažení v x", 2.5, 0, 1)}
+    ${btn("Mahalanobis (ρ = 0,8)", 2.8, -2.2, 2.8)}${btn("silná souvislost", 3.5, -3, 3.5)}
+  </div>`;
+}
+```
+
+```{ojs}
+//| classes: rez-420
+{
+  const a = a_m10b, b = b_m10b, c = c_m10b, A = [2, 0], B = [1.5, 1.5];
+  const tr = a + c, disc = Math.sqrt(((a - c) / 2) ** 2 + b * b), l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+  const half = Math.max(150, Math.min((width - 300) / 2, 280));
+  if (l2 < 0.02) {
+    return html`<div style="min-height:17em;font-size:16px">Matice není pozitivně definitní (determinant ${cz(a * c - b * b, 2)}), proto nedefinuje metriku. Zmenšete absolutní hodnotu b nebo zvětšete a a c.</div>`;
+  }
+  const ang = 0.5 * Math.atan2(2 * b, a - c), v1 = [Math.cos(ang), Math.sin(ang)], v2 = [-Math.sin(ang), Math.cos(ang)];
+  // funkce matice M: sqrt(M) a její inverze přes vlastní rozklad
+  const fn = (f) => [[0, 1], [0, 1]].map((_, i) => [0, 1].map((j) => f(l1) * v1[i] * v1[j] + f(l2) * v2[i] * v2[j]));
+  const S = fn(Math.sqrt), Si = fn((l) => 1 / Math.sqrt(l));
+  const ap = (T, p) => [T[0][0] * p[0] + T[0][1] * p[1], T[1][0] * p[0] + T[1][1] * p[1]];
+  const dM = (p) => Math.sqrt(a * p[0] * p[0] + 2 * b * p[0] * p[1] + c * p[1] * p[1]);
+  const th = d3.range(0, 361, 2).map((t) => t * Math.PI / 180);
+  const kruh = th.map((t) => [Math.cos(t), Math.sin(t)]);
+  const sit = (T, lim) => d3.range(-6, 7).flatMap((k) => [
+    {k: "x" + k, p: ap(T, [k, -8])}, {k: "x" + k, p: ap(T, [k, 8])}, {k: "y" + k, p: ap(T, [-8, k])}, {k: "y" + k, p: ap(T, [8, k])}]);
+  const I = [[1, 0], [0, 1]];
+  const kresli = (T, elipsa, lim, popis) => Plot.plot({
+    width: half, height: half, style: plotStyle, marginLeft: 26, marginRight: 14, marginTop: 28, marginBottom: 24,   // stejné měřítko obou os
+    x: {domain: [-lim, lim], grid: false, label: null, ticks: 4}, y: {domain: [-lim, lim], grid: false, label: null, ticks: 4},
+    marks: [
+      Plot.line(sit(T, lim), {x: (d) => d.p[0], y: (d) => d.p[1], z: "k", stroke: C.contextLight, strokeWidth: 1, clip: true}),
+      Plot.line(elipsa.map((p) => ({x: p[0], y: p[1]})), {x: "x", y: "y", stroke: C.primary, strokeWidth: 3, clip: true}),
+      Plot.dot([ap(T, A)], {x: (p) => p[0], y: (p) => p[1], r: 6, fill: C.context}),
+      Plot.dot([ap(T, B)], {x: (p) => p[0], y: (p) => p[1], r: 6, fill: C.accent}),
+      Plot.dot([[0, 0]], {x: (p) => p[0], y: (p) => p[1], r: 3.5, fill: C.text}),
+      Plot.text([popis], {frameAnchor: "top", dy: -22, fill: C.text, fontWeight: 600, fontSize: 13})
+    ]
+  });
+  return html`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;min-height:19em">
+    ${kresli(I, kruh.map((p) => ap(Si, p)), 3, "původní souřadnice")}${kresli(S, kruh, 4, "nové souřadnice y = M^½ x")}
+    ${cisla([
+      {n: "matice M", v: mat([[a, b], [b, c]], 1), s: 18},
+      {n: "vlastní čísla M (poloosy elipsy jsou 1/√λ)", v: cz(l1, 2) + "; " + cz(l2, 2), s: 17},
+      {n: "vzdálenost A od počátku (obojí)", v: cz(dM(A), 2), s: 22},
+      {n: "vzdálenost B (oba obrázky)", v: cz(dM(B), 2), c: C.accent, s: 22}
+    ], {vyska: "17em", sirka: "13em"})}</div>`;
+}
+```
+
+Zkuste matici $\begin{pmatrix}2{,}8&-2{,}2\\-2{,}2&2{,}8\end{pmatrix}$ (tlačítko Mahalanobis): elipsa je protažená podél úhlopříčky, tedy ve směru, ve kterém spolu veličiny souvisejí, a v nových souřadnicích je z ní kružnice. Stejná „statistická“ vzdálenost proto vyjde ve všech směrech jako obyčejná.
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
@@ -117,6 +203,7 @@ kviz([
   {"q": "Manhattanská vzdálenost bodu (3; −4) od počátku je", "options": ["7", "5", "4"], "correct": 0, "why": "|3| + |−4| = 7. Euklidovská by byla 5, největší souřadnice 4."},
   {"q": "Jednotková kružnice L∞ je", "options": ["čtverec", "kruh", "kosočtverec"], "correct": 0, "why": "Body, kde největší absolutní souřadnice je 1: čtverec |x| ≤ 1, |y| ≤ 1."},
   {"q": "Trojúhelníková nerovnost říká, že", "options": ["obchůzka přes třetí bod není kratší než přímá cesta", "všechny strany jsou stejně dlouhé", "vzdálenost může být záporná"], "correct": 0, "why": "d(A, C) ≤ d(A, B) + d(B, C). Je to jedna z podmínek metriky."},
+  {"q": "Vzorec √(xᵀ M x) dává obyčejnou vzdálenost, když je M", "options": ["jednotková matice", "kovarianční matice", "nulová matice"], "correct": 0, "why": "Pro M = I vyjde √(x₁² + x₂²), tedy euklidovská vzdálenost. Mahalanobisova má M = Σ⁻¹."},
   {"q": "Mahalanobisova vzdálenost se od euklidovské liší tím, že", "options": ["bere v úvahu rozptyly a souvislost veličin", "měří jen po osách", "je vždy větší"], "correct": 0, "why": "Je to euklidovská vzdálenost po vybělení: jednotky a souvislost jsou vyrušeny."}
 ])
 ```
@@ -127,4 +214,5 @@ kviz([
 - Vzdálenost lze měřit různě: po osách ($L^1$), vzdušnou čarou ($L^2$), podle největší souřadnice ($L^\infty$)
 - Každá norma má jednotkovou kružnici (kosočtverec, kruh, čtverec); metrika musí být nezáporná, symetrická a splňovat trojúhelníkovou nerovnost
 - Mahalanobisova vzdálenost zohledňuje rozptyly a souvislost; její jednotková kružnice je elipsa
+- Kvadratická metrika je zapsaná maticí $M$ ($I$ pro euklidovskou, $\boldsymbol\Sigma^{-1}$ pro Mahalanobise); změna matice mění tvar jednotkové kružnice a souřadnice, ve kterých je metrika obyčejná
 :::

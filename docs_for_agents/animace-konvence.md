@@ -24,6 +24,8 @@ Co z obrázku plyne (vektor, vypočtená míra, výsledné číslo), se **zvýra
 Vzor: ukázka s kružnicí v `dskr-08-tvar.qmd`: velký svislý vektor $\mathbf z$ (`vec()`, písmo kolem 26 px, akcentová barva), vedle něj šikmost tučně akcentem
 a špičatost běžně, obojí písmem kolem 24 px. Hlavní výsledek akcentem, ostatní tmavým textem (akcent jen na jednu věc).
 
+**Formát (vzor `00-matematika/mat-12-vzdalenost-rozdeleni.qmd`):** obrázek vlevo, vpravo sloupec důležitých čísel, v každé položce malý šedý popisek a pod ním hodnota tučně (20 px, hlavní výsledek 24 až 30 px v barvě akcentu, ostatní běžným textem). Matice a vektory se píšou pomůckami `mat()` a `vec()`. Sloupec má pevnou šířku i výšku, aby stránka neposkakovala. Používá se pomůcka `cisla([{n, v, c, s}], {vyska, sirka})` z `assets/geomtex.js`; šířka grafu se odečte od `width` o šířku sloupce (obvykle `Math.min(width - 310, 460)`), jinak se sloupec zalomí pod obrázek. Čísla se neukládají pod graf.
+
 ## Zápis a texty
 
 - Vykání, česky. Čárka jako desetinný oddělovač v popiscích (`cz()` pomocí `.toFixed().replace(".", ",")`), v LaTeXu `0{,}5`.

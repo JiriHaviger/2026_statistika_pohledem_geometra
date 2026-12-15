@@ -118,6 +118,7 @@ pi1 = sit1.text
 ```
 
 ```{ojs}
+//| classes: rez-330
 {
   const H = 340, eps = 0.05;
   const third = Math.floor(letters1.length / 3);          // text se dělí na tři stejné části

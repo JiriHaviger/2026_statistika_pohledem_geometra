@@ -38,6 +38,20 @@ scenePlayer({scenes: projScenes, draw: projDraw, invalidation})
 
 Podmínka kolmosti znamená, že skalární součin zbytku s každým sloupcem je nulový: $X^\top(\mathbf y-X\mathbf b)=\mathbf 0$. Odtud vyjdou [normální rovnice]{.highlight-term} $X^\top X\,\mathbf b=X^\top\mathbf y$. Pokud jsou sloupce $X$ nezávislé, má soustava jediné řešení $\mathbf b=(X^\top X)^{-1}X^\top\mathbf y$ a průmět je $\hat{\mathbf y}=X\mathbf b$. Matice, která vektor $\mathbf y$ promítá, se nazývá [projekční matice]{.highlight-term} $P=X(X^\top X)^{-1}X^\top$. Pro jediný sloupec $X=\mathbf a$ se vzorec změní na známé dělení z kapitoly o průmětu na přímku.
 
+Matice $X^+=(X^\top X)^{-1}X^\top$, která z vektoru $\mathbf y$ vyrobí koeficienty $\mathbf b$, se nazývá [pseudoinverze]{.highlight-term}. Je to „inverze“ pro soustavu $X\mathbf b=\mathbf y$, která nemá přesné řešení (měření je víc než neznámých): neřeší ji přesně, ale nejlépe, tedy tak, aby byl zbytek co nejkratší. U čtvercové matice s nezávislými sloupci je pseudoinverze obyčejná inverze. Obecně, i pro závislé sloupce, ji zavedl [Roger Penrose (1931–)]{.smallcaps} v roce 1955, o pětatřicet let poté, co stejnou myšlenku popsal [Eliakim H. Moore (1862–1932)]{.smallcaps}. Projekční matice je potom $P=XX^+$.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/penrose-pseudoinverze.jpg){.light-content}
+
+![](../assets/portrety/penrose-pseudoinverze-dark.jpg){.dark-content}
+
+**Roger Penrose**
+*narozen 1931, Colchester*
+
+Britský matematik a fyzik, nositel Nobelovy ceny za fyziku 2020. V roce 1955 popsal zobecněnou inverzi, která pro libovolnou matici dává nejbližší řešení soustavy, a stala se z ní nástroj regrese i numerické lineární algebry.
+<small>Portrét není dostupný pod volnou licencí</small>
+:::
+
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
 Nejbližší bod podprostoru k $\mathbf y$ je kolmý průmět $\hat{\mathbf y}=P\mathbf y$, zbytek je na podprostor kolmý a $\|\mathbf y\|^2=\|\hat{\mathbf y}\|^2+\|\mathbf e\|^2$. Koeficienty vyjdou z normálních rovnic $X^\top X\mathbf b=X^\top\mathbf y$. Projekční matice je symetrická a platí $P^2=P$ (průmět průmětu je týž bod).

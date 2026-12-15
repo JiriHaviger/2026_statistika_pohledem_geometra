@@ -8,7 +8,7 @@ Stojíte u silnice a chcete se k ní dostat nejkratší cestou. Kam půjdete? Ko
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -30,7 +30,7 @@ Mějme přímku s pevným směrem $\mathbf a$ a vektor $\mathbf y$ mimo ni. [Kol
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Šedý vektor je bod $\mathbf y$, modrá přímka má směr nastavený úhlem. Oranžová úsečka je kolmý průmět $\mathbf y$ na přímku (nejbližší bod), čárkovaná úsečka je zbytek $\mathbf e$, který je k přímce kolmý. Pod grafem je Pythagorova věta v číslech. Otáčejte přímkou: průmět je nejdelší, když přímka míří k bodu, a zmizí, když je kolmá na $\mathbf y$.
+Šedý vektor je bod $\mathbf y$, modrá přímka má směr nastavený úhlem. Oranžová úsečka je kolmý průmět $\mathbf y$ na přímku (nejbližší bod), čárkovaná úsečka je zbytek $\mathbf e$, který je k přímce kolmý. Vpravo od grafu je Pythagorova věta v číslech. Otáčejte přímkou: průmět je nejdelší, když přímka míří k bodu, a zmizí, když je kolmá na $\mathbf y$.
 :::
 
 ```{ojs}
@@ -50,7 +50,7 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
   const seg = (a, b, stroke, w, dash) => Plot.link([{x1: a[0], y1: a[1], x2: b[0], y2: b[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const L = 7, n2 = (v) => v[0] * v[0] + v[1] * v[1];
   const plot = Plot.plot({
-    width: Math.min(width - 270, 480), height: Math.min(width - 270, 480), style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 20, marginBottom: 20,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: Math.min(width - 310, 460), style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 20, marginBottom: 20,   // stejné měřítko obou os
     x: {domain: [-3, 6], axis: null}, y: {domain: [-3, 6], axis: null},
     marks: [
       seg([-L * u[0], -L * u[1]], [L * u[0], L * u[1]], C.primary, 3),
@@ -61,12 +61,14 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
-    <div style="font-size:15px;min-width:250px">
-      <div>y = ${vec(y, 1)}, průmět = ${vec(p, 2)}, zbytek e = ${vec(e, 2)}</div>
-      <div style="margin-top:10px">|y|² = ${cz(n2(y), 2)} = |průmět|² + |e|² = ${cz(n2(p), 2)} + ${cz(n2(e), 2)}</div>
-      <div style="margin-top:8px">e · směr přímky = ${cz(e[0] * u[0] + e[1] * u[1], 3)} (nulový: kolmost)</div>
-    </div></div>`;
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
+    ${cisla([
+      {n: "bod y (šedý vektor)", v: vec(y, 1), s: 17},
+      {n: "průmět na přímku (oranžový)", v: vec(p, 2), c: C.accent, s: 17},
+      {n: "zbytek e = y − průmět (kolmý k přímce)", v: vec(e, 2), s: 17},
+      {n: "|y|² = |průmět|² + |e|²", v: cz(n2(y), 2) + " = " + cz(n2(p), 2) + " + " + cz(n2(e), 2), s: 18},
+      {n: "kolmost: e · směr přímky", v: cz(e[0] * u[0] + e[1] * u[1], 3), s: 18}
+    ], {vyska: "19em", sirka: "15em"})}</div>`;
 }
 ```
 

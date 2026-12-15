@@ -8,7 +8,7 @@ Zkuste gumový čtverečkovaný papír natáhnout dvakrát podél jedné úhlop�
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -26,7 +26,7 @@ Je-li $A$ matice a $\mathbf v$ nenulový vektor, pro který $A\mathbf v$ míří
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrý vektor $\mathbf x$ je jednotkový vektor, kterým otáčíte posuvníkem, a oranžový vektor je jeho obraz $A\mathbf x$. Pro většinu směrů míří obraz jinak než vektor, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla pod grafem uvádějí úhel mezi $\mathbf x$ a $A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
+Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrý vektor $\mathbf x$ je jednotkový vektor, kterým otáčíte posuvníkem, a oranžový vektor je jeho obraz $A\mathbf x$. Pro většinu směrů míří obraz jinak než vektor, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla vpravo od grafu uvádějí matici, vlastní čísla a úhel mezi $\mathbf x$ a $A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
 :::
 
 ```{ojs}
@@ -53,7 +53,7 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr vektor
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const lim = 4.2;
   const plot = Plot.plot({
-    width: Math.min(width - 260, 480), height: Math.min(width - 260, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: Math.min(width - 310, 460), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(circle.map((p) => ({x: p[0], y: p[1]})), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),
@@ -66,13 +66,17 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr vektor
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:15em">${plot}
-    <div style="font-size:15px;min-width:240px">
-      <div>A = ${mat([[a, b], [b, c]], 1)}</div>
-      <div style="margin-top:10px">x = ${vec(x, 2)}, Ax = ${vec(Ax, 2)}</div>
-      <div style="margin-top:10px">λ₁ = <b>${cz(l1, 2)}</b>, λ₂ = <b>${cz(l2, 2)}</b> (délky poloos), osa λ₁ ve směru ${cz(ang * 180 / Math.PI, 0)} °</div>
-      <div style="margin-top:8px">úhel mezi x a Ax: <b>${cz(Math.acos(Math.min(1, cosang)) * 180 / Math.PI, 1)} °</b>${Math.acos(Math.min(1, cosang)) < 0.03 ? " (x leží na ose: vlastní vektor)" : ""}</div>
-    </div></div>`;
+  const uhel = Math.acos(Math.min(1, cosang)) * 180 / Math.PI;
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:22em">${plot}
+    ${cisla([
+      {n: "matice A", v: mat([[a, b], [b, c]], 1), s: 18},
+      {n: "vlastní číslo λ₁ (poloosa elipsy)", v: cz(l1, 2), s: 24},
+      {n: "vlastní číslo λ₂ (poloosa elipsy)", v: cz(l2, 2), s: 24},
+      {n: "směr osy λ₁", v: cz(ang * 180 / Math.PI, 0) + " °", s: 18},
+      {n: "vektor x (modrý)", v: vec(x, 2), s: 17, c: C.primary},
+      {n: "obraz A x (oranžový)", v: vec(Ax, 2), s: 17, c: C.accent},
+      {n: "úhel mezi x a A x", v: cz(uhel, 1) + " °" + (uhel < 1.7 ? " (vlastní vektor)" : ""), s: 18}
+    ], {vyska: "22em", sirka: "15em"})}</div>`;
 }
 ```
 

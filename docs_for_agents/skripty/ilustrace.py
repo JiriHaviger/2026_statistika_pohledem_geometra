@@ -65,3 +65,25 @@ for i,(x,n,F) in enumerate(zip(xs,ns,Fs)):
     for j,v in enumerate([x,n,F]): ax.text(0.5+j,y,str(v),ha="center",va="center",fontsize=9)
 ax.set_title("Tabulka četností",fontsize=10)
 save(fig,"graunt-tabulka.jpg")
+
+
+# Penrose: pseudoinverze = nejbližší bod podprostoru
+fig,ax=plt.subplots(figsize=(3.4,2.6)); ax.axis("off")
+ax.plot([-0.2,3.6],[-0.1,1.8],color=PR,lw=2.5)
+yv=np.array([2.2,2.3]); u=np.array([3.6,1.9]); u=u/np.linalg.norm(u); p=(yv@u)*u
+ax.plot([0,yv[0]],[0,yv[1]],color=CX,lw=2); ax.plot([yv[0],p[0]],[yv[1],p[1]],color=TX,lw=1.4,ls="--")
+ax.annotate("",xy=p,xytext=(0,0),arrowprops=dict(arrowstyle="-|>",color=AC,lw=2.5))
+ax.text(yv[0]+0.05,yv[1]+0.05,"y",fontsize=11,color=TX); ax.text(p[0]+0.1,p[1]-0.3,"průmět",fontsize=9,color=AC)
+ax.set_title("Pseudoinverze: nejbližší bod",fontsize=10,color=TX); ax.set_xlim(-0.3,3.8); ax.set_ylim(-0.4,2.8)
+save(fig,"penrose-pseudoinverze.jpg")
+
+# Hellinger: odmocniny pravděpodobností na jednotkové kružnici
+fig,ax=plt.subplots(figsize=(3.4,2.6)); ax.axis("off"); ax.set_aspect("equal")
+t=np.linspace(0,np.pi/2,100); ax.plot(np.cos(t),np.sin(t),color=CX,lw=1.5)
+a1,a2=0.35,1.15
+for a,c in ((a1,PR),(a2,CX)):
+    ax.plot([0,np.cos(a)],[0,np.sin(a)],color=c,lw=1.5); ax.plot(np.cos(a),np.sin(a),"o",color=c,ms=7)
+ta=np.linspace(a1,a2,40); ax.plot(0.55*np.cos(ta),0.55*np.sin(ta),color=AC,lw=3)
+ax.text(0.62,0.5,"úhel",fontsize=9,color=AC); ax.text(1.02,0.22,"√p",fontsize=10,color=PR); ax.text(0.28,1.0,"√q",fontsize=10,color=TX)
+ax.set_title("Hellingerova vzdálenost = úhel",fontsize=10,color=TX); ax.set_xlim(-0.1,1.35); ax.set_ylim(-0.1,1.3)
+save(fig,"hellinger-uhel.jpg")

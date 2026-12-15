@@ -8,7 +8,7 @@ Představte si čtverečkovaný papír z gumy. Můžete ho otočit, natáhnout, 
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -64,7 +64,7 @@ viewof d_m03 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "d"})
   const det = a * d - b * c;
   const lim = 4;
   const plot = Plot.plot({
-    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: Math.min(width - 310, 460), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-lim, lim], grid: true, label: null}, y: {domain: [-lim, lim], grid: true, label: null},
     marks: [
       Plot.line(line(sq), {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 2}),
@@ -76,14 +76,14 @@ viewof d_m03 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "d"})
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:15em">${plot}
-    <div style="font-size:15px;min-width:220px">
-      <div>A = ${mat([[a, b], [c, d]], 1)}</div>
-      <div style="margin-top:10px">${vec([1, 0], 0)} → ${vec([a, c], 1)}</div>
-      <div style="margin-top:6px">${vec([0, 1], 0)} → ${vec([b, d], 1)}</div>
-      <div style="margin-top:10px">det A = <b>${cz(det, 2)}</b> (plocha obrazu čtverce)${det < 0 ? html`, záporné znaménko: obrázek je zrcadlově obrácený` : ""}</div>
-      <div style="margin-top:8px">${Math.abs(det) < 0.05 ? html`<b>Matice je singulární</b>: obraz leží na přímce a zpět se vrátit nedá.` : "Matice je regulární: existuje inverze, která obraz vrátí na původní."}</div>
-    </div></div>`;
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:17em">${plot}
+    ${cisla([
+      {n: "matice A", v: mat([[a, b], [c, d]], 1), s: 18},
+      {n: "kam se zobrazí (1; 0)  (první sloupec)", v: vec([a, c], 1), s: 17, c: C.primary},
+      {n: "kam se zobrazí (0; 1)  (druhý sloupec)", v: vec([b, d], 1), s: 17},
+      {n: "det A = plocha obrazu čtverce", v: cz(det, 2), c: C.accent, s: 28},
+      {n: "stav", v: Math.abs(det) < 0.05 ? "singulární: obraz leží na přímce, zpět to nejde" : det < 0 ? "regulární, zrcadlově obrácený obrázek" : "regulární: inverze obraz vrátí", s: 15}
+    ], {vyska: "17em", sirka: "14em"})}</div>`;
 }
 ```
 

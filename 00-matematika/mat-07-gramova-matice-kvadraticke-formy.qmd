@@ -8,7 +8,7 @@ Máte tři vektory a chcete znát jejich délky i všechny úhly mezi nimi. Sta�
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -30,7 +30,7 @@ Matice $A$ definuje [kvadratickou formu]{.highlight-term} $q(\mathbf x)=\mathbf 
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Matice $A$ je symetrická, její prvky $a$, $b$ a $c$ nastavujete posuvníky. Modrá křivka je množina vektorů s $q(\mathbf x)=1$. Text pod grafem ji pojmenuje: elipsa (pozitivně definitní), hyperbola (nedefinitní) nebo prázdná množina. Zkuste $a=c=1$ a $b=0$ (kružnice, běžná délka) a potom zvětšujte $b$: elipsa se protáhne a při $b\to1$ se rozpadne. Dále zkuste $a=1$, $c=-1$ (hyperbola).
+Matice $A$ je symetrická, její prvky $a$, $b$ a $c$ nastavujete posuvníky. Modrá křivka je množina vektorů s $q(\mathbf x)=1$. Text vpravo od grafu ji pojmenuje a vedle jsou vlastní čísla matice: elipsa (pozitivně definitní), hyperbola (nedefinitní) nebo prázdná množina. Zkuste $a=c=1$ a $b=0$ (kružnice, běžná délka) a potom zvětšujte $b$: elipsa se protáhne a při $b\to1$ se rozpadne. Dále zkuste $a=1$, $c=-1$ (hyperbola).
 :::
 
 ```{ojs}
@@ -57,7 +57,7 @@ viewof c_m07 = Inputs.range([-1, 3], {step: 0.1, value: 1, label: "c"})
   const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
   const kind = l2 > 1e-9 ? "pozitivně definitní: množina q = 1 je elipsa" : l1 < -1e-9 ? "negativně definitní: žádný bod nemá q = 1 (prázdná množina)" : Math.abs(l2) <= 1e-9 || Math.abs(l1) <= 1e-9 ? "semidefinitní: množina q = 1 jsou dvě přímky nebo nic" : "nedefinitní: množina q = 1 je hyperbola";
   const plot = Plot.plot({
-    width: Math.min(width - 250, 480), height: Math.min(width - 250, 480), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: Math.min(width - 310, 460), style: plotStyle, marginLeft: 30, marginRight: 20, marginTop: 20, marginBottom: 30,   // stejné měřítko obou os
     x: {domain: [-L, L], grid: true, label: null}, y: {domain: [-L, L], grid: true, label: null},
     marks: [
       Plot.line(pts, {x: "x", y: "y", z: "z", stroke: C.primary, strokeWidth: 3}),
@@ -65,12 +65,13 @@ viewof c_m07 = Inputs.range([-1, 3], {step: 0.1, value: 1, label: "c"})
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:14em">${plot}
-    <div style="font-size:15px;min-width:220px">
-      <div>A = ${mat([[a, b], [b, c]], 1)}</div>
-      <div style="margin-top:10px">vlastní čísla λ₁ = <b>${cz(l1, 2)}</b>, λ₂ = <b>${cz(l2, 2)}</b></div>
-      <div style="margin-top:8px">${kind}.</div>
-    </div></div>`;
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:17em">${plot}
+    ${cisla([
+      {n: "matice A", v: mat([[a, b], [b, c]], 1), s: 18},
+      {n: "vlastní číslo λ₁", v: cz(l1, 2), c: C.accent, s: 24},
+      {n: "vlastní číslo λ₂", v: cz(l2, 2), c: C.accent, s: 24},
+      {n: "množina q = 1", v: kind, s: 15}
+    ], {vyska: "17em", sirka: "15em"})}</div>`;
 }
 ```
 

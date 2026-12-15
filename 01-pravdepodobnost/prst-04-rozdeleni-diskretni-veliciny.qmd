@@ -90,6 +90,7 @@ Posunujte bod $t$ a sledujte, jak se v CDF mění hodnota $F(t)$: roste jen ve s
 :::
 
 ```{ojs}
+//| classes: rez-200
 // pravděpodobnostní funkce jako „tyčinky“: nulová čára s prázdnými kolečky, tyčinky s plnými
 Plot.plot({
   width,
@@ -155,6 +156,7 @@ import {textCz} from "../assets/text-cz.js"
 ```
 
 ```{ojs}
+//| classes: rez-440
 {
   const cw = 24, stripY = 36;
   const H = 375, gt = 160, gb = 320, nMax = 3000;

@@ -8,7 +8,7 @@ Jak daleko je od vás škola, když na ni půjdete tři bloky na východ a čty�
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -30,7 +30,7 @@ Ze střední školy znáte skalární součin dvou vektorů: součin jejich dél
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrý vektor $\mathbf a$ má pevnou délku $3$ a leží na ose. Šedý vektor $\mathbf b$ otáčíte a prodlužujete posuvníky. Čárkovaná úsečka je kolmý průmět $\mathbf b$ na $\mathbf a$: její délka je $|\mathbf b|\cos\theta$ a skalární součin je právě délka $\mathbf a$ krát tato úsečka. Pro úhel $90^\circ$ je průmět nulový (kolmé vektory), pro $0^\circ$ největší a pro $180^\circ$ záporný (vektory mířící proti sobě).
+Modrý vektor $\mathbf a$ má pevnou délku $3$ a leží na ose. Šedý vektor $\mathbf b$ otáčíte a prodlužujete posuvníky. Oranžový vektor je kolmý průmět $\mathbf b$ na $\mathbf a$ (čárkovaná úsečka ukazuje kolmost): jeho délka je $|\mathbf b|\cos\theta$ a skalární součin je právě délka $\mathbf a$ krát tato délka. Pro úhel $90^\circ$ je průmět nulový (kolmé vektory), pro $0^\circ$ největší a pro $180^\circ$ záporný (vektory mířící proti sobě).
 :::
 
 ```{ojs}
@@ -48,25 +48,29 @@ viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const arc = d3.range(0, th_m04 + 1, 2).map((d) => [0.7 * Math.cos(d * Math.PI / 180), 0.7 * Math.sin(d * Math.PI / 180)]);
   const plot = Plot.plot({
-    width: Math.min(width - 250, 480), height: (Math.min(width - 250, 480) - 40) * 4.6 / 8.4 + 20, style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: (Math.min(width - 310, 460) - 40) * 4.6 / 8.4 + 20, style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
     x: {domain: [-4.2, 4.2], axis: null}, y: {domain: [-0.4, 4.2], axis: null},
     marks: [
       seg([-4, 0], [4, 0], C.contextLight, 1),
       seg([0, 0], a, C.primary, 4), seg([0, 0], b, C.context, 4),
       seg(b, [b[0], 0], C.contextLight, 1.5, "4,4"),
-      seg([0, 0], [b[0], 0], C.accent, 5),
+      Math.abs(b[0]) > 0.05 ? Plot.arrow([{x1: 0, y1: 0, x2: b[0], y2: 0}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.accent, strokeWidth: 5, headLength: 12}) : null,
       Plot.line(arc, {x: (d) => d[0], y: (d) => d[1], stroke: C.text, strokeWidth: 1.5}),
       Plot.dot([[0, 0], a, b], {x: (d) => d[0], y: (d) => d[1], r: 4, fill: C.text}),
-      Plot.text([{x: a[0] + 0.3, y: -0.15, t: "a"}, {x: b[0], y: b[1] + 0.25, t: "b"}], {x: "x", y: "y", text: "t", fontSize: 14, fill: C.text})
+      Plot.text([{x: a[0] + 0.3, y: 0.2, t: "a"}, {x: b[0], y: b[1] + 0.25, t: "b"}], {x: "x", y: "y", text: "t", fontSize: 14, fill: C.text})
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:12em">${plot}
-    <div style="font-size:15px;min-width:230px">
-      <div>a = ${vec(a, 1)}, b = ${vec(b, 2)}</div>
-      <div style="margin-top:10px">a · b = ${cz(a[0], 1)}·${cz(b[0], 2)} + ${cz(a[1], 1)}·${cz(b[1], 2)} = <b>${cz(dotp, 2)}</b></div>
-      <div style="margin-top:8px">cos θ = ${cz(Math.cos(th), 2)}${dotp < 0 ? html`, vektory míří proti sobě (záporný součin)` : ""}</div>
-    </div></div>`;
+  const pr = [dotp / (la * la) * a[0], 0];   // kolmý průmět b na a
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:17em">${plot}
+    ${cisla([
+      {n: "vektor a", v: vec(a, 1), s: 17},
+      {n: "vektor b", v: vec(b, 2), s: 17},
+      {n: "úhel θ a kosinus cos θ", v: cz(th_m04, 0) + " °,  " + cz(Math.cos(th), 2)},
+      {n: "průmět b na a (oranžový vektor)", v: vec(pr, 2), c: C.accent, s: 17},
+      {n: "skalární součin a · b = |a| · (délka průmětu se znaménkem)", v: cz(dotp, 2), s: 26},
+      {n: "vzájemná poloha", v: th_m04 < 90 ? "ostrý úhel" : th_m04 === 90 ? "kolmé vektory" : "tupý úhel", s: 16}
+    ], {vyska: "17em", sirka: "15em"})}</div>`;
 }
 ```
 

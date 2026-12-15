@@ -26,50 +26,83 @@ Počítá se s úrovní dobré střední školy: čtenář viděl šipky v rovin
 
 Vektor si lze fyzikálně představit jako šipku, která ukazuje směr působení síly nebo směr pohybu. V geometrii chápeme vektor jako směr a délku posunutí. V této knize bude pojímán výrazně obecněji: vektor je uspořádaný seznam čísel, například osmnáct naměřených hodnot, a stejně se s ním budou provádět všechny základní operace. Zobrazení šipkou však bude pro svou názornost využíváno ve vizualizacích. Od dalších kapitol se proto používá výhradně slovo **vektor**, a šipka je jeho obrázek.
 
-## Jedno měření, jedna souřadnice
+## Jedna data, dva pohledy
 
-Zde je celé tajemství prvního kroku. Dvě pozorování, například body ze dvou testů, jsou **dvě souřadnice** jednoho bodu v rovině. Tři pozorování jsou bod v trojrozměrném prostoru. Osmnáct pozorování je bod v osmnáctirozměrném prostoru, který si sice nenakreslíme, ale vlastnosti délky, úhlu a kolmosti platí stejně jako v rovině. Proto zachytí každý obrázek ve dvou nebo třech rozměrech to, co se děje v osmnácti.
+Zde je celé tajemství prvního kroku: **pozorování jsou souřadnice**. Dvě pozorování, například body ze dvou testů, jsou dvě souřadnice jednoho bodu v rovině, jak to zavedl [René Descartes (1596–1650)]{.smallcaps}, tři pozorování jsou bod v trojrozměrném prostoru a osmnáct pozorování je bod v osmnáctirozměrném prostoru, který sice nenakreslíme, ale délka, úhel a kolmost v něm platí stejně jako v rovině. Proto zachytí každý obrázek ve dvou nebo třech rozměrech to, co se děje v osmnácti. Podívejme se na nejmenší příklad: dva studenti psali dva testy. Výsledky zapíšeme do tabulky, které se říká [datová matice]{.highlight-term}: každý řádek je jeden student (pozorování) a každý sloupec jeden test (proměnná). Stejná čtyři čísla se dají číst jako dva vektory dvěma způsoby, po řádcích a po sloupcích, a pokaždé vznikne jiný obrázek. Prostor, do kterého kreslíme, se jmenuje podle toho, co je na **osách**.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Posuvníky nastavují hodnoty dvou pozorování, například počty bodů ze dvou testů. Bod v rovině jsou celá naše „data“ a vektor z počátku k bodu je zapsán souřadnicemi vedle obrázku. Délka vektoru je vzdálenost bodu od počátku. Zkuste nastavit stejné hodnoty obou pozorování: bod leží na úhlopříčce, přímce „stejných hodnot“, a na ní má význam průměr (viz kapitola o průmětu).
+Vlevo se matice čte **po řádcích**: osy jsou testy a body jsou studenti. Vpravo **po sloupcích**: osy jsou studenti a vektory jsou testy. Oranžová je pořád jedna a tatáž hodnota tabulky, klikněte na jinou a najděte ji v obou obrázcích. Čísla můžete přepsat: změna jedné hodnoty posune v každém obrázku jeden bod.
 :::
 
 ```{ojs}
-//| classes: rez-slider-2 cols-2
-viewof x1_m00 = Inputs.range([0, 10], {step: 0.5, value: 7, label: "1. pozorování"})
-viewof x2_m00 = Inputs.range([0, 10], {step: 0.5, value: 4, label: "2. pozorování"})
-```
-
-```{ojs}
-//| classes: rez-330
+//| classes: rez-500
 {
-  const a = x1_m00, b = x2_m00;
-  const seg = (x1, y1, x2, y2, stroke, w, dash) => Plot.link([{x1, y1, x2, y2}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
-  const plot = Plot.plot({
-    width: Math.min(width - 190, 520), height: Math.min(width - 190, 520), style: plotStyle, marginLeft: 44, marginRight: 20, marginTop: 20, marginBottom: 44,   // stejné měřítko obou os
-    x: {domain: [0, 10], grid: true, label: "1. pozorování"}, y: {domain: [0, 10], grid: true, label: "2. pozorování"},
-    marks: [
-      seg(0, 0, 10, 10, C.contextLight, 1.5, "5,4"),
-      seg(a, 0, a, b, C.contextLight, 1, "3,3"), seg(0, b, a, b, C.contextLight, 1, "3,3"),
-      seg(0, 0, a, b, C.primary, 3.5),
-      Plot.dot([{x: a, y: b}], {x: "x", y: "y", r: 6, fill: C.primary}),
-      Plot.text([{x: 9.4, y: 9.9, t: "stejné hodnoty"}], {x: "x", y: "y", text: "t", fill: C.context, fontSize: 12})
-    ]
-  });
-  // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:12em">${plot}
-    <div style="font-size:15px;min-width:170px">
-      <div>vektor dat: ${vec([a, b], 1)}</div>
-      <div style="margin-top:12px">délka <b>${cz(Math.hypot(a, b), 2)}</b><br>(Pythagorova věta)</div>
-      <div style="margin-top:8px">úhel vůči ose ${cz(Math.atan2(b, a) * 180 / Math.PI, 0)} °</div>
-    </div></div>`;
+  const students = ["Adam", "Bára"], tests = ["T1", "T2"];
+  const X = [[8, 5], [3, 7]];            // řádky jsou studenti, sloupce testy
+  let sel = [0, 0];                      // zvýrazněná hodnota [řádek, sloupec]
+  const root = html`<div></div>`, info = html`<div style="text-align:center;font-size:16px;min-height:2.2em;margin-top:8px"></div>`, pics = html`<div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:14px"></div>`;
+  const inputs = X.map((r, i) => r.map((v, j) => {
+    const el = html`<input type="number" min="0" max="10" step="1" value="${v}" aria-label="${students[i]}, ${tests[j]}">`;
+    el.onfocus = () => { sel = [i, j]; redraw(); };
+    el.oninput = () => { const q = parseFloat(el.value); if (q >= 0 && q <= 10) { X[i][j] = q; redraw(); } };
+    return el;
+  }));
+  const th = (t) => html`<th style="padding:4px 14px;text-align:center;font-weight:600">${t}</th>`;
+  const table = html`<table style="margin:0 auto;border-collapse:collapse;font-size:17px;width:auto">
+    <tr>${["", ...tests].map(th)}</tr>
+    ${students.map((s, i) => html`<tr>${th(s)}${inputs[i].map((el) => html`<td style="padding:4px 8px">${el}</td>`)}</tr>`)}
+  </table>`;
+
+  // jeden obrázek: body pts = [{x, y, t}], názvy os, zvýrazněný bod k a jeho souřadnice ax (0 vodorovná, 1 svislá)
+  const picture = (title, sub, pts, axes, k, ax, arrows) => {
+    const w = width < 600 ? Math.min(width, 380) : Math.min((width - 24) / 2, 400), p = pts[k];
+    // zvýrazněná souřadnice: úsek na ose a čárkovaná spojnice k bodu
+    const onAxis = ax === 0 ? [p.x, 0] : [0, p.y];
+    const plot = Plot.plot({
+      width: w, height: w, style: {...plotStyle, fontSize: "13px"}, marginLeft: 40, marginBottom: 40, marginTop: 24, marginRight: 24,
+      x: {domain: [0, 10], ticks: 5, grid: true, label: axes[0], labelAnchor: "center", labelArrow: "none"},
+      y: {domain: [0, 10], ticks: 5, grid: true, label: axes[1], labelArrow: "none"},
+      marks: [
+        arrows ? Plot.arrow(pts, {x1: 0, y1: 0, x2: "x", y2: "y", stroke: C.primary, strokeWidth: 3, headLength: 5}) : null,
+        Plot.link([0], {x1: onAxis[0], y1: onAxis[1], x2: p.x, y2: p.y, stroke: C.accent, strokeWidth: 1.5, strokeDasharray: "5,4"}),
+        Plot.link([0], {x1: 0, y1: 0, x2: onAxis[0], y2: onAxis[1], stroke: C.accent, strokeWidth: 6}),
+        Plot.dot(pts, {x: "x", y: "y", r: 6, fill: C.primary}),
+        Plot.text(pts, {x: "x", y: "y", text: "t", dy: -16, fill: C.text, fontSize: 15, fontWeight: 600})
+      ]
+    });
+    return html`<div style="width:${w}px"><div style="font-weight:600;font-size:17px;text-align:center">${title}</div>
+      <div style="font-size:14px;text-align:center;color:${C.context};margin-bottom:4px">${sub}</div>${plot}</div>`;
+  };
+
+  function redraw() {
+    inputs.forEach((r, i) => r.forEach((el, j) => {
+      const on = sel[0] === i && sel[1] === j;
+      el.style.cssText = `width:3.4em;font:inherit;text-align:center;padding:3px;background:transparent;color:${on ? C.accent : C.text};font-weight:${on ? 700 : 400};border:${on ? 2 : 1}px solid ${on ? C.accent : C.contextLight};border-radius:4px;`;
+    }));
+    const [i, j] = sel;
+    info.innerHTML = `zvýrazněná hodnota (${students[i]}, ${tests[j]}): <b style="color:${C.accent};font-size:26px">${X[i][j]}</b> je souřadnice bodu vlevo i vektoru vpravo`;
+    pics.replaceChildren(
+      picture("Prostor proměnných", "osy jsou testy, body jsou studenti", students.map((t, q) => ({x: X[q][0], y: X[q][1], t})), tests, i, j, false),
+      picture("Prostor pozorování", "osy jsou studenti, vektory jsou testy", tests.map((t, q) => ({x: X[0][q], y: X[1][q], t})), students, j, i, true)
+    );
+  }
+  root.append(table, pics, info);
+  redraw();
+  return root;
 }
 ```
 
+Každý z obrázků se hodí k něčemu jinému:
+
+- [Prostor proměnných]{.highlight-term} (anglicky *variable space*) má za každou proměnnou jednu osu a každé pozorování je v něm bod. Je to známý bodový graf: je v něm vidět mrak bodů, skupiny, odlehlí studenti a souvislost obou testů, jak ji popisuje [korelace](../01-pravdepodobnost/prst-08-dve-veliciny.qmd).
+- [Prostor pozorování]{.highlight-term} (anglicky *observation space* nebo *subject space*) má jednu osu za každé pozorování, tady za každého studenta, a každá proměnná je v něm vektor. Po odečtení průměrů je v něm směrodatná odchylka (až na měřítko) délka, korelace kosinus úhlu a regrese [průmět do podprostoru](mat-06-prumet-do-podprostoru.qmd).
+
+Když přibude student, v prostoru proměnných přibude **bod**, ale v prostoru pozorování přibude **osa**. Pro třicet studentů má tedy každý test třicet souřadnic. Nakreslit všechny osy najednou nejde, ale dva testy jsou pořád jen dva vektory a délky a úhly mezi nimi nakreslit umíme.
+
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Pozorování jsou souřadnice: $n$ pozorování je jeden vektor, tedy jeden bod, v $n$ rozměrech. Všechny geometrické pojmy v této části, délka, úhel, kolmost a průmět, mají v $n$ rozměrech stejný význam jako v rovině.
+$n$ pozorování je jeden vektor, tedy jeden bod, v $n$ rozměrech, a všechny geometrické pojmy této části (délka, úhel, kolmost, průmět) mají v $n$ rozměrech stejný význam jako v rovině. Prostor se jmenuje podle os. V **prostoru proměnných** jsou osy proměnné a body pozorování (řádky datové matice). V **prostoru pozorování** jsou osy pozorování a vektory proměnné (sloupce datové matice).
 :::
 
 ::: {.column-margin .osobnost}
@@ -111,7 +144,9 @@ Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 kviz([
   {"q": "Šest pozorování jedné veličiny je v geometrickém pohledu", "options": ["vektor v šestirozměrném prostoru (bod)", "šest bodů na přímce", "bod v rovině"], "correct": 0, "why": "Každé pozorování je jedna souřadnice, takže šest pozorování je jeden vektor v 6 rozměrech."},
   {"q": "Data (3; 4) jsou vektor v rovině. Jeho délka je", "options": ["7", "5", "12"], "correct": 1, "why": "Pythagorova věta: √(3² + 4²) = 5, nikoli součet 3 + 4."},
-  {"q": "Na které přímce leží body se stejnými hodnotami obou pozorování?", "options": ["na úhlopříčce, přímce stejných hodnot", "na ose x", "na ose y"], "correct": 0, "why": "Body (a; a) leží na přímce y = x. Na ní má význam průměr."}
+  {"zadani": "Datová matice má v řádcích 30 pacientů a ve sloupcích 2 proměnné: věk a krevní tlak."},
+  {"q": "Co jsou body v prostoru proměnných (v bodovém grafu)?", "options": ["30 pacientů", "2 proměnné", "60 naměřených hodnot"], "correct": 0, "why": "Osy jsou věk a tlak, každý pacient je jeden bod se dvěma souřadnicemi."},
+  {"q": "Kolik os má prostor pozorování?", "options": ["2", "30", "60"], "correct": 1, "why": "Prostor se jmenuje podle os a pozorování je tu pacient, takže každý pacient má svou osu. Věk a tlak jsou v tomto prostoru dva vektory, každý má 30 souřadnic."}
 ])
 ```
 :::
@@ -120,6 +155,7 @@ kviz([
 ## Klíčové poznatky
 - Vektor je v této knize uspořádaný seznam čísel; šipka je jeho obrázek
 - $n$ pozorování je jeden vektor v $n$ rozměrech; délka, úhel a kolmost fungují jako v rovině
+- Datová matice se čte dvěma způsoby: řádky jsou body v prostoru proměnných (bodový graf), sloupce jsou vektory v prostoru pozorování (délky, úhly, průměty)
 - Obrázky ve dvou a třech rozměrech zachycují totéž, co se děje v mnoha rozměrech
 - Tato část sbírá jen pojmy potřebné pro statistiku a každý vysvětluje od známého k abstraktnímu
 :::

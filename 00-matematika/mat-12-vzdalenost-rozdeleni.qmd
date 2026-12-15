@@ -22,11 +22,43 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Rozdělení jako bod trojúhelníku
 
-Pravděpodobnosti $(p_1,p_2,p_3)$ se součtem jedna jsou souřadnice bodu v trojúhelníku. Vlastně je to vektor v trojrozměrném prostoru ležící v rovině $p_1+p_2+p_3=1$. Všechny vzdálenosti z kapitoly o metrikách se dají použít: součet absolutních rozdílů (tzv. celková variace, po vydělení dvěma největší rozdíl pravděpodobnosti libovolného jevu), euklidovská vzdálenost nebo největší rozdíl. Přibývá i vzdálenost **Hellingerova**: odmocniny pravděpodobností $(\sqrt{p_1},\sqrt{p_2},\sqrt{p_3})$ mají součet druhých mocnin roven jedné, leží tedy na **jednotkové kouli**, a vzdálenost dvou rozdělení je úhel (oblouk) mezi odpovídajícími body koule. A konečně míra, která vzdáleností není: [Kullbackova–Leiblerova divergence]{.highlight-term} (ztráta informace při záměně rozdělení), která není symetrická.
+Pravděpodobnosti $(p_1,p_2,p_3)$ se součtem jedna jsou souřadnice bodu v trojúhelníku. Vlastně je to vektor v trojrozměrném prostoru ležící v rovině $p_1+p_2+p_3=1$. Všechny vzdálenosti z kapitoly o metrikách se dají použít: součet absolutních rozdílů (tzv. celková variace, po vydělení dvěma největší rozdíl pravděpodobnosti libovolného jevu), euklidovská vzdálenost nebo největší rozdíl. Přibývá i vzdálenost **Hellingerova**, kterou v roce 1909 zavedl [Ernst Hellinger (1883–1950)]{.smallcaps}: odmocniny pravděpodobností $(\sqrt{p_1},\sqrt{p_2},\sqrt{p_3})$ mají součet druhých mocnin roven jedné, leží tedy na **jednotkové kouli**, a vzdálenost dvou rozdělení je úhel (oblouk) mezi odpovídajícími body koule. A konečně míra, která vzdáleností není: [Kullbackova–Leiblerova divergence]{.highlight-term} (ztráta informace při záměně rozdělení), kterou v roce 1951 popsali [Solomon Kullback (1907–1994)]{.smallcaps} a [Richard Leibler (1914–2003)]{.smallcaps} a která není symetrická.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/hellinger-uhel.jpg){.light-content}
+
+![](../assets/portrety/hellinger-uhel-dark.jpg){.dark-content}
+
+**Ernst Hellinger**  
+*1883 – 1950, Chicago*
+
+Německý matematik, žák Davida Hilberta. V roce 1909 zavedl vzdálenost dvou rozdělení jako úhel mezi odmocninami pravděpodobností, dnes se používá v odhadech a testech shody rozdělení.
+<small>Portrét není dostupný pod volnou licencí</small>
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/kullback.jpg)
+
+**Solomon Kullback**  
+*1907 – 1994, Boynton Beach*
+
+Americký matematik a kryptoanalytik, později profesor na univerzitě George Washingtona. S Richardem Leiblerem popsal v roce 1951 míru informace, která měří ztrátu při záměně jednoho rozdělení druhým.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/leibler.jpg)
+
+**Richard Leibler**  
+*1914 – 2003, Reston*
+
+Americký matematik a kryptoanalytik, spoluautor Kullbackovy–Leiblerovy divergence (1951). Pracoval v americké Národní bezpečnostní agentuře.
+<small>Portrét: Wikimedia Commons, volné dílo (National Security Agency)</small>
+:::
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Trojúhelník má rohy pro tři možnosti. Modrý bod $P$ a šedý bod $Q$ jsou dvě rozdělení, jejichž polohu nastavujete posuvníky (každé rozdělení dvěma). Pod grafem jsou vzdálenosti mezi nimi. Přesuňte oba body k sobě: všechny vzdálenosti klesají k nule. Přesuňte jeden z nich k okraji trojúhelníku (pravděpodobnost nějaké možnosti blízko nuly): Kullbackovy–Leiblerovy míry v jednom směru vystřelí vysoko, v druhém zůstanou malé. To je jejich nesymetrie.
+Trojúhelník má rohy pro tři možnosti. Modrý bod $P$ a šedý bod $Q$ jsou dvě rozdělení, jejichž polohu nastavujete posuvníky (každé rozdělení dvěma). Vpravo od grafu jsou vzdálenosti mezi nimi. Přesuňte oba body k sobě: všechny vzdálenosti klesají k nule. Přesuňte jeden z nich k okraji trojúhelníku (pravděpodobnost nějaké možnosti blízko nuly): Kullbackovy–Leiblerovy míry v jednom směru vystřelí vysoko, v druhém zůstanou malé. To je jejich nesymetrie.
 :::
 
 ```{ojs}

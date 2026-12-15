@@ -8,8 +8,10 @@ Zkuste popsat průběh teploty během dne. Můžete udat hodnotu v každé hodin
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
+import {scenePlayer} from "../assets/scenes.js"
+import {funkceScenes, funkceDraw} from "../assets/scene-funkce.js"
 ```
 
 ```{ojs}
@@ -24,14 +26,29 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 Funkce $f$ na intervalu je „vektor“, jehož souřadnice je hodnota $f(x)$ pro každé $x$. Funkce se dají sčítat a násobit číslem, jejich lineární kombinace je opět funkce. Skalární součin dvou funkcí je **součet součinů souřadnic**, to jest [integrál]{.highlight-term} z jejich součinu: $\langle f,g\rangle=\int f(x)g(x)\,dx$. Délka funkce je odmocnina ze skalárního součinu se sebou samou a vzdálenost funkcí je délka jejich rozdílu. Všechno ostatní následuje: dvě funkce jsou **kolmé**, pokud je integrál z jejich součinu nulový. Například sinus s různými frekvencemi jsou na intervalu $\langle0;\pi\rangle$ navzájem kolmé.
 
-## Průmět funkce
+## Vektory a funkce vedle sebe
 
-Stejně jako se vektor promítá do roviny, funkce se promítá do podprostoru funkcí, například do lineárních kombinací několika sinusovek. Nejbližší funkce podprostoru je kolmý průmět a jeho koeficienty jsou skalární součiny: u kolmých funkcí není třeba řešit rovnice, každý koeficient se spočítá zvlášť (Fourierovy koeficienty). Čím více sinusovek, tím je podprostor větší a průmět blíž k původní funkci.
+Nejlépe se to pochopí, když se na obojí díváte zároveň. Animace ukazuje vlevo vektory a vpravo funkce a každou scénu provádí na obou stranách stejně: souřadnice, součet, násobek číslem, skládání z báze (vektor ze základních směrů, funkce z funkcí $1$, $x$, $x^2$), směs rozdělení a nakonec kolmý průmět.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Šedá křivka je funkce $f$, modrá křivka je její průmět do podprostoru prvních $m$ sinusovek $\sin x,\sin2x,\dots,\sin mx$ (každá kolmá na ostatní). Posuvníkem zvyšujete $m$: podprostor roste, průmět se přibližuje funkci a vzdálenost (délka zbytku, tedy $L^2$ vzdálenost) klesá. Přepínač vybírá funkci: pro obdélníkovou funkci se konverguje pomalu, pro hladkou parabolu rychle.
+Vlevo jsou vektory, vpravo funkce a každá scéna provádí tentýž krok na obou stranách. Modrá a šedá jsou vstupy kroku, oranžová je jeho výsledek (součet, násobek, složená funkce, směs nebo průmět). Scény přepínají tlačítka a tečky. Všimněte si, že předpis pod obrázkem je vlevo i vpravo stejný, jen místo „po souřadnicích“ je vpravo „po bodech“.
 :::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: funkceScenes, draw: funkceDraw, invalidation})
+```
+
+Funkce se tedy sčítají, násobí číslem a skládají z jednodušších funkcí tak, jak se skládají vektory. Z toho plynou dvě věci důležité pro statistiku: rozdělení pravděpodobnosti se dá složit z jednodušších (směs rozdělení), a funkci lze promítat stejně jako vektor.
+
+## Průmět funkce
+
+Poslední scéna animace ukázala, že se funkce promítá do podprostoru stejně jako vektor: nejbližší funkce podprostoru je kolmý průmět, zbytek je na podprostor kolmý a platí Pythagorova věta. Funkce $x^2$ se tam promítla do funkcí tvaru $a+bx$, tedy do dvourozměrného podprostoru s bází $1$ a $x$. U kolmých bázových funkcí je počítání nejjednodušší: každý koeficient se spočítá zvlášť jako skalární součin, vydělený druhou mocninou délky bázové funkce. Takové koeficienty tvoří Fourierovu řadu, kde bází jsou sinusovky.
+
+::: {.callout-note collapse="true"}
+## Pro zájemce: průmět do sinusovek (Fourierova řada)
+Šedá křivka je funkce $f$, modrá křivka je její průmět do podprostoru prvních $m$ sinusovek $\sin x,\sin2x,\dots,\sin mx$ (každá kolmá na ostatní). Posuvníkem zvyšujete $m$: podprostor roste, průmět se přibližuje funkci a vzdálenost (délka zbytku, tedy $L^2$ vzdálenost) klesá. Přepínač vybírá funkci: pro obdélníkovou funkci se konverguje pomalu, pro hladkou parabolu rychle.
 
 ```{ojs}
 //| classes: rez-slider-2 cols-2
@@ -51,7 +68,7 @@ viewof m_m11 = Inputs.range([1, 15], {step: 1, value: 3, label: "m (počet sinus
   const err = Math.sqrt(ip((x) => (f(x) - approx(x, m)) ** 2, () => 1));
   const norm = Math.sqrt(ip(f, f));
   const plot = Plot.plot({
-    width, height: 280, style: plotStyle, marginLeft: 44,
+    width: Math.max(260, width - 290), height: 280, style: plotStyle, marginLeft: 44,
     x: {domain: [0, Math.PI], ticks: [0, Math.PI / 2, Math.PI], tickFormat: (v) => v === 0 ? "0" : v < 3 ? "π/2" : "π", label: "x"},
     y: {domain: [-0.3, 1.5], grid: true, label: null},
     marks: [
@@ -61,11 +78,16 @@ viewof m_m11 = Inputs.range([1, 15], {step: 1, value: 3, label: "m (počet sinus
     ]
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
-  return html`${plot}<div style="font-size:14px;min-height:4.4em">Podprostor má <b>${m}</b> ${m === 1 ? "rozměr" : m < 5 ? "rozměry" : "rozměrů"} (sinusovky 1 až ${m}). Délka zbytku (vzdálenost f od průmětu) <b>${cz(err, 3)}</b>
-    z délky funkce ${cz(norm, 3)}, tedy ${cz(100 * (1 - err * err / (norm * norm)), 1)} % „energie“ funkce je zachyceno.<br>
-    Koeficienty: ${coef.slice(0, 5).map((c, i) => "b" + (i + 1) + " = " + cz(c, 2)).join("; ")} …</div>`;
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
+    ${cisla([
+      {n: "rozměr podprostoru (počet sinusovek)", v: String(m), s: 22},
+      {n: "délka zbytku (vzdálenost f od průmětu)", v: cz(err, 3) + " z " + cz(norm, 3), s: 20},
+      {n: "zachycená „energie“ funkce", v: cz(100 * (1 - err * err / (norm * norm)), 1) + " %", c: C.accent, s: 28},
+      {n: "koeficienty b₁ až b₅", v: coef.slice(0, 5).map((c) => cz(c, 2)).join("; ") + " …", s: 15}
+    ], {vyska: "19em", sirka: "13em"})}</div>`;
 }
 ```
+:::
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si

@@ -8,7 +8,7 @@ Máte tři pokyny pro cestu po městě: „sto metrů na sever“, „sto metrů
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -22,11 +22,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Dva vektory, které se „sloučí“
 
-Dva vektory v rovině jsou **nezávislé**, pokud míří různými směry: žádný není násobkem druhého. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každý se dá vyjádřit pomocí druhého a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Pro dva vektory v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Je-li nula, vektory leží v jedné přímce.
+Dva vektory v rovině jsou **nezávislé**, pokud míří různými směry: žádný není násobkem druhého. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každý se dá vyjádřit pomocí druhého a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Pro dva vektory v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Spočítá se jako délka jednoho vektoru krát délka druhého krát sinus úhlu $\theta$ mezi nimi, $|\mathbf u|\,|\mathbf v|\sin\theta$, a stejné číslo dá determinant. Je-li nula, vektory leží v jedné přímce: úhel je $0^\circ$ nebo $180^\circ$ a sinus zmizí.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrý vektor $\mathbf u$ je pevný, šedý vektor $\mathbf v$ má stejnou délku a otáčíte jím posuvníkem. Světlý rovnoběžník je plocha, kterou vektory určují. Zkuste postupně úhel $0^\circ$, $90^\circ$ a $180^\circ$: u kolmých vektorů je rovnoběžník největší, a když vektory leží na jedné přímce, zmizí. Pod grafem je vidět, jakou množinu vyplní jejich lineární kombinace.
+Modrý vektor $\mathbf u$ je pevný, šedý vektor $\mathbf v$ má stejnou délku a otáčíte jím posuvníkem. Světlý rovnoběžník je plocha, kterou vektory určují. Zkuste postupně úhel $0^\circ$, $90^\circ$ a $180^\circ$: u kolmých vektorů je rovnoběžník největší, a když vektory leží na jedné přímce, zmizí. Vpravo je plocha spočtená dvakrát, z délek a úhlu a z determinantu, a vždy vyjde totéž. Dole je vidět, jakou množinu vyplní jejich lineární kombinace.
 :::
 
 ```{ojs}
@@ -43,7 +43,7 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi v
   const dep = Math.abs(det) < 0.05;
   const seg = (p, q, stroke, w, dash) => Plot.link([{x1: p[0], y1: p[1], x2: q[0], y2: q[1]}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke, strokeWidth: w, strokeDasharray: dash});
   const plot = Plot.plot({
-    width: Math.min(width - 240, 480), height: (Math.min(width - 240, 480) - 40) * 5 / 8 + 20, style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
+    width: Math.min(width - 310, 460), height: (Math.min(width - 310, 460) - 40) * 5 / 8 + 20, style: plotStyle, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,   // stejné měřítko obou os
     x: {domain: [-4, 4], axis: null}, y: {domain: [-1, 4], axis: null},
     marks: [
       dep ? seg([-4, 0], [4, 0], C.contextLight, 4) : Plot.line([u, [u[0] + v[0], u[1] + v[1]], v, [0, 0], u], {x: (d) => d[0], y: (d) => d[1], fill: C.primaryLight, fillOpacity: 0.5, stroke: C.contextLight}),
@@ -51,13 +51,18 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi v
       Plot.dot([[0, 0]], {x: (d) => d[0], y: (d) => d[1], r: 4, fill: C.text})
     ]
   });
+  const lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;min-height:13em">${plot}
-    <div style="font-size:15px;min-width:220px">
-      <div>u = ${vec(u, 1)}, v = ${vec(v, 2)}</div>
-      <div style="margin-top:10px">plocha rovnoběžníku = |det ${mat([[u[0], v[0]], [u[1], v[1]]], 2)}| = <b>${cz(Math.abs(det), 2)}</b></div>
-      <div style="margin-top:10px">${dep ? html`Vektory leží na jedné přímce: <b>jsou závislé</b>, kombinace vyplní jen přímku (jeden rozměr).` : html`Vektory míří různými směry: <b>jsou nezávislé</b>, kombinace vyplní celou rovinu (dva rozměry).`}</div>
-    </div></div>`;
+  return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
+    ${cisla([
+      {n: "vektor u", v: vec(u, 1), s: 17},
+      {n: "vektor v", v: vec(v, 2), s: 17},
+      {n: "délky |u| a |v|", v: cz(lu, 2) + " a " + cz(lv, 2)},
+      {n: "úhel θ", v: cz(th_m02, 0) + " °"},
+      {n: "plocha = |u| · |v| · sin θ", v: cz(lu * lv * Math.sin(th), 2), c: C.accent, s: 26},
+      {n: "totéž z determinantu |det|", v: cz(Math.abs(det), 2)},
+      {n: "kombinace vyplní", v: dep ? "jen přímku (1 rozměr)" : "celou rovinu (2 rozměry)", s: 16}
+    ], {vyska: "19em", sirka: "13em"})}</div>`;
 }
 ```
 

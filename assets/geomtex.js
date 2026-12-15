@@ -17,3 +17,23 @@ export function mat(rows, d = 1) {
 }
 
 export const vec = (v, d = 1) => mat(v.map((x) => [x]), d);
+// Sloupec důležitých čísel vedle obrázku (vzor: ukázka ve kapitole o vzdálenosti rozdělení).
+// Každá položka: {n: název (malé šedé písmo), v: hodnota (text nebo prvek, například mat() či vec()), c: barva hodnoty, s: velikost písma v px}.
+// Hlavní výsledek má mít barvu akcentu, ostatní tmavý text; sloupec má pevnou výšku, ať stránka neskáče.
+//   html`<div style="display:flex;gap:18px;flex-wrap:wrap">${plot}${cisla([{n: "délka", v: "5,00", c: C.accent}], {vyska: "12em"})}</div>`
+export function cisla(polozky, {vyska = "12em", sirka = "9em"} = {}) {
+  const sloupec = document.createElement("div");
+  sloupec.style.cssText = `display:flex;flex-direction:column;gap:8px;min-height:${vyska};width:${sirka};flex:none;`;
+  polozky.forEach(({n, v, c = "inherit", s = 20}) => {
+    const box = document.createElement("div");
+    const nadpis = document.createElement("div");
+    nadpis.style.cssText = "font-size:12px;color:var(--jh-context, #888);";
+    nadpis.textContent = n;
+    const hodnota = document.createElement("div");
+    hodnota.style.cssText = `font-size:${s}px;font-weight:bold;color:${c};`;
+    if (v instanceof Node) hodnota.append(v); else hodnota.textContent = v;
+    box.append(nadpis, hodnota);
+    sloupec.append(box);
+  });
+  return sloupec;
+}

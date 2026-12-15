@@ -73,10 +73,13 @@ Při zapojení každé kapitoly:
 
 ## 5. Drobnosti a úklid
 
+- [x] Úpravy části Geometrické základy (15. 12. 2026): „Jedna data, dva pohledy“ přesunuto do `mat-00`, důležitá čísla vpravo od obrázku ve všech ukázkách (`cisla()` v `geomtex.js`), obsah rovnoběžníku v `mat-02`, SVD po vrstvách na malé matici v `mat-09`, matice metrik a ukázka „Metrika zapsaná maticí“ v `mat-10`, animace „Vektory a funkce vedle sebe“ v `mat-11`, osobnosti Penrose, Mahalanobis, Hellinger, Kullback a Leibler.
 - [x] `prst-10` a úvod `mat-00`: doplněna historická osobnost do okraje, `prst-01` má jméno s roky (audit A2, A3, 15. 12. 2026).
 - [ ] Odložená úprava v `git stash` (z dřívějšího počítače): blok „Pozor: součet veličin není součet hustot“. Rozhodnout, zda ho přidat do `prst-10`, potom stash smazat.
 - [x] Geometrický oddíl s ukázkou přidán do `prst-01`, `02`, `03`, `06`, `07` a zmínka v `01-pravdepodobnost/intro.qmd` (audit B3, 15. 12. 2026).
-- [ ] Audit kapitol (`docs_for_agents/audit-kapitol.md`): zbývá B1 (chybějící `rez-` třídy u OJS buněk, technikálie) a Sturgesovy životní roky v `dskr-04` (nelze ověřit).
+- [x] Audit kapitol: doplněny rezervy výšky (`rez-…`) u samostatných ukázek v `prst-01` až `prst-05` (15. 12. 2026), soubor s auditem smazán.
+- [ ] Sturgesovy životní roky v `dskr-04` doplnit z ověřeného zdroje (nelze ověřit, zatím bez roků).
+- [ ] Ukázky v `prst-03`, `prst-04` a `prst-05`, kde jsou posuvníky nebo data a graf v jedné buňce, rezervu nemají. Rezerva by se použila i na prázdné výstupy, řešením je rozdělit buňku na posuvníky a graf.
 - [x] Smazat staré HTML náhledy v `_drafts/` (15. 12. 2026).
 - [x] `CLAUDE.md`: opravit větu, že `_drafts/` je prázdná (15. 12. 2026).
 

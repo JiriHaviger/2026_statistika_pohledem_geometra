@@ -63,6 +63,7 @@ Osm lidí je zváženo na poměrové stupnici (číslo je hmotnost v kg, barva z
 :::
 
 ```{ojs}
+//| classes: rez-440
 {
   const H = 330, m = 40;
   const kg = [52, 58, 66, 73, 81, 90, 104, 124];
@@ -317,6 +318,7 @@ Plot.plot({
 ```
 
 ```{ojs}
+//| classes: rez-200
 Plot.plot({
   width,
   height: 220,
@@ -423,6 +425,7 @@ levels31 = [
 ```
 
 ```{ojs}
+//| classes: rez-240
 {
   const tbl = html`<table style="font-size:14px;border-collapse:collapse"></table>`;
   // jednotlivé symboly: nové tučně, zděděné šedě

@@ -8,7 +8,7 @@ Když se podíváte na fotografii, rozeznáte tvář i v rozmazaném náhledu: h
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, cisla} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -24,13 +24,48 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcový vektor krát řádkový vektor krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
 
+Vrstvy je nejlépe vidět na malé tabulce. Tabulka $6\times6$ níže je obrázek obličeje (modrá je $1$, světlá $0$): oči, ústa a obrys. Singulární rozklad ji rozdělí na tři vrstvy. Každá vrstva je **sloupec krát řádek krát číslo**: sloupec $\mathbf u_i$ říká, kterých řádků se vrstva týká, řádek $\mathbf v_i^\top$ kterých sloupců a číslo $\sigma_i$ je její síla. V maticovém zápisu
+
+$$M=\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top+\sigma_3\mathbf u_3\mathbf v_3^\top .$$
+
+::: {.callout-note}
+## Jak číst ukázku
+Vlevo je tabulka $M$ s čísly, vpravo její tři vrstvy: modrá jsou kladné hodnoty, šedá záporné. U každé vrstvy je nahoře její řádek $\mathbf v^\top$, vlevo její sloupec $\mathbf u$ (jsou to ty dva proužky) a pod ní síla $\sigma$ a podíl energie. Každé políčko vrstvy je součin políčka proužku vlevo, políčka proužku nahoře a čísla $\sigma$. Součet tří vrstev je přesně tabulka vlevo. První vrstva je nejsilnější a nese hrubý obrys, další dvě dolaďují.
+:::
+
+```{ojs}
+//| classes: rez-200
+{
+  const M = [[0, 1, 1, 1, 1, 0], [1, 0, 1, 1, 0, 1], [1, 1, 1, 1, 1, 1], [1, 0, 1, 1, 0, 1], [1, 1, 0, 0, 1, 1], [0, 1, 1, 1, 1, 0]];
+  const {U, S, V} = svdJ_m09(M);
+  const sz = Math.max(13, Math.min(26, Math.floor((width - 150) / 31))), tot = d3.sum(S, (s) => s * s), sub = "₀₁₂₃";
+  const panel = (r) => {
+    const u = U.map((row) => row[r]), v = V.map((row) => row[r]);
+    const L = u.map((ui) => v.map((vj) => S[r] * ui * vj));
+    const mu = d3.max(u, Math.abs), mv = d3.max(v, Math.abs);
+    return html`<div style="text-align:center">
+      <div style="display:inline-grid;grid-template-columns:${Math.round(sz / 2)}px auto;gap:3px;align-items:start">
+        <div></div>${mrizka_m09([v], sz, {h: Math.round(sz / 2), max: mv})}
+        ${mrizka_m09(u.map((x) => [x]), Math.round(sz / 2), {h: sz, max: mu})}${mrizka_m09(L, sz)}
+      </div>
+      <div style="font-size:13px;margin-top:6px">σ${sub[r + 1]} = <b>${cz(S[r], 2)}</b><br>${cz(100 * S[r] * S[r] / tot, 1)} % energie</div></div>`;
+  };
+  const op = (t) => html`<div style="font-size:28px;align-self:center;padding:0 2px">${t}</div>`;
+  return html`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-start">
+    <div style="text-align:center">${mrizka_m09(M, sz + 6, {cisla: true})}<div style="font-size:13px;margin-top:6px">tabulka M</div></div>
+    ${op("=")}${panel(0)}${op("+")}${panel(1)}${op("+")}${panel(2)}</div>`;
+}
+```
+
+Součet tří vrstev je přesně $M$, protože $M$ má hodnost $3$ (v obličeji jsou jen tři různé typy sloupců). U skutečných dat bývá vrstev víc, ale poslední jsou slabé a dá se je vynechat.
+
 ## Kolik vrstev stačí
 
 Prvních pár vrstev zachytí hlavní strukturu, další už jen jemné detaily. Kolik vrstev stačí, se dá posoudit podle toho, kdy se obrázek přestane znatelně zlepšovat.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho zjednodušení z prvních $k$ vrstev. Posuvníkem měníte $k$. Sledujte, jak se obrázek zpřesňuje: s jednou vrstvou je to jen hrubá skvrna, ale po několika vrstvách je úsměv rozeznatelný. Číslo pod obrázkem ukazuje, jaký podíl celkové „energie“ (součtu druhých mocnin singulárních čísel) $k$ vrstev zachytí. U dat tomu odpovídá podíl rozptylu vysvětlený prvními komponentami.
+Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho zjednodušení z prvních $k$ vrstev. Posuvníkem měníte $k$. Sledujte, jak se obrázek zpřesňuje: s jednou vrstvou je to jen hrubá skvrna, ale po několika vrstvách je úsměv rozeznatelný. Pod obrázky jsou jednotlivé vrstvy (nepoužité jsou zeslabené) a číslo vpravo ukazuje, jaký podíl celkové „energie“ (součtu druhých mocnin singulárních čísel) $k$ vrstev zachytí. U dat tomu odpovídá podíl rozptylu vysvětlený prvními komponentami.
 :::
 
 ```{ojs}
@@ -52,8 +87,8 @@ smile_m09 = {
   }));
 }
 
-svd_m09 = {
-  const A = smile_m09, m = A.length, n = A[0].length;
+svdJ_m09 = (A) => {
+  const m = A.length, n = A[0].length;
   const U = A.map((r) => r.slice());
   const V = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1 : 0));
   for (let sweep = 0; sweep < 40; sweep++) {
@@ -80,15 +115,27 @@ svd_m09 = {
   const idx = S.map((s, j) => j).sort((a, b) => S[b] - S[a]);
   return {U: U.map((r) => idx.map((j) => r[j])), S: idx.map((j) => S[j]), V: V.map((r) => idx.map((j) => r[j]))};
 }
+
+svd_m09 = svdJ_m09(smile_m09)
+
+// barva políčka: kladné hodnoty modře, záporné šedě, nula je barva pozadí
+barva_m09 = (v, m = 1) => d3.interpolateRgb(C.bg, v >= 0 ? C.primary : C.context)(Math.min(1, Math.abs(v) / m))
+
+// mřížka políček jako prvek HTML (volitelně s čísly v políčkách), w a h je rozměr políčka
+mrizka_m09 = (M, w, {h = w, cisla = false, max = 1} = {}) => {
+  const el = html`<div style="display:inline-grid;grid-template-columns:repeat(${M[0].length}, ${w}px);gap:1px;background:${C.grid};padding:1px;vertical-align:top"></div>`;
+  M.forEach((r) => r.forEach((v) => el.append(html`<div style="width:${w}px;height:${h}px;background:${barva_m09(v, max)};font-size:${Math.round(Math.min(w, h) * 0.45)}px;display:flex;align-items:center;justify-content:center;color:${C.text}">${cisla ? cz(v, v === Math.round(v) ? 0 : 2) : ""}</div>`)));
+  return el;
+}
 ```
 
 ```{ojs}
-//| classes: rez-330
+//| classes: rez-440
 {
   const k = k_m09, {U, S, V} = svd_m09, n = 16;
   const approx = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => d3.sum(d3.range(k), (r) => S[r] * U[i][r] * V[j][r])));
-  const cells = (M) => M.flatMap((row, i) => row.map((v, j) => ({x: j, y: n - 1 - i, v: Math.max(0, Math.min(1, v))})));
-  const half = Math.max(160, Math.min(width / 2 - 10, 300));
+  const cells = (M) => M.flatMap((row, i) => row.map((v, j) => ({x: j, y: i, v: Math.max(0, Math.min(1, v))})));
+  const half = Math.max(130, Math.min((width - 300) / 2, 250));
   const mk = (M) => Plot.plot({
     width: half, height: half, style: plotStyle, margin: 4, axis: null,
     x: {axis: null}, y: {axis: null}, color: {type: "linear", domain: [0, 1], range: [C.grid, C.primary]},
@@ -96,10 +143,21 @@ svd_m09 = {
   });
   const tot = d3.sum(S, (s) => s * s), cum = d3.sum(S.slice(0, k), (s) => s * s) / tot;
   const err = Math.sqrt(d3.sum(S.slice(k), (s) => s * s));
+  // vrstvy: zahrnuté (prvních k) jsou plně vybarvené, ostatní zeslabené
+  const vrstva = (r) => Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => S[r] * U[i][r] * V[j][r]));
+  const mx = d3.max(vrstva(0).flat(), Math.abs), sub = "₀₁₂₃₄₅₆₇₈";
+  const pruh = html`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${d3.range(8).map((r) => html`<div style="text-align:center;font-size:12px;opacity:${r < k ? 1 : 0.3}">${mrizka_m09(vrstva(r), 4, {max: mx})}<div>σ${sub[r + 1]} = ${cz(S[r], 1)}</div></div>`)}</div>`;
+  const titul = (t) => html`<div style="font-size:13px;color:${C.context};text-align:center;margin-bottom:2px">${t}</div>`;
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
-  return html`<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${mk(smile_m09)}${mk(approx)}</div>
-    <div style="font-size:14px;min-height:4.4em;margin-top:6px">${k} ${k === 1 ? "vrstva" : k < 5 ? "vrstvy" : "vrstev"} zachytí <b>${cz(100 * cum, 1)} %</b> energie (součtu druhých mocnin singulárních čísel), délka zbytku je ${cz(err, 2)}.<br>
-    Singulární čísla: ${S.slice(0, 6).map((s) => cz(s, 2)).join("; ")} …</div>`;
+  return html`<div style="min-height:27em"><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    <div style="display:flex;gap:12px">
+      <div>${titul("původní obrázek")}${mk(smile_m09)}</div><div>${titul("prvních " + k + " vrstev")}${mk(approx)}</div></div>
+    ${cisla([
+      {n: "podíl energie prvních " + k + " vrstev", v: cz(100 * cum, 1) + " %", c: C.accent, s: 30},
+      {n: "délka zbytku", v: cz(err, 2), s: 24},
+      {n: "singulární čísla σ₁ až σ₆", v: S.slice(0, 6).map((s) => cz(s, 2)).join("; ") + " …", s: 15}
+    ], {vyska: "12em", sirka: "13em"})}</div>
+    ${pruh}<div style="font-size:12px;color:${C.context};margin-top:4px">vrstvy 1 až 8 (zeslabené se nepoužily)</div></div>`;
 }
 ```
 

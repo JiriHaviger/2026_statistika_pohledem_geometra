@@ -141,11 +141,13 @@ Kulička v každé řadě hřebíků spadne vpravo s pravděpodobností $\pi$, p
 :::
 
 ```{ojs}
+//| classes: rez-slider-2
 viewof n4 = Inputs.range([3, 14], {step: 1, value: 8, label: "Počet řad (n)"})
 viewof pi4 = Inputs.range([0.1, 0.9], {step: 0.05, value: 0.5, label: "Prst vpravo (π)"})
 ```
 
 ```{ojs}
+//| classes: rez-440
 {
   const H = 420, top = 24;
   const rowsH = H * 0.5, ly = rowsH / n4;
@@ -354,15 +356,18 @@ Z urny s $N$ kuličkami, z toho $M$ modrých, vytáhneme $n$ kuliček. Bez vrace
 :::
 
 ```{ojs}
+//| classes: rez-slider-2
 viewof N6 = Inputs.range([10, 60], {step: 5, value: 30, label: "Kuliček v urně (N)"})
 ```
 
 ```{ojs}
+//| classes: rez-slider-2
 viewof K6 = Inputs.range([1, N6 - 1], {step: 1, value: Math.round(N6 / 3), label: "Z toho modrých (M)"})
 viewof n6 = Inputs.range([1, Math.min(10, N6)], {step: 1, value: Math.min(5, N6), label: "Velikost výběru (n)"})
 ```
 
 ```{ojs}
+//| classes: rez-440
 {
   const H = 400;
   const N = N6, K = K6, n = n6, piS = K / N;
@@ -600,10 +605,12 @@ Události přicházejí náhodně v čase, v průměru $\lambda$ na interval. Po
 :::
 
 ```{ojs}
+//| classes: rez-slider-2
 viewof lam4 = Inputs.range([0.5, 10], {step: 0.5, value: 3, label: "Průměr na interval (λ)"})
 ```
 
 ```{ojs}
+//| classes: rez-330
 {
   // počet intervalů na ose: čím větší λ, tím méně, aby na ose zůstalo zhruba 60 bodů
   const H = 340, T = Math.max(6, Math.min(20, Math.round(60 / lam4))), maxK = 20;
@@ -744,11 +751,13 @@ viewof lam4 = Inputs.range([0.5, 10], {step: 0.5, value: 3, label: "Průměr na 
 :::
 
 ```{ojs}
+//| classes: rez-slider-2
 viewof lam5 = Inputs.range([1, 6], {step: 0.5, value: 3, label: "Průměr událostí na blok (λ)"})
 viewof m5 = Inputs.radio([10, 20, 40], {value: 20, label: "Slotů v bloku (m)"})
 ```
 
 ```{ojs}
+//| classes: rez-500
 {
   const H = 480;
   const p = lam5 / m5;

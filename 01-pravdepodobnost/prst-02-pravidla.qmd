@@ -135,6 +135,7 @@ Modré body jsou v $A$ nebo v $B$, oranžové v obou. Posunujte $B$ k $A$: dokud
 :::
 
 ```{ojs}
+//| classes: rez-420
 {
   const pad = 10;
   const Wp = Math.min(width * 0.55, 480) - pad;   // šířka plochy s body
@@ -278,6 +279,7 @@ Tři obdélníky jsou jevy $A$, $B$ a $C$. Zvolte, čí pravděpodobnost sleduje
 :::
 
 ```{ojs}
+//| classes: rez-400
 {
   const pad = 10;
   const Wp = Math.min(width * 0.6, 560) - pad;   // šířka plochy s body
@@ -515,6 +517,7 @@ Je to jen hrubý náznak, jak o nezávislosti rozhodovat ze vzorku. Správné te
 :::
 
 ```{ojs}
+//| classes: rez-440
 {
   const pad = 10;
   const Wp = Math.min(width * 0.55, 480) - pad;   // šířka plochy s body
