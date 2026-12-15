@@ -725,12 +725,55 @@ Je to jen hrubý náznak, jak o nezávislosti rozhodovat ze vzorku. Správné te
 }
 ```
 
-Pokud máme nezávislé jevy, pak
-$$P(A\cap B) = P(A)\cdot P(B)$$
+Pokud máme nezávislé jevy, je pravděpodobnost průniku součinem pravděpodobností (vzorec výše).
 
 Pokud máme jevy závislé, vycházíme z definice podmíněné pravděpodobnosti $P(B\mid A)=\frac{P(A\cap B)}{P(A)}$, kterou jen upravíme
 
 $$P(A\cap B)=P(A)\cdot P(B\mid A)$$
+
+## Geometricky: jevy jako plochy
+
+Celý vesmír si lze představit jako jednotkový čtverec o ploše $1$. Jev je jeho část a pravděpodobnost jevu je plocha této části. Čtverec rozdělíme svisle podle jevu $A$ (šířka pruhu je $P(A)$) a v každém pruhu vybarvíme jev $B$ (výška je pravděpodobnost $B$ uvnitř pruhu). Podmíněná pravděpodobnost $P(B\mid A)$ je pak jen výška modré části uvnitř pruhu $A$: vesmír se zúžil na tento pruh. Jevy jsou nezávislé právě tehdy, když je výška v obou pruzích stejná, tedy když hranice jevu $B$ probíhá napříč celým čtvercem a průnik je obdélník o stranách $P(A)$ a $P(B)$.
+
+::: {.callout-note}
+## Jak číst ukázku
+Šířka levého pruhu je $P(A)$, modrá výška v něm $P(B\mid A)$ a modrá výška v pravém pruhu $P(B\mid\text{ne }A)$. Oranžový obrys je průnik $A\cap B$. Posuvníky nastavte tak, aby obě modré výšky byly stejně vysoké: jevy jsou nezávislé a plocha průniku je součin pravděpodobností. Zkuste je potom rozdělit a sledujte, jak se $P(B)$ mění.
+:::
+
+```{ojs}
+//| classes: rez-slider-3
+viewof pa_ge02 = Inputs.range([0.1, 0.9], {step: 0.05, value: 0.4, label: "P(A)"})
+viewof pba_ge02 = Inputs.range([0, 1], {step: 0.05, value: 0.7, label: "P(B | A)"})
+viewof pbn_ge02 = Inputs.range([0, 1], {step: 0.05, value: 0.3, label: "P(B | ne A)"})
+```
+
+```{ojs}
+//| classes: rez-420
+{
+  const pa = pa_ge02, pba = pba_ge02, pbn = pbn_ge02;
+  const pb = pa * pba + (1 - pa) * pbn, pab = pa * pba;
+  const nez = Math.abs(pba - pbn) < 0.001;
+  const cz = (v) => v.toFixed(2).replace(".", ",");
+  const sirka = Math.min(width, 440);
+  const plot = Plot.plot({
+    width: sirka, height: sirka, style: plotStyle, aspectRatio: 1, marginBottom: 48, marginLeft: 50,
+    x: {domain: [0, 1], label: "jev A: šířka pruhu"}, y: {domain: [0, 1], label: "jev B: výška"},
+    marks: [
+      Plot.rect([{x1: 0, x2: pa, y1: 0, y2: 1}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: C.contextLight, fillOpacity: 0.5}),
+      Plot.rect([{x1: pa, x2: 1, y1: 0, y2: 1}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: C.contextLight, fillOpacity: 0.25}),
+      Plot.rect([{x1: 0, x2: pa, y1: 0, y2: pba}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: C.primary, fillOpacity: 0.7}),
+      Plot.rect([{x1: pa, x2: 1, y1: 0, y2: pbn}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: C.primary, fillOpacity: 0.4}),
+      Plot.rect([{x1: 0, x2: pa, y1: 0, y2: pba}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "none", stroke: C.accent, strokeWidth: 3}),
+      Plot.ruleX([pa], {stroke: C.text, strokeWidth: 1.5}),
+      Plot.text([{x: pa / 2, y: 0.04, t: "A"}, {x: (1 + pa) / 2, y: 0.04, t: "ne A"}], {x: "x", y: "y", text: "t", fill: C.text, fontWeight: 700, fontSize: 15})
+    ]
+  });
+  return html`${plot}<div style="font-size:16px;min-height:3.6em">P(A ∩ B) = <b style="color:${C.accent};font-size:20px">${cz(pab)}</b>,
+    P(A) · P(B) = ${cz(pa * pb)}, P(B) = ${cz(pb)}. ${nez ? "Výšky jsou stejné: jevy jsou nezávislé." : "Výšky se liší: jevy jsou závislé."}</div>`;
+}
+```
+
+Plocha průniku je vždy $P(A)\cdot P(B\mid A)$, což je pravidlo součinu v obrázku. Pravidlo $P(A)\cdot P(B)$ platí jen v případě stejných výšek.
 
 ::: {.callout-note .otestujte}
 ## Otestujte se

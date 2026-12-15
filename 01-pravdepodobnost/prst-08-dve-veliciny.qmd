@@ -5,23 +5,19 @@ title: "Když spolu věci souvisejí: společné rozdělení a korelace"
 Dosud jsme sledovali jednu veličinu. Často nás ale zajímá dvojice: hodiny učení a body z testu, výška a hmotnost, cena a poptávka, forma studia a způsob bydlení. Dvojice veličin má vlastní rozdělení a hlavně **souvislost**: když je jedna veličina velká, bývá velká i druhá? Tato kapitola ukazuje, jak se souvislost popíše tabulkou, jak se změří u kategorií (chí-kvadrát) a u čísel (korelace) a hlavně jak souvislost mění rozptyl součtu a rozdílu dvou veličin.
 
 ```{ojs}
-//| echo: false
 import {C, plotStyle} from "../assets/jhrules.js"
 ```
 
 ```{ojs}
-//| echo: false
 import {columnWidth, animation, drawText, clamp, ease, makeButton} from "../assets/anim.js"
 ```
 
 ```{ojs}
-//| echo: false
 // šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
 width = columnWidth(Generators)
 ```
 
 ```{ojs}
-//| echo: false
 cz7 = (x, d = 2) => x.toFixed(d).replace(".", ",")
 ```
 
@@ -37,13 +33,11 @@ Políčka tabulky jsou pravděpodobnosti $p(x,y)$ (tmavší políčko je pravdě
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof t7 = Inputs.range([0, 1], {step: 0.05, value: 1, label: "souvislost (0 = nezávislé)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   // závislá tabulka D[x][y] a nezávislá tabulka I[x][y] = p(x)·p(y) se stejnými okraji
@@ -96,13 +90,11 @@ Velké číslo v políčku je pozorovaná četnost $O$, malé šedé je očekáv
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof tc7 = Inputs.range([0, 1], {step: 0.05, value: 1, label: "souvislost (0 = nezávislé)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   const rowLab = ["prezenčně", "kombinovaně"], colLab = ["kolej", "podnájem", "doma"];
@@ -184,13 +176,11 @@ Přímky vedou přes průměry obou veličin a dělí obrázek na čtyři čtvrt
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof rho7 = Inputs.range([-1, 1], {step: 0.05, value: 0.6, label: "ρ (korelace)"})
 ```
 
 ```{ojs}
-//| echo: false
 // 300 pevných dvojic nezávislých standardních normálních čísel (stejné při každém spuštění)
 z7 = {
   const r = d3.randomLcg(21), nrm = d3.randomNormal.source(r)(0, 1);
@@ -199,7 +189,6 @@ z7 = {
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-400
 {
   const pts = z7.map(([u, v]) => ({x: 10 + 3 * u, y: 60 + 12 * (rho7 * u + Math.sqrt(1 - rho7 * rho7) * v)}));
@@ -261,7 +250,6 @@ Tabulka pod grafy ukazuje, že všechny čtyři soubory I až IV mají stejná �
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-560
 {
   const x1 = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
@@ -321,13 +309,11 @@ Vlevo je rozdělení součtu $S=X+Y$, vpravo rozdělení rozdílu $D=X-Y$. Modr�
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof tk7 = Inputs.range([0, 1], {step: 0.05, value: 0.6, label: "souvislost (0 = nezávislé)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   const D = [[0.20, 0.08, 0.02], [0.08, 0.24, 0.08], [0.02, 0.08, 0.20]];
@@ -406,12 +392,10 @@ Odchylky $n$ pozorování od průměru tvoří vektor, jeho délka je $\sigma\sq
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 import {kviz} from "../assets/kviz.js"
 ```
 
 ```{ojs}
-//| echo: false
 kviz([
   {"zadani": "Test má dvě části, A a B. Společné rozdělení počtu správných odpovědí X (část A) a Y (část B) je v tabulce.", "tabulka": [["", "Y = 0", "Y = 1", "Y = 2"], ["X = 0", "0,20", "0,08", "0,02"], ["X = 1", "0,08", "0,24", "0,08"], ["X = 2", "0,02", "0,08", "0,20"]]},
   {"q": "P(X = 2 a Y = 2)", "options": ["0,20", "0,09", "0,30"], "correct": 0, "why": "Je to přímo políčko tabulky."},

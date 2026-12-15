@@ -9,23 +9,19 @@ $$Z = aX + bY,$$
 kde $a$ a $b$ jsou pevná čísla (váhy). Součet je $a=b=1$, rozdíl $a=1$, $b=-1$, vážený průměr $a$ a $1-a$. Nejdřív se podíváme na jednu veličinu, $Y=aX+b$, a potom na dvě. V každé části nejdřív zkusíte ukázku a teprve potom se výsledek zapíše vzorcem.
 
 ```{ojs}
-//| echo: false
 import {C, plotStyle} from "../assets/jhrules.js"
 ```
 
 ```{ojs}
-//| echo: false
 import {columnWidth, animation, drawText, clamp, ease, makeButton} from "../assets/anim.js"
 ```
 
 ```{ojs}
-//| echo: false
 // šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
 width = columnWidth(Generators)
 ```
 
 ```{ojs}
-//| echo: false
 cz6 = (x, d = 2) => x.toFixed(d).replace(".", ",")
 ```
 
@@ -49,6 +45,18 @@ Odchylky od průměru se vzájemně ruší (jejich součet je nula), takže je n
 Rozptyl $\sigma^2$ je v kvadratických jednotkách, proto se z něj bere odmocnina, tedy směrodatná odchylka $\sigma$. V odborné literatuře se průměr nazývá střední hodnota a značí $\operatorname{E}X$, rozptyl $\operatorname{Var}(X)$.
 :::
 
+Pojem [rozptyl]{.highlight-term} (variance) zavedl [Ronald Fisher (1890–1962)]{.smallcaps} v roce 1918 právě proto, že se u nekorelovaných veličin sčítá.
+
+::: {.column-margin .osobnost}
+![](../assets/portrety/fisher.jpg)
+
+**Ronald Aylmer Fisher**
+*1890 – 1962, Adelaide*
+
+Britský statistik a genetik. Zavedl pojem rozptyl a rozklad rozptylu na části, které se sčítají, a položil základy dnešního testování hypotéz.
+<small>Portrét: Wikimedia Commons, volné dílo</small>
+:::
+
 ## Posun a změna měřítka
 
 Dotazník měří spokojenost na škále $1$ až $10$. Co se stane s průměrem, rozptylem a kvantily odpovědí, když je přepočteme na jinou škálu? Každý přepočet má tvar $Y=aX+b$: nejdřív se hodnota vynásobí číslem $a$ (změna měřítka) a potom se přičte $b$ (posun).
@@ -59,7 +67,6 @@ Horní řada je třicet odpovědí z dotazníku ($\mu=6$, $\sigma=2$), dolní ř
 :::
 
 ```{ojs}
-//| echo: false
 // 30 odpovědí z dotazníku na škále 1 až 10: průměr 6, směrodatná odchylka 2
 // počty odpovědí 1, 2, ..., 10
 base6 = {
@@ -69,14 +76,12 @@ base6 = {
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof a6 = Inputs.range([-1, 1.5], {step: 0.05, value: 1, label: "a (násobek)"})
 viewof b6 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 {
   const set = (a, b) => {
@@ -95,7 +100,6 @@ viewof b6 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   const y = base6.map((v) => a6 * v + b6);
@@ -173,14 +177,12 @@ Tři pozorování tvoří vektor odchylek od průměru a ten leží v rovině, k
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof ag10 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "a (násobek)"})
 viewof bg10 = Inputs.range([-5, 12], {step: 0.5, value: 0, label: "b (posun)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-420
 {
   const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
@@ -230,7 +232,6 @@ Modrá úsečka je $a\sigma_X$ (pro $\sigma_X=3$), šedá $b\sigma_Y$ (pro $\sig
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-3 side-buttons
 viewof rho6 = Inputs.range([-1, 1], {step: 0.05, value: 0, label: "ρ (korelace)"})
 viewof aw6 = Inputs.range([-1, 1], {step: 0.05, value: 1, label: "a (váha X)"})
@@ -257,7 +258,6 @@ viewof bw6 = Inputs.range([-1, 1], {step: 0.05, value: 1, label: "b (váha Y)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const sX = 3, sY = 4;
@@ -342,7 +342,6 @@ Křivka je směrodatná odchylka kombinace v závislosti na váze $a$. Zkuste na
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-3 cols-2
 viewof s1_6 = Inputs.range([0.5, 3], {step: 0.1, value: 2, label: html`σ<sub>X</sub> (1. přístroj)`})
 viewof s2_6 = Inputs.range([0.5, 3], {step: 0.1, value: 1, label: html`σ<sub>Y</sub> (2. přístroj)`})
@@ -351,7 +350,6 @@ viewof c6 = Inputs.range([-0.5, 1.5], {step: 0.01, value: 0.5, label: "a (váha 
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-320
 {
   const v = (c) => c * c * s1_6 ** 2 + (1 - c) ** 2 * s2_6 ** 2 + 2 * c * (1 - c) * rhoD6 * s1_6 * s2_6;
@@ -399,12 +397,10 @@ Zobecnění na více než dvě veličiny a průměr z mnoha pozorování patří
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 import {kviz} from "../assets/kviz.js"
 ```
 
 ```{ojs}
-//| echo: false
 kviz([
   {"zadani": "Dotazník měří spokojenost na škále 1 až 10 s průměrem 6 a směrodatnou odchylkou 2. Odpovědi se převedou vzorcem Y = 5X − 5."},
   {"q": "Průměr Y", "options": ["25", "30", "5"], "correct": 0, "why": "5 · 6 − 5 = 25."},

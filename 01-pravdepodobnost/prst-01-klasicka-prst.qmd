@@ -290,7 +290,7 @@ $$\lim_{n\to \infty}\frac{n_A}{n}=P(A)$$
 Po sérii líců není další hod o nic pravděpodobněji rub. Relativní četnost se ustaluje proto, že se dřívější odchylky „ředí“ rostoucím počtem pokusů, ne proto, že by je mince vyrovnávala.
 :::
 
-[Bernoulli]{.smallcaps} tento princip ilustroval na modelu urny: představte si nádobu s fixním počtem černých a bílých kuliček (v neznámém poměru). Každé losování s vrácením je nezávislý pokus. Pokud losujete velmi mnohokrát a spočítáte podíl vytažených černých kuliček, tento podíl se s rostoucím počtem losování přibližuje skutečnému (neznámému) poměru černých kuliček v urně. Tímto způsobem **odhalujeme skrytou pravděpodobnost empiricky, z dat**.
+[Jakob Bernoulli (1655–1705)]{.smallcaps} tento princip ilustroval na modelu urny: představte si nádobu s fixním počtem černých a bílých kuliček (v neznámém poměru). Každé losování s vrácením je nezávislý pokus. Pokud losujete velmi mnohokrát a spočítáte podíl vytažených černých kuliček, tento podíl se s rostoucím počtem losování přibližuje skutečnému (neznámému) poměru černých kuliček v urně. Tímto způsobem **odhalujeme skrytou pravděpodobnost empiricky, z dat**.
 
 
 ## Bernoulli vs Laplace - dva přístupy k pravděpodobnosti 
@@ -306,6 +306,48 @@ Rozlišujeme dva hlavní způsoby, jak nahlížet na pravděpodobnost výsledku.
 ## Příklad: kdy který přístup
 Každý přístup má nejen své historické ukotvení, ale také praktické využití. **Laplaceův přístup** je ideální např. pro sázení na výhru při losování, zatímco **Bernoulliův přístup** je vhodný např. na určení výše pojistného pro zahraniční cestu (pravděpodobnost úrazu při cestách pro velké množství pojištěnců konverguje k hodnotě, kterou neznáme).
 :::
+
+## Geometricky: pravděpodobnosti jako bod
+
+Pravděpodobnosti všech možných výsledků tvoří dohromady vektor. U mince jsou to dvě čísla, pravděpodobnost líce a pravděpodobnost rubu, a protože se sčítají na jedničku, leží bod vždy na úsečce mezi $(1;0)$ a $(0;1)$. Teoretická pravděpodobnost je jeden pevný bod té úsečky. Relativní četnosti z pokusů jsou také takový vektor, jen se po každém hodu trochu posune. Zákon velkých čísel tak říká, že se body z pokusů shlukují kolem teoretického bodu a jejich vzdálenost od něj klesá.
+
+::: {.callout-note}
+## Jak číst ukázku
+Oranžový bod je teorie, mince s pravděpodobností $\tfrac12$ líce i rubu. Modré body jsou relativní četnosti po prvních $k$ hodech, poslední je plný, starší slábnou. Zvětšujte počet hodů $n$: body se z krajů úsečky přesouvají do jejího středu a vzdálenost od teorie klesá zhruba jako $1/\sqrt n$.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof n_ge01 = Inputs.range([1, 1000], {step: 1, value: 5, label: "počet hodů n"})
+```
+
+```{ojs}
+//| classes: rez-420
+{
+  const r = d3.randomLcg(2026);
+  const hody = d3.range(1000).map(() => (r() < 0.5 ? 1 : 0));          // 1 = líc
+  let lic = 0;
+  const bodyVse = hody.map((h, i) => { lic += h; return {k: i + 1, x: lic / (i + 1), y: 1 - lic / (i + 1)}; });
+  const body = bodyVse.slice(0, n_ge01);
+  const posl = body[body.length - 1];
+  const dist = Math.hypot(posl.x - 0.5, posl.y - 0.5);
+  const sirka = Math.min(width, 420);
+  const plot = Plot.plot({
+    width: sirka, height: sirka, style: plotStyle, aspectRatio: 1, marginBottom: 48, marginLeft: 50,
+    x: {domain: [0, 1], label: "pravděpodobnost líce"}, y: {domain: [0, 1], label: "pravděpodobnost rubu"},
+    marks: [
+      Plot.line([{x: 0, y: 1}, {x: 1, y: 0}], {x: "x", y: "y", stroke: C.contextLight, strokeWidth: 3}),
+      Plot.dot(body, {x: "x", y: "y", fill: C.primary, fillOpacity: (d) => 0.08 + 0.4 * d.k / body.length, r: 5}),
+      Plot.dot([posl], {x: "x", y: "y", fill: C.primary, r: 7}),
+      Plot.dot([{x: 0.5, y: 0.5}], {x: "x", y: "y", fill: C.accent, r: 8})
+    ]
+  });
+  return html`${plot}<div style="font-size:16px;min-height:2.4em">Po ${n_ge01} hodech je relativní četnost líce ${(posl.x * 100).toFixed(1).replace(".", ",")} %,
+    vzdálenost od teorie <b style="color:${C.accent};font-size:20px">${dist.toFixed(3).replace(".", ",")}</b>.</div>`;
+}
+```
+
+Bod, který je daleko od teorie po pár hodech, je po tisíci hodech téměř u ní. Stejný obrázek platí pro libovolný počet výsledků: u kostky jsou to body v pětirozměrném prostoru, ale myšlenka je táž.
 
 ::: {.callout-note .otestujte}
 ## Otestujte se

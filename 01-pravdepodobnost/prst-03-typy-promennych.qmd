@@ -343,6 +343,57 @@ U spojitých proměnných se oba grafy nahradí histogramem a křivkou hustoty (
 
 Typ proměnné říká, jakého druhu hodnoty veličina nabývá. Otázku, **s jakou pravděpodobností** je nabývá, a jak tu informaci zapsat přehledně a úplně, řeší pravděpodobnostní rozdělení (viz [kapitola o rozdělení pravděpodobnosti diskrétní veličiny](prst-04-rozdeleni-diskretni-veliciny.qmd)).
 
+## Geometricky: která změna osy je dovolená
+
+Hodnoty proměnné si lze představit jako body na přímce. Typ proměnné pak říká, jaké **přeskládání osy** nic nezkazí: co se s osou smí udělat, aby se zachovalo to, co z ní chceme číst. U nominální stačí, aby se body nepletly (libovolné přeznačení), u ordinální musí zůstat pořadí (osa se smí libovolně natáhnout a prohnout, pokud neobrací směr), u intervalové zůstávají rovnoměrné rozestupy (smí se posunout a natáhnout) a u poměrové zůstává nula na místě (smí se jen natáhnout).
+
+::: {.callout-note}
+## Jak číst ukázku
+Horní osa jsou původní hodnoty $1$, $2$, $4$ a $8$, dolní osa tytéž body po zvolené změně. Pod nimi je vidět, co se zachovalo: pořadí, poměr rozestupů a poměr hodnot. Modré „ano“ znamená, že se vlastnost zachovala. Zkuste jednotlivé změny a všimněte si, že každá další úroveň měření dovoluje méně změn a zachovává víc.
+:::
+
+```{ojs}
+//| classes: rez-slider-2
+viewof zmena_ge03 = Inputs.radio(["nominální: přeznačení", "ordinální: pořadí zůstává", "intervalová: posun a násobení", "poměrová: jen násobení"], {value: "ordinální: pořadí zůstává", label: "dovolená změna"})
+```
+
+```{ojs}
+//| classes: rez-300
+{
+  const x = [1, 2, 4, 8];
+  const fce = {
+    "nominální: přeznačení": (v) => [5, 1, 9, 2][x.indexOf(v)],
+    "ordinální: pořadí zůstává": (v) => Math.sqrt(v),
+    "intervalová: posun a násobení": (v) => 1.8 * v + 32,
+    "poměrová: jen násobení": (v) => 100 * v
+  }[zmena_ge03];
+  const y = x.map(fce);
+  const blizko = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  const poradi = y.every((v, i) => i === 0 || v > y[i - 1]);
+  const rozestupy = [0, 1].every((i) => blizko((y[i + 1] - y[i]) / (y[i + 2] - y[i + 1]), (x[i + 1] - x[i]) / (x[i + 2] - x[i + 1])));
+  const pomery = x.every((v, i) => blizko(y[i] / y[0], v / x[0]));
+  const cz = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",");
+  const osa = (hodnoty, popis, barva) => {
+    const lo = Math.min(...hodnoty), hi = Math.max(...hodnoty), mez = (hi - lo) * 0.15 || 1;
+    return Plot.plot({
+      width, height: 100, style: plotStyle, marginBottom: 24,
+      x: {domain: [lo - mez, hi + mez], label: null}, y: {axis: null, domain: [0, 1]},
+      marks: [
+        Plot.ruleY([0.3], {stroke: C.context}),
+        Plot.dot(hodnoty, {x: (d) => d, y: 0.3, fill: barva, r: 7}),
+        Plot.text(hodnoty, {x: (d) => d, y: 0.3, text: (d) => cz(d), dy: -18, fill: C.text, fontSize: 14, fontWeight: 700}),
+        Plot.text([popis], {frameAnchor: "top-left", fill: C.text, fontWeight: 700, fontSize: 15})
+      ]
+    });
+  };
+  const radek = (txt, ano) => html`<div style="font-size:16px">${txt}: <b style="color:${ano ? C.primary : C.context}">${ano ? "ano" : "ne"}</b></div>`;
+  return html`${osa(x, "původní hodnoty", C.primary)}${osa(y, "po změně", C.context)}
+    <div style="min-height:5em;margin-top:6px">${radek("pořadí zachováno", poradi)}${radek("poměr rozestupů zachován (rozdíly)", rozestupy)}${radek("poměry hodnot zachovány (nula)", pomery)}</div>`;
+}
+```
+
+Zlatým pravidlem je tedy: čím víc se z osy čte (pořadí, rozdíly, poměry), tím méně změn si smíme dovolit. Proto například průměr dává smysl až od intervalové úrovně: průměr teplot v °C se po dovolené změně osy převede na průměr teplot ve °F, kdežto u pořadí (ordinální osa) by se výsledek měnil podle zvolené změny.
+
 ::: {.callout-note .otestujte}
 ## Otestujte se
 

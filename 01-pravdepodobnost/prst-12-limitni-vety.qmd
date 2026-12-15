@@ -5,23 +5,19 @@ title: "Limitní věty: co se stane, když pokusů přibývá"
 Hodíte mincí desetkrát a líc padne sedmkrát. Po tisíci hodech je podíl líců blízko jedné poloviny a po milionu ještě blíž. Průměr z mnoha měření se ustaluje, součet mnoha drobných vlivů dává tvar normálního rozdělení a binomické rozdělení s mnoha pokusy se dá počítat jednoduššími vzorci. Tyto jevy popisují [limitní věty]{.highlight-term}: říkají, co se děje s průměry, součty a četnostmi, když počet pokusů roste. Kapitola je ukazuje na pěti ukázkách a ke každé dává praktické pravidlo.
 
 ```{ojs}
-//| echo: false
 import {C, plotStyle} from "../assets/jhrules.js"
 ```
 
 ```{ojs}
-//| echo: false
 import {columnWidth} from "../assets/anim.js"
 ```
 
 ```{ojs}
-//| echo: false
 // šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
 width = columnWidth(Generators)
 ```
 
 ```{ojs}
-//| echo: false
 cz8 = (x, d = 2) => x.toFixed(d).replace(".", ",")
 
 // chybová funkce (Abramowitz–Stegun 7.1.26, chyba do 1,5·10⁻⁷) a distribuční funkce N(0, 1)
@@ -56,7 +52,6 @@ Každá modrá čára je průměr dosavadních výsledků jednoho opakování po
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 sources8 = ({
   "Mince (0 nebo 1)": {mu: 0.5, sd: 0.5, ylim: [0, 1], draw: (r) => (r() < 0.5 ? 1 : 0)},
@@ -70,7 +65,6 @@ viewof n8 = Inputs.range([1, 2000], {step: 1, value: 10, label: "n (počet pozor
 ```
 
 ```{ojs}
-//| echo: false
 // dvanáct průběžných průměrů, počítají se jen při změně pokusu (ne při tažení posuvníku)
 paths8 = {
   const s = sources8[src8], N = 2000, r = d3.randomLcg(11);
@@ -82,7 +76,6 @@ paths8 = {
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const s = sources8[src8];
@@ -121,13 +114,11 @@ Histogram ukazuje délky $3000$ náhodných vektorů s $n$ nezávislými standar
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof ng12 = Inputs.range([1, 500], {step: 1, value: 2, label: "n (počet souřadnic vektoru)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
@@ -181,7 +172,6 @@ Modrá křivka je skutečná pravděpodobnost $P(|X-\mu|\ge k\sigma)$ pro vybran
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 // pravděpodobnost P(|X − μ| ≥ kσ) pro rozdělení standardizovaná na μ = 0, σ = 1 (exponenciální: μ = σ = 1)
 tails8 = ({
@@ -195,7 +185,6 @@ viewof k8 = Inputs.range([1, 5], {step: 0.1, value: 2, label: "k (násobek σ)"}
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const f = tails8[dist8], ks = d3.range(1, 5.001, 0.02);
@@ -245,7 +234,6 @@ Histogram ukazuje 2000 simulovaných standardizovaných průměrů $Z_n$, oranž
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 sources8c = ({
   "Rovnoměrná": {mu: 0.5, sd: Math.sqrt(1 / 12), draw: (r) => r()},
@@ -259,7 +247,6 @@ viewof nc8 = Inputs.range([1, 100], {step: 1, value: 1, label: "n (velikost prů
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const s = sources8c[srcc8], M = 2000, r = d3.randomLcg(7);
@@ -327,7 +314,6 @@ Sloupce jsou přesné pravděpodobnosti binomického rozdělení po standardizac
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof nb8 = Inputs.range([1, 200], {step: 1, value: 100, label: "n (pokusů)"})
 viewof pb8 = Inputs.range([0.05, 0.95], {step: 0.05, value: 0.5, label: "π (úspěch)"})
@@ -335,7 +321,6 @@ viewof kb8 = Inputs.range([0, 200], {step: 1, value: 45, label: "k (pro P(X ≤ 
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const n = nb8, p = pb8, k = Math.min(kb8, n);
@@ -393,14 +378,12 @@ Modré sloupce jsou přesné pravděpodobnosti binomického rozdělení $\mathrm
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof lam8 = Inputs.range([0.5, 10], {step: 0.5, value: 3, label: "λ (průměr)"})
 viewof np8 = Inputs.range([10, 500], {step: 1, value: 10, label: "n (pokusů)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const lam = lam8, n = np8, p = lam / n, K = 25;
@@ -466,12 +449,10 @@ Zákon velkých čísel zdůvodňuje, proč má smysl odhadovat neznámou střed
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 import {kviz} from "../assets/kviz.js"
 ```
 
 ```{ojs}
-//| echo: false
 kviz([
   {"zadani": "Při hře s mincí padlo deset líců za sebou."},
   {"q": "Jaká je pravděpodobnost líce v dalším hodu?", "options": ["Vyšší než 0,5, rub je „na řadě“", "Přesně 0,5", "Nižší než 0,5"], "correct": 1, "why": "Hody jsou nezávislé. Zákon velkých čísel neříká, že se odchylka vyrovná, jen že se rozředí dalšími hody."},

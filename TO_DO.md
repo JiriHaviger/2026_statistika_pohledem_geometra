@@ -73,9 +73,10 @@ Při zapojení každé kapitoly:
 
 ## 5. Drobnosti a úklid
 
-- [ ] `prst-10`: doplnit historickou osobnost do okraje (jediná kapitola v knize bez ní).
+- [x] `prst-10` a úvod `mat-00`: doplněna historická osobnost do okraje, `prst-01` má jméno s roky (audit A2, A3, 15. 12. 2026).
 - [ ] Odložená úprava v `git stash` (z dřívějšího počítače): blok „Pozor: součet veličin není součet hustot“. Rozhodnout, zda ho přidat do `prst-10`, potom stash smazat.
-- [ ] Geometrický odstavec v každé kapitole: prověřit `prst-01`, `prst-02`, `prst-06` a `prst-07`, kde se slovo „geometrie“ vůbec nevyskytuje.
+- [x] Geometrický oddíl s ukázkou přidán do `prst-01`, `02`, `03`, `06`, `07` a zmínka v `01-pravdepodobnost/intro.qmd` (audit B3, 15. 12. 2026).
+- [ ] Audit kapitol (`docs_for_agents/audit-kapitol.md`): zbývá B1 (chybějící `rez-` třídy u OJS buněk, technikálie) a Sturgesovy životní roky v `dskr-04` (nelze ověřit).
 - [x] Smazat staré HTML náhledy v `_drafts/` (15. 12. 2026).
 - [x] `CLAUDE.md`: opravit větu, že `_drafts/` je prázdná (15. 12. 2026).
 

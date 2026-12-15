@@ -26,6 +26,8 @@ Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jed
 
 ## Kolik vrstev stačí
 
+Prvních pár vrstev zachytí hlavní strukturu, další už jen jemné detaily. Kolik vrstev stačí, se dá posoudit podle toho, kdy se obrázek přestane znatelně zlepšovat.
+
 ::: {.callout-note}
 ## Jak číst ukázku
 Vlevo je původní obrázek 16 × 16 (úsměv jako tabulka čísel), vpravo jeho zjednodušení z prvních $k$ vrstev. Posuvníkem měníte $k$. Sledujte, jak se obrázek zpřesňuje: s jednou vrstvou je to jen hrubá skvrna, ale po několika vrstvách je úsměv rozeznatelný. Číslo pod obrázkem ukazuje, jaký podíl celkové „energie“ (součtu druhých mocnin singulárních čísel) $k$ vrstev zachytí. U dat tomu odpovídá podíl rozptylu vysvětlený prvními komponentami.

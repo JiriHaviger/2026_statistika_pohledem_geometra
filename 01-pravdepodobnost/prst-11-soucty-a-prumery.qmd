@@ -5,23 +5,19 @@ title: "Součty a průměry z mnoha pozorování"
 Pojišťovna sčítá škody ze stovek smluv, laboratoř opakuje měření a bere průměr, obchod sčítá denní tržby. Jak kolísá součet, když se sčítá mnoho veličin, a jak průměr? A mění se to, když spolu veličiny souvisejí, například když povodeň zasáhne celý region najednou? Tato kapitola odpovídá pomocí lineárních kombinací mnoha veličin.
 
 ```{ojs}
-//| echo: false
 import {C, plotStyle} from "../assets/jhrules.js"
 ```
 
 ```{ojs}
-//| echo: false
 import {columnWidth, animation, drawText, clamp, ease, makeButton} from "../assets/anim.js"
 ```
 
 ```{ojs}
-//| echo: false
 // šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
 width = columnWidth(Generators)
 ```
 
 ```{ojs}
-//| echo: false
 // hustota normálního rozdělení N(0, s²)
 npdf6 = (x, s) => Math.exp(-0.5 * (x / s) ** 2) / (s * Math.sqrt(2 * Math.PI))
 
@@ -53,13 +49,11 @@ Sloupce jsou přesné pravděpodobnosti součtu bodů při hodu $n$ kostkami, or
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof nd7 = Inputs.range([1, 20], {step: 1, value: 1, label: "n (počet kostek)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   // přesné rozdělení součtu n kostek: postupná konvoluce
@@ -113,13 +107,11 @@ Každý vektor je jedna veličina se směrodatnou odchylkou $\sigma$ (zde $1$). 
 :::
 
 ```{ojs}
-//| echo: false
 import {scenePlayer} from "../assets/scenes.js"
 import {sumScenes, sumDraw} from "../assets/scene-geom.js"
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-440
 scenePlayer({scenes: sumScenes.slice(0, 3), draw: (K, s, t, P) => sumDraw(K, s + 0, t, (k, x, y) => P(k - 0, x, y)), invalidation})
 ```
@@ -149,7 +141,6 @@ Oranžový vektor je průměr tří veličin: úhlopříčka krychle zkrácená 
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-440
 scenePlayer({scenes: sumScenes.slice(3, 5), draw: (K, s, t, P) => sumDraw(K, s + 3, t, (k, x, y) => P(k - 3, x, y)), invalidation})
 ```
@@ -160,7 +151,6 @@ Histogram ukazuje 1500 simulovaných průměrů z $n$ pozorování, křivka je n
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 sources6 = ({
   "Rovnoměrná na 0 až 10": {mu: 5, sd: 10 / Math.sqrt(12), dom: [0, 10], draw: (r) => 10 * r()},
@@ -173,7 +163,6 @@ viewof n6 = Inputs.range([1, 200], {step: 1, value: 1, label: "n (velikost prům
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   const s = sources6[src6], M = 1500;
@@ -224,14 +213,12 @@ Tři vektory jsou odchylky tří veličin se stejnou směrodatnou odchylkou (dé
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2 cols-2
 viewof rg11 = Inputs.range([0, 0.95], {step: 0.05, value: 0, label: "ρ (korelace dvojic)"})
 viewof fg11 = Inputs.range([0, 360], {step: 5, value: 35, label: "natočení pohledu (°)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-420
 {
   const f = (x, d = 2) => x.toFixed(d).replace(".", ",");
@@ -282,13 +269,11 @@ Pro $\rho=0$ vychází známé $\sigma^2/n$. Pro $\rho>0$ se průměr s rostouc�
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof rho7 = Inputs.range([0, 1], {step: 0.05, value: 0.3, label: "ρ (korelace dvojic)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-330
 {
   const ns = d3.range(1, 101);
@@ -332,12 +317,10 @@ Stejné myšlení platí o měřicím přístroji: opakované měření stejným
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 import {kviz} from "../assets/kviz.js"
 ```
 
 ```{ojs}
-//| echo: false
 kviz([
   {"zadani": "Čtyři nezávislé veličiny mají každá směrodatnou odchylku 3."},
   {"q": "Směrodatná odchylka jejich součtu", "options": ["12", "6", "3"], "correct": 1, "why": "σ² = 4 · 9 = 36, σ = 6."},

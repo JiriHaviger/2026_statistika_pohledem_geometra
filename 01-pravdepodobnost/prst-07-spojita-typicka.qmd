@@ -5,23 +5,19 @@ title: "Čekání, rovnoměrnost a výška člověka: tři spojitá rozdělení"
 Čekání na autobus, doba mezi hovory na zákaznické lince nebo výška člověka: tři spojité veličiny a tři různé tvary hustoty. Většinu praktických situací popisuje jen několik rozdělení. Tato kapitola ukazuje tři nejdůležitější, rovnoměrné, exponenciální a normální. U každého uvádíme parametry, hustotu, distribuční funkci, střední hodnotu a rozptyl.
 
 ```{ojs}
-//| echo: false
 import {C, plotStyle} from "../assets/jhrules.js"
 ```
 
 ```{ojs}
-//| echo: false
 import {columnWidth, animation, drawText, clamp, ease, makeButton} from "../assets/anim.js"
 ```
 
 ```{ojs}
-//| echo: false
 // šířka textového sloupce místo vestavěné šířky celé plochy (grafy jinak přetékají doprava)
 width = columnWidth(Generators)
 ```
 
 ```{ojs}
-//| echo: false
 SQRT2PI5 = Math.sqrt(2 * Math.PI)
 
 // chyba erf (Abramowitz–Stegun 7.1.26, přesnost asi 1e-7) kvůli distribuční funkci normálního rozdělení
@@ -53,14 +49,12 @@ Nahoře je hustota, dole distribuční funkce. Zkraťte délku $b-a$: obdélník
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof ua5 = Inputs.range([0, 10], {step: 0.5, value: 2, label: "a (začátek)"})
 viewof ud5 = Inputs.range([0.5, 10], {step: 0.5, value: 6, label: "b − a (délka)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-440
 {
   const a = ua5, b = ua5 + ud5, h = 1 / ud5;
@@ -119,14 +113,12 @@ Modrá plocha je $F(t)$, zbytek je pravděpodobnost čekání delšího než $t$
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-2
 viewof mean5e = Inputs.range([1, 10], {step: 0.5, value: 5, label: "průměr 1/λ (min)"})
 viewof t5e = Inputs.range([0, 25], {step: 0.25, value: 5, label: "čas t (min)"})
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-300
 {
   const lam = 1 / mean5e;
@@ -214,7 +206,6 @@ Měňte $\mu$ a $\sigma$: křivka se posouvá a roztahuje. Pod grafem je pravdě
 :::
 
 ```{ojs}
-//| echo: false
 //| classes: rez-slider-3
 viewof mu5 = Inputs.range([-4, 4], {step: 0.25, value: 0, label: "μ (střed)"})
 viewof sd5 = Inputs.range([0.2, 3], {step: 0.1, value: 1, label: "σ (směrodatná odchylka)"})
@@ -222,7 +213,6 @@ viewof k5 = Inputs.range([0.25, 4], {step: 0.05, value: 1, label: "k (počet σ 
 ```
 
 ```{ojs}
-//| echo: false
 //| classes: rez-420
 {
   const pdf = (x) => Math.exp(-0.5 * ((x - mu5) / sd5) ** 2) / (sd5 * SQRT2PI5);
@@ -340,18 +330,66 @@ Tři spojitá rozdělení se liší tvarem hustoty i tím, co popisují.
 * **Rovnoměrné:** Excel nemá přímou funkci, $F(x)=\frac{x-a}{b-a}$ se zapíše vzorcem.
 :::
 
+## Geometricky: tři různé body se stejným průměrem a rozptylem
+
+Rovnoměrné, exponenciální a normální rozdělení lze nastavit tak, aby měla **stejnou střední hodnotu** $0$ a **stejnou směrodatnou odchylku** $1$. Dvě čísla jsou tedy stejná, a přesto jde o tři různá rozdělení. V prostoru funkcí jsou to tři různé body a jejich vzdálenost je plocha mezi křivkami (celková variace, polovina plochy mezi oběma křivkami). Tři body určují trojúhelník, jehož strany jsou tyto vzdálenosti.
+
+::: {.callout-note}
+## Jak číst ukázku
+Nahoře jsou hustoty se střední hodnotou $0$ a směrodatnou odchylkou $1$: normální (modrá), rovnoměrná (šedá) a posunutá exponenciální (tmavá). Dole je trojúhelník, jehož vrcholy jsou tato tři rozdělení a jehož strany jsou jejich vzdálenosti. Nejdál od sebe jsou rovnoměrné a exponenciální rozdělení, nejblíž normální a rovnoměrné.
+:::
+
+```{ojs}
+//| classes: rez-440
+{
+  const h = 0.002, xs = d3.range(-6, 8, h);
+  const N = xs.map((x) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI));
+  const s3 = Math.sqrt(3);
+  const U = xs.map((x) => (Math.abs(x) <= s3 ? 1 / (2 * s3) : 0));
+  const E = xs.map((x) => (x >= -1 ? Math.exp(-(x + 1)) : 0));
+  const tv = (a, b) => 0.5 * d3.sum(a.map((v, i) => Math.abs(v - b[i]))) * h;
+  const dUN = tv(U, N), dEN = tv(E, N), dUE = tv(U, E);
+  const cz = (v) => v.toFixed(2).replace(".", ",");
+  const hustoty = Plot.plot({
+    width, height: 220, style: plotStyle,
+    x: {domain: [-4, 5], label: "x"}, y: {axis: null, domain: [0, 1.05]},
+    marks: [
+      Plot.line(xs.map((x, i) => ({x, y: U[i]})), {x: "x", y: "y", stroke: C.context, strokeWidth: 2.5}),
+      Plot.line(xs.map((x, i) => ({x, y: Math.min(E[i], 1.05)})), {x: "x", y: "y", stroke: C.text, strokeWidth: 2.5}),
+      Plot.line(xs.map((x, i) => ({x, y: N[i]})), {x: "x", y: "y", stroke: C.primary, strokeWidth: 2.5}),
+      Plot.ruleY([0], {stroke: C.context})
+    ]
+  });
+  // trojúhelník: U = (0, 0), N = (dUN, 0), E podle kosinové věty
+  const ex = (dUN * dUN + dUE * dUE - dEN * dEN) / (2 * dUN), ey = Math.sqrt(Math.max(dUE * dUE - ex * ex, 0));
+  const body = [{n: "rovnoměrné", x: 0, y: 0, b: C.context}, {n: "normální", x: dUN, y: 0, b: C.primary}, {n: "exponenciální", x: ex, y: ey, b: C.text}];
+  const strany = [[0, 1, dUN], [1, 2, dEN], [0, 2, dUE]].map(([i, j, d]) => ({x: (body[i].x + body[j].x) / 2, y: (body[i].y + body[j].y) / 2, t: cz(d)}));
+  const trojuhelnik = Plot.plot({
+    width, height: 220, style: plotStyle, aspectRatio: 1,
+    x: {axis: null, domain: [-0.1, 0.5]}, y: {axis: null, domain: [-0.13, 0.45]},
+    marks: [
+      Plot.line([...body, body[0]], {x: "x", y: "y", stroke: C.context, strokeWidth: 2}),
+      Plot.dot(body, {x: "x", y: "y", fill: "b", r: 8}),
+      Plot.text(body, {x: "x", y: "y", text: "n", dy: 20, fill: C.text, fontSize: 14, fontWeight: 700}),
+      Plot.text(strany, {x: "x", y: "y", text: "t", dx: 14, dy: -8, fill: C.accent, fontSize: 18, fontWeight: 700})
+    ]
+  });
+  return html`${hustoty}<div style="display:flex;justify-content:center">${trojuhelnik}</div>`;
+}
+```
+
+Střední hodnota a rozptyl tedy nestačí k určení rozdělení. Trojúhelník také ukazuje, že tvar rozdělení má vlastní vzdálenosti, které se z těchto dvou čísel vůbec nedají vyčíst.
+
 ::: {.callout-note .otestujte}
 ## Otestujte se
 
 Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 
 ```{ojs}
-//| echo: false
 import {kviz} from "../assets/kviz.js"
 ```
 
 ```{ojs}
-//| echo: false
 kviz([
   {
     "zadani": "Příprava jídla v bufetu trvá rovnoměrně od 2 do 8 minut."

@@ -37,4 +37,6 @@ Ve všech těchto případech se rozhodujeme na základě nějakých údajů a s
 
 Nejistotu lze popsat dvěma způsoby, které se v knize neustále potkávají: **z logiky úlohy** (kolik příznivých možností je z kolika všech) a **z pozorovaných dat** (jak často se jev v opakovaných pokusech skutečně objevil). Obě pojetí se k sobě přibližují a jednotlivé kapitoly ukazují, jak a proč.
 
+Pravděpodobnost se dá také **vidět**: jev je část plochy, rozdělení je křivka, jejíž plocha je jedna, a dvě rozdělení jsou dva body, které mají vzdálenost. Vektory, délky a úhly se objevují v kapitolách, kde se hodí.
+
 Každá kapitola začíná konkrétní otázkou, pojmy zavádí na příkladech a jednoduchých ukázkách a končí shrnutím **Klíčové poznatky**. Kapitoly na sebe navazují v pořadí, v jakém jsou v postranním panelu, ale každou lze číst i samostatně: potřebné pojmy se v ní stručně vysvětlí znovu a podrobný výklad je jen doplňkem v jiné kapitole.
