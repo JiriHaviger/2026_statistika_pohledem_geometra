@@ -3,7 +3,7 @@ title: "Vektory, souřadnice a lineární kombinace"
 description: "Vektor jako seznam čísel a vše, co se z vektorů dá složit."
 ---
 
-Představte si, že jdete ze startu dvěma pokyny: „dva kroky vpřed a jeden vpravo“ a „jeden vzad a dva vpravo“. Můžete každý pokyn opakovat několikrát, zrušit ho, nebo ho obrátit. Kam se tak dostanete? Odpověď je celý obsah této kapitoly: z pár základních vektorů lze skládáním dostat celé množiny bodů, a to je základ všech součtů, průměrů a vážených průměrů ve statistice.
+Představte si, že jdete ze startu dvěma pokyny: „dva kroky vpřed a jeden vpravo“ a „jeden vzad a dva vpravo“. Můžete každý pokyn opakovat několikrát, zrušit ho, nebo ho obrátit. Kam se tak dostanete? Odpověď je celý obsah této kapitoly: z několika základních vektorů lze skládáním dostat celé množiny bodů, a to je základ všech součtů, průměrů a vážených průměrů ve statistice.
 
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
@@ -22,11 +22,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Vektor je seznam čísel
 
-Šipka z počátku do bodu $(x,y)$ je obrázek [vektoru]{.highlight-term}. Vektor samotný je seznam čísel, souřadnic, a ten se dá přenést do libovolného počtu rozměrů: vektor s osmnácti souřadnicemi je osmnáct čísel. Zapisuje se do sloupce, například $\mathbf u=\begin{pmatrix}2\\1\end{pmatrix}$. S vektory se dají dělat dvě základní operace. **Sčítání** skládá vektory za sebou: souřadnice se sečtou. **Násobení číslem** vektor natáhne, zkrátí, případně obrátí. Všechno ostatní se z těchto dvou operací odvodí.
+[vektoru]{.highlight-term} lze znázornit šipkou z počátku do bodu $(x,y)$, z pohledu matematiky je to seznam čísel, souřadnic. Vektor můžemít libovolný počet souřadnic: vektor s osmnácti čísly je vektor v osmnácti rozměrech. Zapisuje se do sloupce, například $\mathbf u=\begin{pmatrix}2\\1\end{pmatrix}$. S vektory se dají dělat dvě základní operace. **Sčítání** skládá vektory za sebou: souřadnice se sečtou. **Násobení číslem** vektor natáhne, zkrátí, případně obrátí. Všechno ostatní se z těchto dvou operací odvodí.
 
 ## Lineární kombinace: skládání vektorů
 
-Pokud máme vektory $\mathbf u$ a $\mathbf v$ a čísla $a$ a $b$, nazývá se výraz $a\mathbf u+b\mathbf v$ [lineární kombinace]{.highlight-term}. Čísla $a$ a $b$ jsou váhy. Lineární kombinace dvou vektorů v rovině vyplní celou rovinu, pokud nemíří stejným směrem. Tak se dostane každý bod. Součet $\mathbf u+\mathbf v$, rozdíl $\mathbf u-\mathbf v$ i průměr $\frac12\mathbf u+\frac12\mathbf v$ jsou jen speciální volby vah.
+Pokud máme vektory $\mathbf u$ a $\mathbf v$ a čísla $a$ a $b$, nazývá se výraz $a\mathbf u+b\mathbf v$ [lineární kombinace]{.highlight-term}. Čísla $a$ a $b$ jsou někdy nazývány **váhami**.  Součet $\mathbf u+\mathbf v$, rozdíl $\mathbf u-\mathbf v$ i průměr $\frac12\mathbf u+\frac12\mathbf v$ jsou jen speciální volby vah.
 
 ::: {.callout-note}
 ## Jak číst ukázku

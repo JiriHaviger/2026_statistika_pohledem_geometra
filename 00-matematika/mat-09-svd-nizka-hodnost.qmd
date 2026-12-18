@@ -61,7 +61,7 @@ Součet tří vrstev je přesně $M$, protože $M$ má hodnost $3$ (v obličeji 
 
 ## Kolik vrstev stačí
 
-Prvních pár vrstev zachytí hlavní strukturu, další už jen jemné detaily. Kolik vrstev stačí, se dá posoudit podle toho, kdy se obrázek přestane znatelně zlepšovat.
+Prvních několik vrstev zachytí hlavní strukturu, další už jen jemné detaily. Kolik vrstev stačí, se dá posoudit podle toho, kdy se obrázek přestane znatelně zlepšovat.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -168,7 +168,7 @@ Singulární rozklad rozdělí matici na vrstvy seřazené podle síly $\sigma_1
 
 ::: {.callout-note .priklad}
 ## Příklad: sto studentů, deset testů
-Tabulka 100 × 10 (studenti krát testy) má deset singulárních čísel. Pokud první dvě drží $90\,\%$ energie, stačí dvě „vrstvy“ ke shrnutí: každý student má dvě čísla (jak je na tom v první a druhé složce) a každý test dvě čísla. Tak se z desíti sloupců stanou dva a v nich je skoro všechno. Této myšlence se ve statistice říká analýza hlavních komponent (u centrovaných dat) a v psychologii faktorová analýza.
+Tabulka 100 × 10 (studenti krát testy) má deset singulárních čísel. Pokud první dvě drží $90\,\%$ energie, stačí dvě „vrstvy“ ke shrnutí: každý student má dvě čísla (jak je na tom v první a druhé složce) a každý test dvě čísla. Tak se z desíti sloupců stanou dva a v nich je skoro všechno. V prostoru proměnných (osy jsou testy, body studenti) leží sto bodů téměř v jedné rovině, v prostoru pozorování (osy jsou studenti, vektory testy) leží téměř v jedné rovině deset vektorů. Této myšlence se ve statistice říká analýza hlavních komponent (u centrovaných dat) a v psychologii faktorová analýza.
 :::
 
 ::: {.callout-warning}

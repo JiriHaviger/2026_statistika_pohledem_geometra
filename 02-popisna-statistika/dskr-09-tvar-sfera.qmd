@@ -29,7 +29,7 @@ Od každé hodnoty odečteme průměr a výsledek vydělíme směrodatnou odchyl
 
 Tvar popisují dvě čísla. Šikmost $g_1$ je průměr třetích mocnin z-skórů a říká, na kterou stranu míří vzdálené hodnoty. Špičatost $b_2$ je průměr čtvrtých mocnin a říká, jak moc o délce vektoru rozhoduje jen několik složek.
 
-Dívat se na soubor několika hodnot jako na jeden bod v prostoru o stejném počtu rozměrů naučil statistiky britský statistik [Ronald Fisher (1890–1962)]{.smallcaps}, který takovou geometrickou úvahou v roce 1915 odvodil rozdělení korelačního koeficientu.
+Dívat se na soubor několika hodnot jako na jeden bod v prostoru pozorování, který má pro každou hodnotu jednu osu, naučil statistiky britský statistik [Ronald Fisher (1890–1962)]{.smallcaps}, který takovou geometrickou úvahou v roce 1915 odvodil rozdělení korelačního koeficientu.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/fisher.jpg)

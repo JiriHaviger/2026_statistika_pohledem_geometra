@@ -90,7 +90,7 @@ export function ecdfDraw(K, scene, t, P) {
 // 2) průměr jako kolmý průmět
 // =====================================================================================
 export const meanScenes = [
-  {title: "Dvě domácnosti, jeden bod", cap: "První má 7 vozidel, druhá 3. Obě hodnoty dohromady jsou jeden vektor v rovině.", dur: 6},
+  {title: "Dvě domácnosti, jeden bod", cap: "První má 7 vozidel, druhá 3. V prostoru pozorování je to jeden vektor.", dur: 6},
   {title: "Přímka stejných hodnot", cap: "Chceme jediné číslo za obě domácnosti: bod, který má obě souřadnice stejné.", dur: 9},
   {title: "Nejbližší bod je průměr", cap: "Nejblíž k datům je patní bod kolmice. Obě jeho souřadnice jsou rovny průměru ȳ.", dur: 8},
   {title: "Pythagorova věta", cap: "Data se rozpadla na dvě kolmé složky: y = ȳ · 1 + e.", dur: 8},
@@ -323,7 +323,7 @@ export function spreadDraw(K, scene, t, P) {
 // 2c) tvar: z-skóry tří hodnot leží na kružnici, šikmost závisí jen na úhlu
 // =====================================================================================
 export const shapeScenes = [
-  {title: "Odchylky leží v rovině", cap: "Tři hodnoty 2, 4 a 9. Po odečtení průměru zbude vektor e v rovině kolmé k vektoru 1.", dur: 9},
+  {title: "Odchylky leží v rovině", cap: "Tři hodnoty 2, 4 a 9. V prostoru pozorování je vektor odchylek e kolmý k 1.", dur: 9},
   {title: "Natáhnout na pevnou délku", cap: "Dělení směrodatnou odchylkou posune e po paprsku na kružnici o poloměru √3.", dur: 9},
   {title: "Jiné jednotky, tentýž bod", cap: "Posun a kladný násobek bodem nepohnou. Otočení znamének ho pošle na protější stranu.", dur: 12},
   {title: "Pohled kolmo na rovinu", cap: "Vidíme kružnici a tři osy pozorování. Z tvaru zbyl jediný údaj: úhel.", dur: 9},
@@ -568,7 +568,7 @@ export function simplexDraw(K, scene, t, P) {
 // 4) tři zásilky, dva dopravci: kolmý průmět do roviny (a, a, b)
 // =====================================================================================
 export const skupinyScenes = [
-  {title: "Tři zásilky, jeden bod", cap: "Doby doručení 2, 8 a 20 dní. Každá zásilka má v prostoru svou osu.", dur: 6},
+  {title: "Tři zásilky, jeden bod", cap: "Doby doručení 2, 8 a 20 dní. V prostoru pozorování má každá svou osu.", dur: 6},
   {title: "Dva dopravci určují rovinu", cap: "První dvě zásilky vezl dopravce A, třetí dopravce B. Vektory (a, a, b) tvoří rovinu.", dur: 8},
   {title: "Průměry dopravců: kolmý průmět", cap: "Nejbližší bod roviny dává každé zásilce průměr jejího dopravce. Spojnice s daty je na rovinu kolmá.", dur: 9},
   {title: "Společný průměr: Pythagorova věta", cap: "Společný průměr leží v téže rovině. Odchylky od něj se rozpadají na dvě kolmé části.", dur: 10}
@@ -643,7 +643,7 @@ export function skupinyDraw(K, scene, t, P) {
 // obrázek leží v rovině určené vektorem jedniček (vodorovně) a daty y, takže pravé úhly jsou skutečné
 // =====================================================================================
 export const zastupceScenes = [
-  {title: "Vektor jedniček", cap: "Tři studenti a vektor 1 = (1, 1, 1). Nakreslíme ho vodorovně, na jeho přímce leží vektory se stejnými čísly.", dur: 6},
+  {title: "Vektor jedniček", cap: "Prostor pozorování tří studentů. Vektor 1 = (1, 1, 1): na jeho přímce leží stejná čísla.", dur: 6},
   {title: "Třída je úsek na přímce", cap: "Třída 10–20 minut: od vektoru 10 · 1 po vektor 20 · 1.", dur: 8},
   {title: "Význačný bod třídy", cap: "Zástupcem třídy je její střed, vektor 15 · 1. Je určen předem, ještě bez jakýchkoli dat.", dur: 6},
   {title: "Data", cap: "Doby tří studentů y = (11, 13, 17). Všechny patří do třídy, ale na přímce jedniček neleží.", dur: 7},

@@ -175,7 +175,7 @@ Norma měří délku vektoru, metrika vzdálenost dvou bodů (jako normu rozdíl
 
 ::: {.callout-note .priklad}
 ## Příklad: který student je odlehlejší
-Studenti mají výšku v centimetrech (rozptyl velký) a známku v rozsahu 1 až 5 (rozptyl malý). Obyčejná vzdálenost od průměru je téměř celá ovlivněna výškou, protože známka se v centimetrech skoro neprojeví. Mahalanobisova vzdálenost každou souřadnici vydělí její směrodatnou odchylkou (a zohlední i souvislost), takže stejná „statistická“ odchylka v obou veličinách váží stejně. Proto se k odhalení odlehlých pozorování používá právě Mahalanobisova vzdálenost.
+Studenti mají výšku v centimetrech (rozptyl velký) a známku v rozsahu 1 až 5 (rozptyl malý). V prostoru proměnných (osy jsou výška a známka, body studenti) je obyčejná vzdálenost od průměru téměř celá ovlivněna výškou, protože známka se v centimetrech skoro neprojeví. Mahalanobisova vzdálenost každou souřadnici vydělí její směrodatnou odchylkou (a zohlední i souvislost), takže stejná „statistická“ odchylka v obou veličinách váží stejně. Proto se k odhalení odlehlých pozorování používá právě Mahalanobisova vzdálenost.
 :::
 
 ::: {.callout-warning}

@@ -121,7 +121,7 @@ Domácnost s jedenácti vozidly může být překlep, ale také rodina, která o
 
 ## Geometrický pohled: medián a součet vzdáleností
 
-Hledejme na ose bod, od kterého je to ke všem pozorováním dohromady nejblíž, tedy s nejmenším součtem vzdáleností. Posunete-li bod o kousek doprava, vzdálí se od všech pozorování vlevo a přiblíží ke všem vpravo. Dokud je vpravo víc pozorování než vlevo, vyplatí se jít dál. Zastavíte se tam, kde se počty vyrovnají, a to je medián. V jazyce vzdáleností: data jsou vektor $\mathbf x$, hledáme vektor ze stejných čísel $c\cdot\mathbf 1$, který je k němu nejblíž v **manhattanské vzdálenosti**. Ta sčítá absolutní rozdíly po jednotlivých složkách, jako když se po městě s pravoúhlými ulicemi nedá jít šikmo; značí se také $L^1$ (viz kapitola [Kolik je daleko: normy a metriky](../00-matematika/mat-10-normy-metriky.qmd)).
+Hledejme na ose bod, od kterého je to ke všem pozorováním dohromady nejblíž, tedy s nejmenším součtem vzdáleností. Posunete-li bod o kousek doprava, vzdálí se od všech pozorování vlevo a přiblíží ke všem vpravo. Dokud je vpravo víc pozorování než vlevo, vyplatí se jít dál. Zastavíte se tam, kde se počty vyrovnají, a to je medián. V jazyce vzdáleností: data jsou v prostoru pozorování (osy jsou pozorování) vektor $\mathbf x$, hledáme vektor ze stejných čísel $c\cdot\mathbf 1$, který je k němu nejblíž v **manhattanské vzdálenosti**. Ta sčítá absolutní rozdíly po jednotlivých složkách, jako když se po městě s pravoúhlými ulicemi nedá jít šikmo; značí se také $L^1$ (viz kapitola [Kolik je daleko: normy a metriky](../00-matematika/mat-10-normy-metriky.qmd)).
 
 ::: {.callout-note}
 ## Jak číst ukázku

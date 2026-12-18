@@ -22,7 +22,7 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Tabulka délek a úhlů
 
-[Gramova matice]{.highlight-term} vektorů $\mathbf v_1,\dots,\mathbf v_k$ je čtvercová tabulka, jejíž prvek na místě $(i,j)$ je skalární součin $\mathbf v_i\cdot\mathbf v_j$. Na diagonále jsou druhé mocniny délek, mimo ni skalární součiny, ze kterých vyjdou kosiny úhlů. Je symetrická a má jednu důležitou vlastnost: žádná lineární kombinace vektorů nemůže mít zápornou délku. To se promítne do tvaru tabulky a říká se tomu [pozitivní (semi)definitnost]{.highlight-term}. Pro odchylky veličin od průměru je kovarianční matice (po dělení počtem pozorování) Gramova matice a z ní vycházejí rozptyly, kovariance i korelace.
+[Gramova matice]{.highlight-term} vektorů $\mathbf v_1,\dots,\mathbf v_k$ je čtvercová tabulka, jejíž prvek na místě $(i,j)$ je skalární součin $\mathbf v_i\cdot\mathbf v_j$. Na diagonále jsou druhé mocniny délek, mimo ni skalární součiny, ze kterých vyjdou kosiny úhlů. Je symetrická a má jednu důležitou vlastnost: žádná lineární kombinace vektorů nemůže mít zápornou délku. To se promítne do tvaru tabulky a říká se tomu [pozitivní (semi)definitnost]{.highlight-term}. Pro odchylky veličin od průměru, tedy vektory v prostoru pozorování, je kovarianční matice (po dělení počtem pozorování) Gramova matice a z ní vycházejí rozptyly, kovariance i korelace.
 
 ## Kvadratická forma a elipsa
 

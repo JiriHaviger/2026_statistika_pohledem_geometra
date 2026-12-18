@@ -5,7 +5,7 @@
 import {PAL, seg, f2, project3} from "./scenes.js";
 
 export const projScenes = [
-  {title: "Bod a rovina", cap: "Dva sloupce matice určují rovinu: všechny jejich lineární kombinace. Bod y leží mimo ni.", dur: 8},
+  {title: "Bod a rovina", cap: "Prostor pozorování: dva sloupce matice určují rovinu svých kombinací. Bod y leží mimo ni.", dur: 8},
   {title: "Nejbližší bod je patní bod kolmice", cap: "V rovině hledáme bod nejblíž k y. Je to patní bod kolmice vedené z y.", dur: 9},
   {title: "Kolmice je kolmá na oba sloupce", cap: "Chyba e je kolmá na x₁ i na x₂. Z toho plynou koeficienty b a průmět ŷ = b₁x₁ + b₂x₂.", dur: 11},
   {title: "Projekční matice", cap: "Průmět dělá matice P: ŷ = P y. Průmět průmětu je týž bod a chyba je kolmá na rovinu.", dur: 10},

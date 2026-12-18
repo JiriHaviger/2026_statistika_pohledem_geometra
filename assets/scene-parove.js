@@ -6,7 +6,7 @@
 import {PAL} from "./scenes.js";
 
 export const paroveScenes = [
-  {title: "Dvě měření jsou dva vektory", cap: "Dva studenti: výsledky na začátku jsou vektor y₁, na konci vektor y₂. Osy jsou studenti.", dur: 9},
+  {title: "Dvě měření jsou dva vektory", cap: "Prostor pozorování: osy jsou studenti, výsledky na začátku jsou vektor y₁, na konci y₂.", dur: 9},
   {title: "Rozdíl je vektor", cap: "Rozdíl d = y₂ − y₁ vede od konce prvního vektoru ke konci druhého. Přeneseme ho do počátku.", dur: 11},
   {title: "Průměrná změna je průmět", cap: "Kolmý průmět d na vektor 1 je d̄ · 1: změna, kterou by měl každý student při stejném zlepšení.", dur: 11},
   {title: "Odchylky změn a rozptyl", cap: "Zbytek e říká, jak se změny liší student od studenta. Rozptyl změn je ‖e‖² / n.", dur: 12},

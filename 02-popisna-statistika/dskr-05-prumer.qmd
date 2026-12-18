@@ -132,7 +132,7 @@ Zápis pod grafem je znovu Pythagorova věta. K nejmenší možné hodnotě se p
 
 ## Geometrický pohled: průměr je kolmý průmět
 
-Deset hodnot je jeden vektor $\mathbf y$ s deseti složkami. Nahradit je jediným číslem $c$ znamená najít vektor $c\cdot\mathbf 1$, kde $\mathbf 1$ je vektor ze samých jedniček. Všechny takové vektory leží na jedné přímce. Nejbližší bod této přímky k datům je [kolmý průmět](../00-matematika/mat-05-kolmost-prumet-na-primku.qmd) $\bar y\cdot\mathbf 1$. Rozdíl $\mathbf e=\mathbf y-\bar y\cdot\mathbf 1$ je vektor odchylek (písmeno $e$ z anglického *error*). Odchylky si ponechávají znaménko, bez absolutní hodnoty. Protože je $\mathbf e$ na přímku kolmý, platí Pythagorova věta:
+Deset hodnot je v prostoru pozorování, kde má každé pozorování svou osu, jeden vektor $\mathbf y$ s deseti složkami. Nahradit je jediným číslem $c$ znamená najít vektor $c\cdot\mathbf 1$, kde $\mathbf 1$ je vektor ze samých jedniček. Všechny takové vektory leží na jedné přímce. Nejbližší bod této přímky k datům je [kolmý průmět](../00-matematika/mat-05-kolmost-prumet-na-primku.qmd) $\bar y\cdot\mathbf 1$. Rozdíl $\mathbf e=\mathbf y-\bar y\cdot\mathbf 1$ je vektor odchylek (písmeno $e$ z anglického *error*). Odchylky si ponechávají znaménko, bez absolutní hodnoty. Protože je $\mathbf e$ na přímku kolmý, platí Pythagorova věta:
 
 $$\|\mathbf y\|^2=\|\bar y\cdot\mathbf 1\|^2+\|\mathbf e\|^2$$
 

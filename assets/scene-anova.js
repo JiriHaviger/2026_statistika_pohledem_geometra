@@ -126,7 +126,7 @@ export function anovaNumbersDraw(K, scene, t, P) {
 // 2) vektorový (geometrický) pohled
 // =====================================================================================
 export const anovaVectorsScenes = [
-  {title: "Měření jako vektor", cap: "18 hodnot je jeden vektor y v ℝ¹⁸. Vektory 1 a y leží v jedné rovině, na tu se nejdřív podíváme.", dur: 6},
+  {title: "Měření jako vektor", cap: "18 hodnot je jeden vektor y v prostoru pozorování (ℝ¹⁸). Vektory 1 a y leží v jedné rovině.", dur: 6},
   {title: "Celkový průměr jako průmět", cap: "Odchylky d = y − x̄·1 jsou kolmé na vektor jedniček 1, proto se jejich součet rovná nule.", dur: 8},
   {title: "Průměry skupin", cap: "Každé měření nahradíme průměrem jeho skupiny: vznikne vektor ŷ.", dur: 8},
   {title: "Odchylky b a w, natočení pohledu", cap: "Rozdíl d se skládá z b a w. V této rovině je vidíme jen jako stíny, proto natočíme pohled.", dur: 14},

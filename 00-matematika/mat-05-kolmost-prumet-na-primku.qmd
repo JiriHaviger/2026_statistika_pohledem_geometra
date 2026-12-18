@@ -79,7 +79,7 @@ Kolmý průmět vektoru $\mathbf y$ na přímku se směrem $\mathbf a$ je násob
 
 ::: {.callout-note .priklad}
 ## Příklad: průměr jako průmět na přímku stejných hodnot
-Tři pozorování $(2;4;9)$ a přímka stejných hodnot, směr $\mathbf a=(1;1;1)$. Skalární součin $\mathbf a\cdot\mathbf y=15$, druhá mocnina délky $\mathbf a\cdot\mathbf a=3$, koeficient $15/3=5$. Průmět je $5\cdot(1;1;1)=(5;5;5)$: **na každé souřadnici průměr**. Zbytek $(-3;-1;4)$ jsou odchylky od průměru, jejich součet je nula (kolmost na $\mathbf a$). Z toho plyne rozklad $2^2+4^2+9^2=101=75+26$: součet druhých mocnin původních hodnot je součtem druhé mocniny délky průměrné části ($3\cdot5^2$) a druhé mocniny délky odchylek. Tak jednou větou vyjde, že rozptyl je druhá mocnina délky odchylek.
+Jsme v prostoru pozorování, kde každá osa patří jednomu pozorování. Tři pozorování $(2;4;9)$ a přímka stejných hodnot, směr $\mathbf a=(1;1;1)$. Skalární součin $\mathbf a\cdot\mathbf y=15$, druhá mocnina délky $\mathbf a\cdot\mathbf a=3$, koeficient $15/3=5$. Průmět je $5\cdot(1;1;1)=(5;5;5)$: **na každé souřadnici průměr**. Zbytek $(-3;-1;4)$ jsou odchylky od průměru, jejich součet je nula (kolmost na $\mathbf a$). Z toho plyne rozklad $2^2+4^2+9^2=101=75+26$: součet druhých mocnin původních hodnot je součtem druhé mocniny délky průměrné části ($3\cdot5^2$) a druhé mocniny délky odchylek. Tak jednou větou vyjde, že rozptyl je druhá mocnina délky odchylek.
 :::
 
 ::: {.callout-note collapse="true"}

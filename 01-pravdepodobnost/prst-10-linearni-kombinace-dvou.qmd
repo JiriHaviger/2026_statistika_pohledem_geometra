@@ -169,11 +169,11 @@ Spokojenost na škále $1$ až $10$ má $\mu=6$ a $\sigma=2$. Převod na škálu
 V literatuře se stejný vztah píše $\operatorname{E}(aX+b)=a\operatorname{E}X+b$ a $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
 :::
 
-Geometricky se u $Y=aX+b$ děje toto. Odchylky pozorování od průměru tvoří vektor (každé pozorování je jedna souřadnice) a jeho délka je směrodatná odchylka, až na dělení počtem pozorování. Posun $b$ tento vektor nemění, posune se jen počátek, od kterého se hodnoty měří. Násobek $a$ vektor natáhne $|a|$-krát a při záporném $a$ ho navíc obrátí. Proto se směrodatná odchylka, tedy délka, násobí $|a|$ a rozptyl, tedy její druhá mocnina, násobí $a^2$.
+Geometricky se u $Y=aX+b$ děje toto. Odchylky pozorování od průměru tvoří vektor v prostoru pozorování (každé pozorování je jedna souřadnice) a jeho délka je směrodatná odchylka, až na dělení počtem pozorování. Posun $b$ tento vektor nemění, posune se jen počátek, od kterého se hodnoty měří. Násobek $a$ vektor natáhne $|a|$-krát a při záporném $a$ ho navíc obrátí. Proto se směrodatná odchylka, tedy délka, násobí $|a|$ a rozptyl, tedy její druhá mocnina, násobí $a^2$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Tři pozorování tvoří vektor odchylek od průměru a ten leží v rovině, kterou tu vidíte. Světlé přímky jsou směry jednotlivých pozorování: posunete-li jedno pozorování, vektor se vychýlí směrem jeho přímky. Šedý je původní vektor (hodnoty $3$, $5$, $10$), modrá je vektor pro $Y=aX+b$. Změňte posun $b$: modrý vektor se ani nehne, mění se jen průměr. Změňte násobek $a$: vektor se natáhne, při záporném $a$ se obrátí přes počátek. Délka vektoru je (až na dělení) směrodatná odchylka.
+Jsme v prostoru pozorování: tři pozorování tvoří vektor odchylek od průměru a ten leží v rovině, kterou tu vidíte. Světlé přímky jsou směry jednotlivých pozorování: posunete-li jedno pozorování, vektor se vychýlí směrem jeho přímky. Šedý je původní vektor (hodnoty $3$, $5$, $10$), modrá je vektor pro $Y=aX+b$. Změňte posun $b$: modrý vektor se ani nehne, mění se jen průměr. Změňte násobek $a$: vektor se natáhne, při záporném $a$ se obrátí přes počátek. Délka vektoru je (až na dělení) směrodatná odchylka.
 :::
 
 ```{ojs}

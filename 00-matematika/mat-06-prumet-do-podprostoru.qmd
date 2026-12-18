@@ -59,11 +59,11 @@ Nejbližší bod podprostoru k $\mathbf y$ je kolmý průmět $\hat{\mathbf y}=P
 
 ## Totéž v mnoha rozměrech
 
-Obrázek zůstává stejný, mění se jen počty. Měření v osmnácti rozměrech a podprostor o $k$ rozměrech: nejbližší bod podprostoru k $\mathbf y$ je opět průmět, zbytek je kolmý a Pythagorova věta rozdělí druhou mocninu délky na druhou mocninu délky předpovědi a druhou mocninu délky chyby. Který podprostor se promítá, určují sloupce matice $X$: jediný sloupec jedniček je průměr, sloupec jedniček a hodnot $x$ je regresní přímka a sloupce indikátorů skupin je analýza rozptylu. Druhé mocnině délky zbytku se říká součet druhých mocnin reziduí (v literatuře reziduální součet čtverců) a metodě, která volí nejbližší bod, metoda nejmenších čtverců.
+Obrázek zůstává stejný, mění se jen počty. Jsme v prostoru pozorování: osy patří pozorováním, proměnné jsou vektory. Měření v osmnácti rozměrech a podprostor o $k$ rozměrech: nejbližší bod podprostoru k $\mathbf y$ je opět průmět, zbytek je kolmý a Pythagorova věta rozdělí druhou mocninu délky na druhou mocninu délky předpovědi a druhou mocninu délky chyby. Který podprostor se promítá, určují sloupce matice $X$: jediný sloupec jedniček je průměr, sloupec jedniček a hodnot $x$ je regresní přímka a sloupce indikátorů skupin je analýza rozptylu. Druhé mocnině délky zbytku se říká součet druhých mocnin reziduí (v literatuře reziduální součet čtverců) a metodě, která volí nejbližší bod, metoda nejmenších čtverců.
 
 ::: {.callout-note .priklad}
 ## Příklad: regrese jako průmět
-Pět studentů má čas přípravy $x$ a body $y$. Sloupce matice $X$ jsou sloupec jedniček a sloupec hodnot $x$. Jejich lineární kombinace $b_0+b_1x$ jsou všechny přímky, rovina o dvou rozměrech v pětirozměrném prostoru. Metoda nejmenších čtverců najde přímku, jejíž vektor předpovědí je kolmým průmětem vektoru $y$ do této roviny, a ze zbytku (vektoru chyb) se spočítá rozptyl chyby. Koeficient $b_1$ je tak jen souřadnice průmětu v jednom ze dvou směrů.
+Pět studentů má čas přípravy $x$ a body $y$. Sloupce matice $X$ jsou sloupec jedniček a sloupec hodnot $x$. Jejich lineární kombinace $b_0+b_1x$ jsou všechny přímky, rovina o dvou rozměrech v pětirozměrném prostoru pozorování (jedna osa na studenta). Metoda nejmenších čtverců najde přímku, jejíž vektor předpovědí je kolmým průmětem vektoru $y$ do této roviny, a ze zbytku (vektoru chyb) se spočítá rozptyl chyby. Koeficient $b_1$ je tak jen souřadnice průmětu v jednom ze dvou směrů.
 :::
 
 ::: {.callout-tip}

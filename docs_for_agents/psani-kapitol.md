@@ -111,7 +111,8 @@ Dvě až tři věty o tom, čím se proslavil.
 
 ## Prostor proměnných a prostor pozorování
 
-Prostor se jmenuje **podle os** (mezinárodní zvyklost). Zavedeno v `mat-01`, v celé knize používat jen tyto dva názvy:
+Prostor se jmenuje **podle os** (mezinárodní zvyklost). Zavedeno v `mat-00`, v celé knize používat jen tyto dva názvy.
+**Platí pro každý nový i upravovaný text: kapitoly, drafty v `_drafts/` i nové části knihy (testování, modely).**
 
 | Název | Osy | Co se kreslí | Datová matice | K čemu |
 |:---|:---|:---|:---|:---|
@@ -120,6 +121,10 @@ Prostor se jmenuje **podle os** (mezinárodní zvyklost). Zavedeno v `mat-01`, v
 
 - Nepoužívat „prostor případů“, „prostor testů“, „prostor studentů“ ani „prostor objektů“. Řádek datové matice je **pozorování**, sloupec **proměnná**.
 - U obrázku s daty uvést, ve kterém prostoru jsme. Když kapitola mezi prostory přechází, říct to větou (elipsa je v prostoru proměnných, úhel mezi veličinami v prostoru pozorování).
+- Týká se to i **popisků scén** v `assets/scene-*.js`, calloutů **Jak číst ukázku** a kvízu.
+- Při prvním výskytu v kapitole stručně říct, co je na osách („v prostoru pozorování (osy jsou studenti)“), kapitola je samonosná.
+  `[…]{.highlight-term}` se u těchto pojmů nepoužívá, definice je jen v `mat-00`.
+- Pojmy se **nepoužívají**, kde nejde o datovou matici: vektor četností, trojúhelník pravděpodobností, prostor funkcí, náhodné veličiny.
 - U náhodných veličin (bez dat) se mluví o prostoru náhodných veličin; je to obdoba prostoru pozorování.
 
 ## Značení střední hodnoty: číslo $\mu$, operátor $\operatorname{E}$
@@ -167,7 +172,7 @@ Vzorové kapitoly a animace:
 | Kde | Co je vidět |
 |:---|:---|
 | `prst-13` (`scene-kovariance.js`, `scene-parcialni.js`) | kvadratická forma jako mísa, standardizace, parciální korelace jako stíny; **hlavní vzor** pro pořadí obrázek, shrnutí, vzorec |
-| `mat-01` (ukázka s datovou maticí) | tatáž čísla v prostoru proměnných a v prostoru pozorování |
+| `mat-00` (ukázka s datovou maticí) | tatáž čísla v prostoru proměnných a v prostoru pozorování |
 | `dskr-10`, `prst-11` (`scene-anova.js`, `scene-geom.js`) | rozklad rozptylu, skládání vektorů |
 | `prst-10a`, `prst-16a` | obsahově dobré (veličiny a rozdělení jako vektory), geometrie je ale zčásti jen v textu |
 

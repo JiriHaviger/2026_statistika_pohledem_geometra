@@ -265,7 +265,7 @@ viewof z_d04 = Inputs.range([1, 6], {step: 1, value: 3, label: "počet tříd"})
 
 Histogram je funkce, která je na každé třídě stálá, a distribuční funkce v bodě $x$ je plocha pod ní od začátku do $x$. Funkce se přitom chovají jako [vektory s mnoha složkami](../00-matematika/mat-11-prostory-funkci.qmd): lze je sčítat, násobit číslem a měřit mezi nimi vzdálenost. Třídy navíc snižují počet čísel, se kterými se pracuje: místo padesáti dob stačí vektor pěti hustot.
 
-Zástupce má také svůj obraz. Doby studentů z jedné třídy tvoří vektor $\mathbf y$ a vektory se samými stejnými čísly leží na přímce vektoru jedniček $\mathbf 1$. Třída je na této přímce úsek a její střed jeden pevný bod. Nahradit data zástupcem znamená přenést $\mathbf y$ do tohoto bodu. Je to průmět na přímku jedniček, ale **ne kolmý**: cíl je dán třídou předem a na datech nezávisí.
+Zástupce má také svůj obraz. Doby studentů z jedné třídy tvoří v prostoru pozorování (osy jsou studenti) vektor $\mathbf y$ a vektory se samými stejnými čísly leží na přímce vektoru jedniček $\mathbf 1$. Třída je na této přímce úsek a její střed jeden pevný bod. Nahradit data zástupcem znamená přenést $\mathbf y$ do tohoto bodu. Je to průmět na přímku jedniček, ale **ne kolmý**: cíl je dán třídou předem a na datech nezávisí.
 
 ::: {.callout-note}
 ## Jak číst ukázku

@@ -54,6 +54,8 @@ a `assets/scene-parcialni.js` (parciální korelace jako úhel mezi stíny).
   Fisherova informace je metrika na parametrech. Jak se co kreslí, je ve slovníku v `psani-kapitol.md`.
 - Vyprávěcí animace po scénách (`assets/scenes.js`) jsou **součást výkladu**: před nimi krátký důvod, po nich shrnutí. Posuvníkové ukázky jsou hraní navíc.
   Nic nevkládat uměle: animace musí dávat smysl v toku kapitoly.
+- **Každý obrázek a výklad s daty říká, ve kterém prostoru jsme: prostor proměnných** (osy jsou proměnné, pozorování jsou body) nebo
+  **prostor pozorování** (osy jsou pozorování, proměnné jsou vektory). Platí pro všechny kapitoly, drafty i nové části; pravidla jsou v `psani-kapitol.md`.
 - Zobrazených vzorců je v kapitole jen několik (definice, hlavní věta) a každý je vidět v obrázku. Ostatní slovy nebo v bloku „Pro zájemce“.
 
 ## Tento projekt

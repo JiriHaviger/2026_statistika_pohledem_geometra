@@ -1,5 +1,5 @@
 ---
-title: "Kdy je vektor nadbytečný: závislost, báze a počet rozměrů"
+title: "Kdy je vektor nadbytečný: lineární závislost, báze a počet rozměrů"
 description: "Kolik rozměrů vektory skutečně zabírají."
 ---
 
@@ -22,7 +22,9 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Dva vektory, které se „sloučí“
 
-Dva vektory v rovině jsou **nezávislé**, pokud míří různými směry: žádný není násobkem druhého. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každý se dá vyjádřit pomocí druhého a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Pro dva vektory v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Spočítá se jako délka jednoho vektoru krát délka druhého krát sinus úhlu $\theta$ mezi nimi, $|\mathbf u|\,|\mathbf v|\sin\theta$, a stejné číslo dá determinant. Je-li nula, vektory leží v jedné přímce: úhel je $0^\circ$ nebo $180^\circ$ a sinus zmizí.
+Dva vektory v rovině jsou **lineárně nezávislé**, pokud míří různými směry: žádný není násobkem druhého. Jejich lineární kombinace vyplní celou rovinu. Jakmile míří stejným (nebo opačným) směrem, jsou [lineárně závislé]{.highlight-term}: každý se dá vyjádřit pomocí druhého a lineární kombinace vyplní jen přímku. Obecněji jsou vektory závislé, pokud se aspoň jeden dá poskládat z ostatních. Přesnější definice říká, že vektory jsou **lineárně závislé**, jestliže některá jejich lineární kombinace s některými nenulovými váhami dává nulový vektor. 
+
+Pro dva vektory v rovině to pozná jediné číslo: plocha rovnoběžníku, který určují. Spočítá se jako délka jednoho vektoru krát délka druhého krát sinus úhlu $\theta$ mezi nimi, $|\mathbf u|\,|\mathbf v|\sin\theta$. Stejnou hodnotu získáme i z determinantu, který obsahuje souřadnice vektorů ve sloupcích/řádcích. Je-li plocha nula, vektory leží v jedné přímce: úhel je $0^\circ$ nebo $180^\circ$ a sinus je rovný nule.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -68,21 +70,21 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi v
 
 ## Báze a počet rozměrů
 
-Soubor nezávislých vektorů, jejichž kombinace dají celý prostor, je [báze]{.highlight-term}. Rovina má bází nekonečně mnoho, ale každá má právě dva vektory. Tomuto počtu se říká [dimenze]{.highlight-term} (počet rozměrů). Přímka má dimenzi jedna, rovina dvě, prostor tři. Podprostor je část prostoru, která je sama lineárním prostorem: v trojrozměrném prostoru jsou to přímky a roviny procházející počátkem.
+Soubor nezávislých vektorů, jejichž kombinace dají celý prostor, se nazývá [báze]{.highlight-term}. Rovina má bází nekonečně mnoho, ale každá má právě dva vektory. Tomuto počtu se říká [dimenze]{.highlight-term} (počet rozměrů). Přímka má dimenzi jedna, rovina dvě, prostor tři. Podprostor je část prostoru, která je sama lineárním prostorem: v trojrozměrném prostoru jsou to přímky a roviny procházející počátkem.
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Vektory jsou **závislé**, když se aspoň jeden dá poskládat z ostatních. Maximální počet nezávislých vektorů v prostoru je jeho **dimenze** a každá báze má právě tolik vektorů.
+Vektory jsou **lineárně závislé**, když se aspoň jeden dá poskládat z ostatních. Maximální počet nezávislých vektorů v prostoru je jeho **dimenze** a každá báze má právě tolik vektorů.
 :::
 
 ::: {.callout-note .priklad}
 ## Příklad: kolik je v datech volných rozměrů
-Tři pozorování jsou bod ve trojrozměrném prostoru. Jejich průměr leží na přímce stejných hodnot, to je jeden rozměr. Odchylky od průměru se vždy sečtou na nulu, takže leží v rovině kolmé na tuto přímku: dva rozměry. Z tří nezávislých informací se tedy jedna spotřebovala na průměr a na odchylky zbývají dvě. Proto se při odhadu rozptylu z tří pozorování dělí dvěma, tedy $n-1$.
+Tři pozorování jsou v prostoru pozorování (každá osa patří jednomu pozorování) jeden bod ve třech rozměrech. Jejich průměr leží na přímce stejných hodnot, to je jeden rozměr. Odchylky od průměru se vždy sečtou na nulu, takže leží v rovině kolmé na tuto přímku: dva rozměry. Z tří nezávislých informací se tedy jedna spotřebovala na průměr a na odchylky zbývají dvě. Proto se při odhadu rozptylu z tří pozorování jeden rozěr odečítá, tedy $n-1$.
 :::
 
 ::: {.callout-warning}
 ## Pozor: závislé vektory neznamenají závislé veličiny
-Slovo „závislé“ má v lineární algebře jiný význam než ve statistice. Lineárně závislé vektory jsou **násobky** nebo kombinace jiných. U veličin se tak říká jen tehdy, když jedna veličina je přesně lineární funkcí druhých, tedy korelace je rovna jedné nebo minus jedné. Statistická závislost (veličiny spolu souvisejí) je mnohem širší pojem.
+Slovo „závislé“ má v lineární algebře jiný význam než ve statistice. Lineárně závislé vektory jsou **lineární kombinace** jiných. U veličin se tak říká jen tehdy, když jedna veličina je přesně lineární funkcí druhých, tedy korelace je rovna jedné nebo minus jedné. **Statistická závislost** (veličiny spolu souvisejí) je mnohem širší pojem.
 :::
 
 ::: {.column-margin .osobnost}

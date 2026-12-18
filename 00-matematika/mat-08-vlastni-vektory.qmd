@@ -87,7 +87,7 @@ Vlastní vektor se maticí jen natáhne: $A\mathbf v=\lambda\mathbf v$. Symetric
 
 ::: {.callout-note .priklad}
 ## Příklad: hlavní komponenta
-Dvě veličiny, například výška a váha, mají kovarianční matici $\begin{pmatrix}9&5\\5&4\end{pmatrix}$, tedy rozptyly $9$ a $4$ a kovarianci $5$. Mrak bodů leží podél úhlopříčky a jeho elipsa má hlavní osu ve směru **prvního vlastního vektoru**: je to směr, ve kterém data nejvíc kolísají a kde je rozptyl roven prvnímu vlastnímu číslu. Druhý vlastní vektor je kolmý a odpovídá směru s nejmenším rozptylem. Přepočet bodů do souřadnic těchto os je analýza hlavních komponent (PCA), a vlastní čísla jsou rozptyly komponent. Součet vlastních čísel je součet rozptylů původních veličin, takže PCA jen rozdělí celkový rozptyl jinak.
+Dvě veličiny, například výška a váha, mají kovarianční matici $\begin{pmatrix}9&5\\5&4\end{pmatrix}$, tedy rozptyly $9$ a $4$ a kovarianci $5$. V prostoru proměnných (osy jsou výška a váha, body jednotliví lidé) leží mrak bodů podél úhlopříčky a jeho elipsa má hlavní osu ve směru **prvního vlastního vektoru**: je to směr, ve kterém data nejvíc kolísají a kde je rozptyl roven prvnímu vlastnímu číslu. Druhý vlastní vektor je kolmý a odpovídá směru s nejmenším rozptylem. Přepočet bodů do souřadnic těchto os je analýza hlavních komponent (PCA), a vlastní čísla jsou rozptyly komponent. Součet vlastních čísel je součet rozptylů původních veličin, takže PCA jen rozdělí celkový rozptyl jinak.
 :::
 
 ::: {.callout-warning}

@@ -57,7 +57,7 @@ Německý matematik, astronom a geodet. Přesnost měření popisoval odmocninou
 
 ## Geometrický pohled: rozptyl v Pythagorově větě
 
-Všechny hodnoty dohromady jsou jeden vektor $\mathbf y$. Jeho kolmý průmět na přímku vektoru jedniček $\mathbf 1$ je [průměrná část](dskr-05-prumer.qmd) $\bar y\cdot\mathbf 1$ a zbytek je vektor odchylek $\mathbf e=\mathbf y-\bar y\cdot\mathbf 1$. Obě části jsou na sebe kolmé, takže pro jejich [délky](../00-matematika/mat-04-delka-skalarni-soucin-uhel.qmd) platí Pythagorova věta. Rozptyl je v ní jedním ze členů:
+Všechny hodnoty dohromady jsou v prostoru pozorování (jedna osa na každé pozorování) jeden vektor $\mathbf y$. Jeho kolmý průmět na přímku vektoru jedniček $\mathbf 1$ je [průměrná část](dskr-05-prumer.qmd) $\bar y\cdot\mathbf 1$ a zbytek je vektor odchylek $\mathbf e=\mathbf y-\bar y\cdot\mathbf 1$. Obě části jsou na sebe kolmé, takže pro jejich [délky](../00-matematika/mat-04-delka-skalarni-soucin-uhel.qmd) platí Pythagorova věta. Rozptyl je v ní jedním ze členů:
 
 $$\|\mathbf y\|^2=\|\bar y\cdot\mathbf 1\|^2+\|\mathbf e\|^2=n\,\bar y^2+n\,\sigma^2$$
 

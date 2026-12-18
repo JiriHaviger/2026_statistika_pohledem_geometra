@@ -33,7 +33,7 @@ skupinaB_d11 = [2, 4, 3, 2, 5, 4].map((n, x) => ({x, n}))
 
 ## Dvě měření týchž studentů
 
-Každý student má dvě čísla, výsledek na začátku a na konci semestru. Osm studentů je osm os, takže obě měření jsou **vektory ve stejném prostoru**: první složka obou vektorů patří prvnímu studentovi, druhá druhému a tak dál. Teprve tato shoda dělá z rozdílu vektor.
+Každý student má dvě čísla, výsledek na začátku a na konci semestru. V prostoru pozorování je osm studentů osm os, takže obě měření jsou **vektory ve stejném prostoru**: první složka obou vektorů patří prvnímu studentovi, druhá druhému a tak dál. Teprve tato shoda dělá z rozdílu vektor.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -63,7 +63,7 @@ Rozdíl $\mathbf d=\mathbf y_2-\mathbf y_1$ je jediný vektor o osmi složkách,
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Osy jsou první a druhý student, vektory jsou jejich výsledky. Šedý vektor je začátek, tmavý konec, modrý rozdíl a oranžový zbytek po průmětu rozdílu na vektor jedniček. Vpravo jsou stejné vektory jako sloupce čísel. Poslední scéna ukazuje totéž pro všech osm studentů.
+Jsme v prostoru pozorování: osy jsou první a druhý student, vektory jsou jejich výsledky. Šedý vektor je začátek, tmavý konec, modrý rozdíl a oranžový zbytek po průmětu rozdílu na vektor jedniček. Vpravo jsou stejné vektory jako sloupce čísel. Poslední scéna ukazuje totéž pro všech osm studentů.
 :::
 
 ```{ojs}
@@ -103,7 +103,7 @@ Průměr a rozptyl popisují vektor dat jen částečně. Průměr je jeho kolm�
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Osy jsou tři studenti. Modrý vektor je první soubor, tmavý druhý a oranžové šipky jsou odchylky od průměru. Kružnice je množina všech odchylek o dané délce. Při otáčení po kružnici se průměr ani rozptyl nemění, mění se jen tvar souboru.
+Jsme v prostoru pozorování: osy jsou tři studenti. Modrý vektor je první soubor, tmavý druhý a oranžové šipky jsou odchylky od průměru. Kružnice je množina všech odchylek o dané délce. Při otáčení po kružnici se průměr ani rozptyl nemění, mění se jen tvar souboru.
 :::
 
 ```{ojs}

@@ -172,7 +172,7 @@ Podle tabulky umíme říct, zda jsou veličiny nezávislé, ale ne **jak moc** 
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Přímky vedou přes průměry obou veličin a dělí obrázek na čtyři čtvrtiny. Modrý student je **souhlasný**: leží nad průměrem v obou veličinách, nebo pod průměrem v obou. Šedý student je nesouhlasný: v jedné je nad průměrem a v druhé pod. Zkuste $\rho=0$: modrých a šedých je zhruba stejně. Při $\rho=1$ jsou všichni modří a leží na přímce, při $\rho=-1$ jsou všichni šedí.
+Obrázek je v prostoru proměnných: osy jsou obě veličiny a každý student je bod. Přímky vedou přes průměry obou veličin a dělí obrázek na čtyři čtvrtiny. Modrý student je **souhlasný**: leží nad průměrem v obou veličinách, nebo pod průměrem v obou. Šedý student je nesouhlasný: v jedné je nad průměrem a v druhé pod. Zkuste $\rho=0$: modrých a šedých je zhruba stejně. Při $\rho=1$ jsou všichni modří a leží na přímce, při $\rho=-1$ jsou všichni šedí.
 :::
 
 ```{ojs}
@@ -294,7 +294,7 @@ Tabulka pod grafy ukazuje, že všechny čtyři soubory I až IV mají stejná �
 
 ::: {.callout-warning}
 ## Pozor: korelace nestačí, nakreslete graf
-Průměry, rozptyly, korelace i přímka jsou ve všech čtyřech souborech stejné, ale jen soubor I odpovídá obvyklé představě „přímková souvislost s náhodným kolísáním“. Ve II je souvislost zakřivená, ve III jeden odlehlý bod změnil sklon přímky a ve IV vytváří celou korelaci jediný bod. Před výpočtem korelace proto vždy nakreslete bodový graf.
+Průměry, rozptyly, korelace i přímka jsou ve všech čtyřech souborech stejné, ale jen soubor I odpovídá obvyklé představě „přímková souvislost s náhodným kolísáním“. Ve II je souvislost zakřivená, ve III jeden odlehlý bod změnil sklon přímky a ve IV vytváří celou korelaci jediný bod. Před výpočtem korelace proto vždy nakreslete bodový graf, tedy pozorování jako body v prostoru proměnných.
 :::
 
 ## Kovariance a rozptyl součtu
@@ -374,7 +374,7 @@ Vzorec platí i pro více veličin a pro libovolné násobky, například pro pr
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: geometrický pohled
-Odchylky $n$ pozorování od průměru tvoří vektor, jeho délka je $\sigma\sqrt n$ (Pythagorova věta v $n$ rozměrech) a korelace je **kosinus úhlu** mezi vektory odchylek obou veličin. Proto leží mezi $-1$ a $1$ a nekorelované veličiny jsou na sebe kolmé. Vzorec pro rozptyl součtu je pak kosinová věta, $\sigma_{X+Y}^2=\sigma_X^2+\sigma_Y^2+2\sigma_X\sigma_Y\cos\theta$, a při kolmosti ($\rho=0$) se mění na Pythagorovu větu.
+Od bodového grafu (prostor proměnných) přejdeme do prostoru pozorování, kde má každé pozorování svou osu a každá veličina je vektor. Odchylky $n$ pozorování od průměru tvoří vektor, jeho délka je $\sigma\sqrt n$ (Pythagorova věta v $n$ rozměrech) a korelace je **kosinus úhlu** mezi vektory odchylek obou veličin. Proto leží mezi $-1$ a $1$ a nekorelované veličiny jsou na sebe kolmé. Vzorec pro rozptyl součtu je pak kosinová věta, $\sigma_{X+Y}^2=\sigma_X^2+\sigma_Y^2+2\sigma_X\sigma_Y\cos\theta$, a při kolmosti ($\rho=0$) se mění na Pythagorovu větu.
 :::
 
 ::: {.callout-tip}

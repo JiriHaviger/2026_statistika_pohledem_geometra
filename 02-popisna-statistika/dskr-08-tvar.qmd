@@ -122,7 +122,7 @@ Dá se to říct i takto: vektor má pevnou délku a tvar rozhoduje, jestli se o
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrý vektor jsou tři hodnoty, oranžový nejdřív jejich odchylky a potom z-skóry. Šedé osy patří jednotlivým pozorováním. Na konci bod obíhá kružnici: sledujte tři hodnoty na malé ose vpravo a to, jak se mění šikmost.
+Modrý vektor jsou tři hodnoty, oranžový nejdřív jejich odchylky a potom z-skóry. Jsme v prostoru pozorování: šedé osy patří jednotlivým pozorováním. Na konci bod obíhá kružnici: sledujte tři hodnoty na malé ose vpravo a to, jak se mění šikmost.
 :::
 
 ```{ojs}

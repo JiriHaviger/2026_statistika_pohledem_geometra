@@ -348,7 +348,7 @@ viewof n_ge01 = Inputs.range([1, 1000], {step: 1, value: 5, label: "počet hodů
 }
 ```
 
-Bod, který je daleko od teorie po pár hodech, je po tisíci hodech téměř u ní. Stejný obrázek platí pro libovolný počet výsledků: u kostky jsou to body v pětirozměrném prostoru, ale myšlenka je táž.
+Bod, který je daleko od teorie po několika hodech, je po tisíci hodech téměř u ní. Stejný obrázek platí pro libovolný počet výsledků: u kostky jsou to body v pětirozměrném prostoru, ale myšlenka je táž.
 
 ::: {.callout-note .otestujte}
 ## Otestujte se

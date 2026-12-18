@@ -31,7 +31,7 @@ dopravci_d10 = [
 
 ## Dvě skupiny
 
-Dvanáct zásilek, šest od dopravce A a šest od dopravce B, je jeden vektor $\mathbf y$ o dvanácti složkách. Nahradíme-li každou dobu průměrem jejího dopravce, dostaneme jeho průmět na **dva** směry: na vektor s jedničkami u zásilek dopravce A (jinde nuly) a na vektor s jedničkami u zásilek dopravce B. Oba směry jsou kolmé a společně určují podprostor o dvou rozměrech, v němž leží také přímka jedniček, tedy průměr všech dvanácti zásilek. Zbytek $\mathbf e=\mathbf y-\hat{\mathbf y}$ je odchylka zásilky od průměru jejího dopravce a leží v zbývajících deseti rozměrech.
+Dvanáct zásilek, šest od dopravce A a šest od dopravce B, je v prostoru pozorování (osy jsou zásilky) jeden vektor $\mathbf y$ o dvanácti složkách. Nahradíme-li každou dobu průměrem jejího dopravce, dostaneme jeho průmět na **dva** směry: na vektor s jedničkami u zásilek dopravce A (jinde nuly) a na vektor s jedničkami u zásilek dopravce B. Oba směry jsou kolmé a společně určují podprostor o dvou rozměrech, v němž leží také přímka jedniček, tedy průměr všech dvanácti zásilek. Zbytek $\mathbf e=\mathbf y-\hat{\mathbf y}$ je odchylka zásilky od průměru jejího dopravce a leží v zbývajících deseti rozměrech.
 
 ```{ojs}
 //| classes: rez-200
@@ -128,7 +128,7 @@ Se třemi zásilkami a dvěma dopravci se dá totéž nakreslit celé.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Osy jsou tři zásilky, modrý vektor jsou jejich doby doručení. Modrá rovina obsahuje všechny vektory, které dávají prvním dvěma zásilkám stejné číslo. Oranžový bod jsou průměry dopravců, šedý bod společný průměr. Vpravo jsou vypsané všechny tři vektory a druhé mocniny vzdáleností.
+Jsme v prostoru pozorování: osy jsou tři zásilky, modrý vektor jsou jejich doby doručení. Modrá rovina obsahuje všechny vektory, které dávají prvním dvěma zásilkám stejné číslo. Oranžový bod jsou průměry dopravců, šedý bod společný průměr. Vpravo jsou vypsané všechny tři vektory a druhé mocniny vzdáleností.
 :::
 
 ```{ojs}
@@ -140,7 +140,7 @@ Nahradit data průměry skupin znamená [kolmo je promítnout](../00-matematika/
 
 ## Totéž geometricky
 
-Všech osmnáct hodnot je jeden vektor v osmnáctirozměrném prostoru. Společný průměr je jeho [kolmý průmět](../00-matematika/mat-06-prumet-do-podprostoru.qmd) na přímku stejných hodnot. Nahradíme-li každou zásilku průměrem jejího dopravce, dostaneme průmět do většího prostoru: všech vektorů, které jsou uvnitř skupin stálé. Ten má tři rozměry, jeden na dopravce, a přímka stejných hodnot v něm leží. Odchylky od společného průměru se tak rozpadnou na dvě **kolmé** části a platí pro ně Pythagorova věta. Proto žádný křížový člen nevzniká.
+Všech osmnáct hodnot je jeden vektor v osmnáctirozměrném prostoru pozorování. Společný průměr je jeho [kolmý průmět](../00-matematika/mat-06-prumet-do-podprostoru.qmd) na přímku stejných hodnot. Nahradíme-li každou zásilku průměrem jejího dopravce, dostaneme průmět do většího prostoru: všech vektorů, které jsou uvnitř skupin stálé. Ten má tři rozměry, jeden na dopravce, a přímka stejných hodnot v něm leží. Odchylky od společného průměru se tak rozpadnou na dvě **kolmé** části a platí pro ně Pythagorova věta. Proto žádný křížový člen nevzniká.
 
 Stejná tabulka příslušnosti pro všech osmnáct zásilek vypadá takto.
 

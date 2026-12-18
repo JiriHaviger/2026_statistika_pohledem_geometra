@@ -221,7 +221,7 @@ Průměr, směrodatná odchylka, minimum a maximum použité při převodu patř
 
 ## Geometrický pohled: posun podél jedniček
 
-Data jsou vektor, který se skládá z [průměrné části a odchylek](dskr-05-prumer.qmd), $\mathbf y=\bar y\cdot\mathbf 1+\mathbf e$. Přičtení čísla $b$ posune vektor ve směru samých jedniček: změní se jen průměrná část, vektor odchylek se **ani nepohne**. Proto posun nemění rozptýlení. Násobení číslem $a$ natáhne celý vektor, tedy obě části, a délka odchylek se násobí absolutní hodnotou $a$.
+V prostoru pozorování (osy jsou pozorování) jsou data vektor, který se skládá z [průměrné části a odchylek](dskr-05-prumer.qmd), $\mathbf y=\bar y\cdot\mathbf 1+\mathbf e$. Přičtení čísla $b$ posune vektor ve směru samých jedniček: změní se jen průměrná část, vektor odchylek se **ani nepohne**. Proto posun nemění rozptýlení. Násobení číslem $a$ natáhne celý vektor, tedy obě části, a délka odchylek se násobí absolutní hodnotou $a$.
 
 Z-skór je pak úprava ve dvou krocích: nejdřív odříznout průmět na přímku stejných hodnot, potom zbytek natáhnout nebo zkrátit na pevnou délku. Zůstane jen **směr** vektoru odchylek. Dva soubory se stejným tvarem, ale v jiných jednotkách, mají po standardizaci totožné vektory.
 

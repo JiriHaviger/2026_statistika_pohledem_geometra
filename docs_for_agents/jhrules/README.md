@@ -18,12 +18,19 @@ Designový systém pro výukové materiály z kvantitativních metod (vysokoško
 | Text a základ | `text` | `#3d3d3d` | text, nadpisy, rovnice, běžné prvky |
 | Hlavní highlight | `primary` | `#4682B4` | hlavní data, odkazy, pojmy |
 | Světlá primární | `primary-light` | `#A9C6DE` | výplně, pásy CI |
-| Výjimečný highlight | `accent` | `#D35400` | jeden prvek na graf |
+| Výjimečný highlight | `accent` | `#C46F26` | okrová, jeden prvek na graf |
 | Kontext tmavý | `context` | `#7F7F7F` | osy, ticky, popisky, sekundární text |
 | Kontext světlý | `context-light` | `#D3D3D3` | potlačená data, pomocné konstrukce |
 | Mřížka | `grid` | `#EBEBEB` | grid, linky tabulek |
+| Varování | `warning` | `#A8402F` | cihlová, varování a chyby |
+| Primární pro text | `primary-text` | `#3D729E` | odkazy |
+| Tmavě primární | `primary-dark` | `#2F5D84` | jen bloky v textu (Klíčové poznatky, štítky pojmů) |
+| Olivová | `green` | `#6B8E23` | jen bloky v textu („Jak na to“) |
+| Tmavě olivová | `green-dark` | `#475F1A` | jen bloky v textu („Příklad“) |
 
-Přístupnost: `primary` a `accent` mají na bílé kontrast kolem 4:1 a `context` 3,9:1, tedy pod hranicí 4,5:1 pro běžný text. Text v těchto barvách používejte tučně nebo od 18px. `context` je záměrně slabší a slouží jen pro popisky os, ne pro hlavní text.
+Jediný zdroj palety knihy jsou proměnné `$jh-*` v `hag_custom.scss` (tmavé varianty v `hag_dark.scss`, záložní hodnoty v `assets/jhrules.js`). Tabulka a ukázky kódu níže jsou jen kopie pro světlý režim.
+
+Přístupnost: `primary` má na bílé kontrast 4,1:1, `context` 4,0:1 a `accent` 3,7:1, tedy pod hranicí 4,5:1 pro běžný text. Text v těchto barvách používejte tučně nebo od 18px. `context` je záměrně slabší a slouží jen pro popisky os, ne pro hlavní text.
 
 ## Typografie
 
@@ -46,7 +53,7 @@ COLOR_BG            = "#FFFFFF"
 COLOR_TEXT          = "#3d3d3d"
 COLOR_PRIMARY       = "#4682B4"   # steelblue
 COLOR_PRIMARY_LIGHT = "#A9C6DE"
-COLOR_ACCENT        = "#D35400"   # dark orange
+COLOR_ACCENT        = "#C46F26"   # okrová
 COLOR_CONTEXT       = "#7F7F7F"
 COLOR_CONTEXT_LIGHT = "#D3D3D3"
 COLOR_GRID          = "#EBEBEB"
@@ -91,7 +98,7 @@ $link-color: #4682B4;
 $font-family-sans-serif: Arial, sans-serif;
 
 /*-- scss:rules --*/
-.accent { color: #D35400; font-weight: 700; }
+.accent { color: #C46F26; font-weight: 700; }
 .muted  { color: #7F7F7F; }
 ```
 
@@ -99,7 +106,7 @@ $font-family-sans-serif: Arial, sans-serif;
 
 ```js
 C = ({bg: "#FFFFFF", text: "#3d3d3d", primary: "#4682B4", primaryLight: "#A9C6DE",
-      accent: "#D35400", context: "#7F7F7F", contextLight: "#D3D3D3", grid: "#EBEBEB"})
+      accent: "#C46F26", context: "#7F7F7F", contextLight: "#D3D3D3", grid: "#EBEBEB"})
 ```
 
 ## Animace (manim / 3b1b)

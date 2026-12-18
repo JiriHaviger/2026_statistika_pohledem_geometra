@@ -11,7 +11,7 @@ Každá dlaždice vede na jednu kapitolu této části.
 
 ## K čemu je tato část
 
-Statistika pohledem geometra potřebuje několik pojmů z lineární algebry a geometrie: vektory, jejich délky a úhly, kolmost a průměty, matice a jejich vlastní směry a vzdálenosti mezi body i mezi funkcemi. Tato část je sbírá na jednom místě a vysvětluje je od známého (šipky v rovině a v prostoru, kde je každý pojem vidět) přes obrázek až k abstrakci v mnoha rozměrech, ve kterých se pak pracuje s daty. Je to příprava, ne cíl: statistické kapitoly se na ni jen odkazují a zůstávají srozumitelné i bez ní.
+Tato část sbírá pojmy z lineární algebry a geometrie, které statistika pohledem geometra potřebuje. Výklad jde od vektorů a matic přes délky, úhly a průměty až ke vzdálenostem mezi body i celými rozděleními, vždy od obrázku v rovině k mnoha rozměrům. Stačí úroveň dobré střední školy a statistické kapitoly zůstávají srozumitelné i bez této přípravy.
 
 Pojmy lineární nezávislosti a rozměru v obecném prostoru zavedl už v roce 1844 [Hermann Grassmann (1809–1877)]{.smallcaps}, a právě na nich stojí celá tato část.
 
@@ -25,6 +25,22 @@ Německý matematik. V knize *Ausdehnungslehre* (1844) zavedl lineární nezávi
 <small>Portrét: Wikimedia Commons, volné dílo</small>
 :::
 
-## Jak je část uspořádána
+## Kde se co použije
 
-Výklad jde od lineárního prostoru (vektory, lineární kombinace, rozměr a matice jako zobrazení) přes geometrii (délka, úhel, kolmost, průmět), kvadratické formy a rozklady (tabulka skalárních součinů, vlastní vektory, singulární rozklad) až k metrikám a prostorům funkcí, ve kterých se porovnávají i celá rozdělení. Úroveň odpovídá dobré střední škole.
+Tabulka ukazuje, v jaké části statistiky se využívají lineárně algebraické nebo geometrické pojmy. 
+
+| Pojem | Kapitola v této části | Kde se používá ve statistice |
+|:---|:---|:---|
+| lineární kombinace | vektory, souřadnice, lineární kombinace | součty a průměry veličin, váhy |
+| závislost, báze, rozměr | závislost a počet rozměrů | stupně volnosti |
+| matice jako zobrazení | matice přetváří prostor | transformace dat, jednotky |
+| délka, skalární součin, úhel | délka, skalární součin, úhel | směrodatná odchylka, korelace |
+| kolmost, průmět | kolmost, průmět na přímku, průmět do podprostoru | průměr, regrese, rozklad rozptylu |
+| kvadratická forma, definitnost | tabulka skalárních součinů | kovarianční matice, Mahalanobis |
+| vlastní vektory | směry, které matice nezmění | hlavní komponenty (PCA) |
+| singulární rozklad | obraz po vrstvách | PCA, faktorová analýza |
+| metrika, norma | normy a metriky | vzdálenosti dat, shlukování |
+| funkce jako vektory | funkce jako vektory | hustoty, podmíněný průměr |
+| vzdálenost rozdělení | vzdálenost mezi rozděleními | porovnání modelů, informace |
+
+: Kde se matematický blok používá {#tbl-mat-pouziti}
