@@ -140,14 +140,14 @@ export function projDraw(K, scene, t, P) {
 // ---------------------------------------------------------------------------
 
 export const blokScenes = [
-  {title: "Průměr: od rovnice k matici", cap: "Rovnice pro jedno pozorování, pro všech šest najednou a stejná věc jako součin matice a vektoru.", dur: 14},
-  {title: "Průměr: jeden sloupec jedniček", cap: "B má jediný bázový vektor, c je jediné číslo a ŷ opakuje průměr v každém řádku.", dur: 14},
-  {title: "Regrese: od rovnice k matici", cap: "Rovnice přímky pro jedno pozorování se pro všechna pozorování změní na součet dvou bázových vektorů.", dur: 14},
-  {title: "Regrese: jedničky a hodnoty x", cap: "B má dva bázové vektory, c je úsek a sklon, ŷ leží na přímce.", dur: 14},
-  {title: "Kvadratická regrese: od rovnice k matici", cap: "Parabola má tři koeficienty: v matici přibude třetí sloupec s druhými mocninami x.", dur: 14},
-  {title: "Kvadratická regrese: 1, x a x²", cap: "B má tři bázové vektory, c jsou koeficienty paraboly, ŷ leží na parabole.", dur: 14},
-  {title: "ANOVA: od rovnice k matici", cap: "Každé pozorování patří do jedné skupiny, takže jeho řádek má jedinou jedničku.", dur: 14},
-  {title: "ANOVA: indikátory skupin", cap: "B má bázový vektor pro každou skupinu, c jsou průměry skupin, ŷ je schodovitý.", dur: 14}
+  {title: "Nahradit data jediným číslem: rovnice a báze", cap: "Každé pozorování nahradí totéž číslo. Báze má jediný vektor b₁, sloupec jedniček.", dur: 14},
+  {title: "Nahradit data jediným číslem: průmět na přímku báze", cap: "V prostoru pozorování (osy jsou pozorování) je y vektor. Báze b₁ určuje přímku a ŷ je průmět y na ni.", dur: 14},
+  {title: "Nahradit data přímkou: rovnice a báze", cap: "Přímka c₁ + c₂x potřebuje dva bázové vektory: jedničky b₁ a hodnoty x b₂. Z rovnice vznikne součet dvou sloupců.", dur: 14},
+  {title: "Nahradit data přímkou: průmět do roviny báze", cap: "Báze b₁, b₂ určuje v prostoru pozorování rovinu. ŷ je průmět dat do ní, e je zbytek.", dur: 14},
+  {title: "Nahradit data parabolou: rovnice a báze", cap: "K bázi přibude třetí vektor b₃ s druhými mocninami x. Podprostor má tři rozměry.", dur: 14},
+  {title: "Nahradit data parabolou: průmět do třírozměrné báze", cap: "Podprostor báze b₁, b₂, b₃ je větší než rovina, takže ŷ je data blíž. Zbytek e je pořád kolmý.", dur: 14},
+  {title: "Nahradit data skupinovými průměry: rovnice a báze", cap: "Každé pozorování patří do jedné skupiny. Báze jsou indikátory skupin b₁, b₂, b₃ (0 nebo 1).", dur: 14},
+  {title: "Nahradit data skupinovými průměry: průmět do prostoru skupin", cap: "Báze určuje podprostor skupin. Koeficienty c jsou průměry skupin a ŷ je schodovitý.", dur: 14}
 ];
 
 const bn = 6;
@@ -168,6 +168,12 @@ const bDesigns = [
    lines: ["B = (b₁ b₂ b₃): indikátory skupin", "c: průměry tří skupin", "ŷ: v každé skupině stejná hodnota"]}
 ];
 
+// rovnice modelu pro jedno pozorování (skaláry, kurzívou): z ní vzniknou sloupce báze
+bDesigns[0].model = ["ŷ", "_i", "~ = ", "c", "_1"];
+bDesigns[1].model = ["ŷ", "_i", "~ = ", "c", "_1", "~ + ", "c", "_2", "x", "_i"];
+bDesigns[2].model = ["ŷ", "_i", "~ = ", "c", "_1", "~ + ", "c", "_2", "x", "_i", "~ + ", "c", "_3", "x", "_i", "~²"];
+bDesigns[3].model = ["ŷ", "_i", "~ = ", "c", "_j", "~   (j je skupina, do které patří pozorování i)"];
+
 // nejmenší čtverce BᵀB c = Bᵀy (soustava k × k, Gaussova eliminace)
 function bSolve(cols, y) {
   const k = cols.length, d = (u, v) => u.reduce((s, q, i) => s + q * v[i], 0);
@@ -186,16 +192,18 @@ function blokPrechod(K, v, scene, P) {
   const D = bDesigns[v], k = D.cols.length;
   const rows = (c) => c.map((q) => [q]);
   const yhat = bY.map((_, i) => ["ŷ" + "₁₂₃₄₅₆"[i]]);
-  const a1 = P(scene, 0, 0.18), a2 = P(scene, 0.25, 0.45), a3 = P(scene, 0.55, 0.75);
+  const aM = P(scene, 0, 0.12), a1 = P(scene, 0.12, 0.3), a2 = P(scene, 0.34, 0.52), a3 = P(scene, 0.6, 0.78);
   const size = 15;
 
-  text("jedno pozorování", 40, 146, 15, PAL.mute, "left", "normal", a1);
-  rich(D.eq, 250, 148, 26, PAL.fg, "left", a1);
-  text(D.note, 250, 174, 15, PAL.mute, "left", "normal", a1);
+  text("jedno pozorování", 40, 118, 15, PAL.mute, "left", "normal", aM);
+  rich(D.model, 250, 120, 24, PAL.fg, "left", aM);
+  ["všechna pozorování", "najednou, vektorově"].forEach((q, i) => text(q, 40, 158 + 18 * i, 15, PAL.mute, "left", "normal", a1));
+  rich(D.eq, 250, 160, 24, PAL.fg, "left", a1);
+  text(D.note, 250, 184, 14, PAL.mute, "left", "normal", a1);
 
   // všech šest pozorování: lineární kombinace sloupců
-  const y2 = 200;
-  ["všech šest najednou:", "kombinace sloupců"].forEach((s, i) => text(s, 40, y2 + 20 + 20 * i, 15, PAL.mute, "left", "normal", a2));
+  const y2 = 206;
+  ["po sloupcích:", "kombinace sloupců"].forEach((s, i) => text(s, 40, y2 + 20 + 20 * i, 15, PAL.mute, "left", "normal", a2));
   let x = 250;
   D.cols.forEach((c, j) => {
     if (j > 0) { text("+", x + 4, y2 + 66, 24, PAL.fg, "left", "normal", a2); x += 30; }

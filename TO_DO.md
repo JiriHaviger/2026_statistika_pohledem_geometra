@@ -15,6 +15,13 @@ Značky: **(domluveno)** = rozhodl autor nebo to plyne z pokynů, **(návrh)** =
 | Regresní modely | nic, na rozcestníku „připravuje se“ | nic |
 | Vícerozměrné metody | nic, na rozcestníku „připravuje se“ | nic |
 
+## 0. Nejdřív (rozpracováno 18. 12. 2026)
+
+- [ ] **Zkontrolovat kapitoly `mat-06` až `mat-12`** po změně typografie (vektory a matice tučně, matice báze **B**, bázové vektory $\mathbf b_j$, koeficienty $c_j$). Autor ještě nečetl ani `mat-06`. Zvlášť v prohlížeči: obě animace v `mat-06` (`projDraw`, `blokDraw`: překryvy, vzorec dole, šířka u variant se třemi sloupci), animace v `mat-07` až `mat-12`.
+- [ ] Ověřit, že `quarto render` projde bez chyb a varování (naposledy hlásil `os error 5` u `site_libs`).
+- [ ] Potom teprve ostatní body níže.
+- Odloženo do regresních kapitol (`mod-*`), kde se bude na `mat-06` odkazovat: vícerozměrná (multilineární) regrese, značení $\beta_j$, případně Frisch–Waugh–Lovell a vážená regrese jako projekce.
+
 ## 1. Projít a zařadit hotové drafty
 
 Oba drafty jsou napsané, čeká se na autorovo čtení a na kontrolu v prohlížeči.
