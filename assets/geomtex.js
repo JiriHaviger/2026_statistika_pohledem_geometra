@@ -17,8 +17,19 @@ export function mat(rows, d = 1) {
 }
 
 export const vec = (v, d = 1) => mat(v.map((x) => [x]), d);
+// Popisek s vektory a maticemi: text ve složených závorkách se vypíše stojatě tučně, např. vz("{e} = {y} − c · {1}").
+export function vz(str) {
+  const el = document.createElement("span");
+  String(str).split(/(\{[^}]*\})/).forEach((cast) => {
+    if (/^\{.*\}$/.test(cast)) { const b = document.createElement("b"); b.textContent = cast.slice(1, -1); el.append(b); }
+    else if (cast) el.append(document.createTextNode(cast));
+  });
+  return el;
+}
+
 // Sloupec důležitých čísel vedle obrázku (vzor: ukázka ve kapitole o vzdálenosti rozdělení).
 // Každá položka: {n: název (malé šedé písmo), v: hodnota (text nebo prvek, například mat() či vec()), c: barva hodnoty, s: velikost písma v px}.
+// Název (n) může obsahovat {vektor} nebo {Matice} ve složených závorkách: vykreslí se stojatě tučně.
 // Hlavní výsledek má mít barvu akcentu, ostatní tmavý text; sloupec má pevnou výšku, ať stránka neskáče.
 //   html`<div style="display:flex;gap:18px;flex-wrap:wrap">${plot}${cisla([{n: "délka", v: "5,00", c: C.accent}], {vyska: "12em"})}</div>`
 export function cisla(polozky, {vyska = "12em", sirka = "9em"} = {}) {
@@ -28,7 +39,7 @@ export function cisla(polozky, {vyska = "12em", sirka = "9em"} = {}) {
     const box = document.createElement("div");
     const nadpis = document.createElement("div");
     nadpis.style.cssText = "font-size:12px;color:var(--jh-context, #888);";
-    nadpis.textContent = n;
+    nadpis.append(vz(n));
     const hodnota = document.createElement("div");
     hodnota.style.cssText = `font-size:${s}px;font-weight:bold;color:${c};`;
     if (v instanceof Node) hodnota.append(v); else hodnota.textContent = v;

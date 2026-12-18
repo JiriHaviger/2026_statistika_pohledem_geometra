@@ -22,11 +22,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Vektor, který zůstane na své přímce
 
-Je-li $A$ matice a $\mathbf v$ nenulový vektor, pro který $A\mathbf v$ míří stejným (nebo opačným) směrem jako $\mathbf v$, pak se $\mathbf v$ nazývá [vlastní vektor]{.highlight-term} a číslo, kterým se $\mathbf v$ prodlouží, [vlastní číslo]{.highlight-term} $\lambda$: $A\mathbf v=\lambda\mathbf v$. Pro **symetrickou** matici (a těmi jsou všechny kovarianční matice) platí krásná věta: vlastní vektory jsou navzájem kolmé a zobrazení je v nich prosté natažení o hodnoty $\lambda_1,\lambda_2,\dots$. Kolmé směry jsou osy, ve kterých je zobrazení čisté natažení bez zkosení, a nazývají se [hlavní osy]{.highlight-term}.
+Je-li $\mathbf A$ matice a $\mathbf v$ nenulový vektor, pro který $\mathbf A\mathbf v$ míří stejným (nebo opačným) směrem jako $\mathbf v$, pak se $\mathbf v$ nazývá [vlastní vektor]{.highlight-term} a číslo, kterým se $\mathbf v$ prodlouží, [vlastní číslo]{.highlight-term} $\lambda$: $\mathbf A\mathbf v=\lambda\mathbf v$. Pro **symetrickou** matici (a těmi jsou všechny kovarianční matice) platí krásná věta: vlastní vektory jsou navzájem kolmé a zobrazení je v nich prosté natažení o hodnoty $\lambda_1,\lambda_2,\dots$. Kolmé směry jsou osy, ve kterých je zobrazení čisté natažení bez zkosení, a nazývají se [hlavní osy]{.highlight-term}.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrý vektor $\mathbf x$ je jednotkový vektor, kterým otáčíte posuvníkem, a oranžový vektor je jeho obraz $A\mathbf x$. Pro většinu směrů míří obraz jinak než vektor, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla vpravo od grafu uvádějí matici, vlastní čísla a úhel mezi $\mathbf x$ a $A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
+Matice je symetrická (prvky $a$, $b$, $c$). Jednotková kružnice se zobrazí na elipsu. Modrý vektor $\mathbf x$ je jednotkový vektor, kterým otáčíte posuvníkem, a oranžový vektor je jeho obraz $\mathbf A\mathbf x$. Pro většinu směrů míří obraz jinak než vektor, ale ve dvou směrech, osách elipsy, míří stejně: to jsou vlastní vektory. Čísla vpravo od grafu uvádějí matici, vlastní čísla a úhel mezi $\mathbf x$ a $\mathbf A\mathbf x$, a jak se přiblížíte k ose, úhel se zmenšuje k nule.
 :::
 
 ```{ojs}
@@ -69,12 +69,12 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr vektor
   const uhel = Math.acos(Math.min(1, cosang)) * 180 / Math.PI;
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:22em">${plot}
     ${cisla([
-      {n: "matice A", v: mat([[a, b], [b, c]], 1), s: 18},
+      {n: "matice {A}", v: mat([[a, b], [b, c]], 1), s: 18},
       {n: "vlastní číslo λ₁ (poloosa elipsy)", v: cz(l1, 2), s: 24},
       {n: "vlastní číslo λ₂ (poloosa elipsy)", v: cz(l2, 2), s: 24},
       {n: "směr osy λ₁", v: cz(ang * 180 / Math.PI, 0) + " °", s: 18},
-      {n: "vektor x (modrý)", v: vec(x, 2), s: 17, c: C.primary},
-      {n: "obraz A x (oranžový)", v: vec(Ax, 2), s: 17, c: C.accent},
+      {n: "vektor {x} (modrý)", v: vec(x, 2), s: 17, c: C.primary},
+      {n: "obraz {A}{x} (oranžový)", v: vec(Ax, 2), s: 17, c: C.accent},
       {n: "úhel mezi x a A x", v: cz(uhel, 1) + " °" + (uhel < 1.7 ? " (vlastní vektor)" : ""), s: 18}
     ], {vyska: "22em", sirka: "15em"})}</div>`;
 }
@@ -82,7 +82,7 @@ viewof ph_m08 = Inputs.range([0, 180], {step: 5, value: 20, label: "směr vektor
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Vlastní vektor se maticí jen natáhne: $A\mathbf v=\lambda\mathbf v$. Symetrická matice má kolmé vlastní vektory (hlavní osy) a všechna vlastní čísla reálná, a zobrazení je v osách prosté natažení. Obraz jednotkové kružnice je elipsa s poloosami $\lambda_1$ a $\lambda_2$ ve směrech vlastních vektorů.
+Vlastní vektor se maticí jen natáhne: $\mathbf A\mathbf v=\lambda\mathbf v$. Symetrická matice má kolmé vlastní vektory (hlavní osy) a všechna vlastní čísla reálná, a zobrazení je v osách prosté natažení. Obraz jednotkové kružnice je elipsa s poloosami $\lambda_1$ a $\lambda_2$ ve směrech vlastních vektorů.
 :::
 
 ::: {.callout-note .priklad}

@@ -28,6 +28,8 @@ a špičatost běžně, obojí písmem kolem 24 px. Hlavní výsledek akcentem, 
 
 ## Zápis a texty
 
+- **Typografie symbolů** (podrobně v `psani-kapitol.md`): vektory a matice na plátně stojatě tučně (`rich` s předponou `"*"`, nebo `vm("{y}")`), skaláry kurzívou. Bázové vektory $\mathbf b_1,\mathbf b_2$, matice báze $\mathbf B$, koeficienty $c_1,c_2$. V OJS popiscích `{…}` v `cisla()` a `vz()` z `geomtex.js`.
+
 - Vykání, česky. Čárka jako desetinný oddělovač v popiscích (`cz()` pomocí `.toFixed().replace(".", ",")`), v LaTeXu `0{,}5`.
 - Obecné jevy velkými písmeny $A$, $B$, $C$. Pravděpodobnost úspěchu $\pi$, počet pokusů $n$, Poisson $\lambda$,
   hypergeometrické: $N$ (soubor), $M$ (úspěchy v souboru), $n$ (výběr). Konkrétní jevy z příkladu (karty) se pojmenují $A$, $B$.

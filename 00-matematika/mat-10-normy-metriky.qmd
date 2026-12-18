@@ -86,8 +86,8 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
   const Minv = [[1 / (1 - r * r), -r / (1 - r * r)], [-r / (1 - r * r), 1 / (1 - r * r)]];
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
     ${cisla([
-      {n: "matice M ve vzorci √(xᵀ M x)", v: jeL2 ? mat([[1, 0], [0, 1]], 0) : jeMah ? mat(Minv, 2) : "žádná: není kvadratická forma", s: jeL2 || jeMah ? 18 : 14},
-      {n: jeMah ? "kovarianční matice Σ (M je její inverze)" : " ", v: jeMah ? mat([[1, r], [r, 1]], 2) : " ", s: 16},
+      {n: "matice {M} ve vzorci √({x}ᵀ{M}{x})", v: jeL2 ? mat([[1, 0], [0, 1]], 0) : jeMah ? mat(Minv, 2) : "žádná: není kvadratická forma", s: jeL2 || jeMah ? 18 : 14},
+      {n: jeMah ? "kovarianční matice {Σ} ({M} je její inverze)" : " ", v: jeMah ? mat([[1, r], [r, 1]], 2) : " ", s: 16},
       {n: "vzdálenost bodu A (šedý) od počátku", v: cz(dA, 2), s: 22},
       {n: "vzdálenost bodu B (oranžový)", v: cz(dB, 2), c: C.accent, s: 22},
       {n: "dál od počátku je", v: Math.abs(dA - dB) < 0.02 ? "oba stejně" : dA > dB ? "A" : "B", s: 20}
@@ -97,11 +97,11 @@ viewof rho_m10 = Inputs.range([0, 0.95], {step: 0.05, value: 0.8, label: "ρ (je
 
 ## Metrika zapsaná maticí
 
-Euklidovská vzdálenost se dá zapsat jako $d(\mathbf x,\mathbf y)=\sqrt{(\mathbf x-\mathbf y)^\top M(\mathbf x-\mathbf y)}$ s jednotkovou maticí $M=I$. Vyměníme-li jednotkovou matici za jinou symetrickou pozitivně definitní matici, dostaneme jinou metriku. Mahalanobisova vzdálenost je tentýž vzorec s $M=\boldsymbol\Sigma^{-1}$, tedy s inverzí kovarianční matice. Součet absolutních hodnot ($L^1$) a největší souřadnice ($L^\infty$) matici nemají, protože nejsou kvadratické formy: jejich jednotková „kružnice“ má rohy. Jednotková kružnice metriky s maticí $M$ je elipsa, jejíž osy mají směry vlastních vektorů matice $M$. Existují také nové souřadnice $\mathbf y=M^{1/2}\mathbf x$, ve kterých se metrika změní zpět na obyčejnou: elipsa se v nich stane kružnicí a souřadnicová síť se zkosí.
+Euklidovská vzdálenost se dá zapsat jako $d(\mathbf x,\mathbf y)=\sqrt{(\mathbf x-\mathbf y)^\top \mathbf M(\mathbf x-\mathbf y)}$ s jednotkovou maticí $\mathbf M=\mathbf I$. Vyměníme-li jednotkovou matici za jinou symetrickou pozitivně definitní matici, dostaneme jinou metriku. Mahalanobisova vzdálenost je tentýž vzorec s $\mathbf M=\boldsymbol\Sigma^{-1}$, tedy s inverzí kovarianční matice. Součet absolutních hodnot ($L^1$) a největší souřadnice ($L^\infty$) matici nemají, protože nejsou kvadratické formy: jejich jednotková „kružnice“ má rohy. Jednotková kružnice metriky s maticí $\mathbf M$ je elipsa, jejíž osy mají směry vlastních vektorů matice $\mathbf M$. Existují také nové souřadnice $\mathbf y=\mathbf M^{1/2}\mathbf x$, ve kterých se metrika změní zpět na obyčejnou: elipsa se v nich stane kružnicí a souřadnicová síť se zkosí.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Vlevo jsou původní souřadnice: modrá elipsa je jednotková kružnice metriky s maticí $M$, šedá čtvercová síť jsou původní souřadnicové osy. Vpravo je totéž v nových souřadnicích $\mathbf y=M^{1/2}\mathbf x$: elipsa je kružnice a síť je zkosená. Body $A$ a $B$ mají v obou obrázcích stejnou vzdálenost od počátku, vlevo ji počítá matice $M$, vpravo obyčejné měření. Tlačítka vloží typické matice: u jednotkové matice jsou oba obrázky stejné, u matice „Mahalanobis“ se elipsa vlevo natočí a protáhne.
+Vlevo jsou původní souřadnice: modrá elipsa je jednotková kružnice metriky s maticí $\mathbf M$, šedá čtvercová síť jsou původní souřadnicové osy. Vpravo je totéž v nových souřadnicích $\mathbf y=\mathbf M^{1/2}\mathbf x$: elipsa je kružnice a síť je zkosená. Body $A$ a $B$ mají v obou obrázcích stejnou vzdálenost od počátku, vlevo ji počítá matice $\mathbf M$, vpravo obyčejné měření. Tlačítka vloží typické matice: u jednotkové matice jsou oba obrázky stejné, u matice „Mahalanobis“ se elipsa vlevo natočí a protáhne.
 :::
 
 ```{ojs}
@@ -158,7 +158,7 @@ viewof c_m10b = Inputs.range([0.3, 3.5], {step: 0.1, value: 1, label: "M, prvek 
   return html`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;min-height:19em">
     ${kresli(I, kruh.map((p) => ap(Si, p)), 3, "původní souřadnice")}${kresli(S, kruh, 4, "nové souřadnice y = M^½ x")}
     ${cisla([
-      {n: "matice M", v: mat([[a, b], [b, c]], 1), s: 18},
+      {n: "matice {M}", v: mat([[a, b], [b, c]], 1), s: 18},
       {n: "vlastní čísla M (poloosy elipsy jsou 1/√λ)", v: cz(l1, 2) + "; " + cz(l2, 2), s: 17},
       {n: "vzdálenost A od počátku (obojí)", v: cz(dM(A), 2), s: 22},
       {n: "vzdálenost B (oba obrázky)", v: cz(dM(B), 2), c: C.accent, s: 22}
@@ -214,5 +214,5 @@ kviz([
 - Vzdálenost lze měřit různě: po osách ($L^1$), vzdušnou čarou ($L^2$), podle největší souřadnice ($L^\infty$)
 - Každá norma má jednotkovou kružnici (kosočtverec, kruh, čtverec); metrika musí být nezáporná, symetrická a splňovat trojúhelníkovou nerovnost
 - Mahalanobisova vzdálenost zohledňuje rozptyly a souvislost; její jednotková kružnice je elipsa
-- Kvadratická metrika je zapsaná maticí $M$ ($I$ pro euklidovskou, $\boldsymbol\Sigma^{-1}$ pro Mahalanobise); změna matice mění tvar jednotkové kružnice a souřadnice, ve kterých je metrika obyčejná
+- Kvadratická metrika je zapsaná maticí $\mathbf M$ ($\mathbf I$ pro euklidovskou, $\boldsymbol\Sigma^{-1}$ pro Mahalanobise); změna matice mění tvar jednotkové kružnice a souřadnice, ve kterých je metrika obyčejná
 :::

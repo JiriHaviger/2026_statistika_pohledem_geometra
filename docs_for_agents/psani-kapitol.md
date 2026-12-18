@@ -127,6 +127,35 @@ Prostor se jmenuje **podle os** (mezinárodní zvyklost). Zavedeno v `mat-00`, v
 - Pojmy se **nepoužívají**, kde nejde o datovou matici: vektor četností, trojúhelník pravděpodobností, prostor funkcí, náhodné veličiny.
 - U náhodných veličin (bez dat) se mluví o prostoru náhodných veličin; je to obdoba prostoru pozorování.
 
+## Typografie matematických symbolů: vektor, matice, skalár, báze
+
+Platí pro **celou knihu**: kapitoly, drafty, animace na plátně i popisky v OJS ukázkách.
+
+| Co | Zápis | Příklad |
+|:---|:---|:---|
+| **vektor** (sloupec čísel, vektor dat, vektor jedniček) | stojatě, tučně, malým písmem | `\mathbf y`, `\mathbf e`, `\hat{\mathbf y}`, `\mathbf 1`, `\mathbf 0` |
+| **matice** | stojatě, tučně, velkým písmem | `\mathbf B`, `\mathbf P`, `\mathbf A`, `\mathbf M`, `\mathbf I`, `\boldsymbol\Sigma`, `\mathbf B^\top`, `\mathbf B^+` |
+| **skalár** (číslo, koeficient, rozměr, konstanta) | kurzívou | `c_1`, `k`, `n`, `\sigma`, `\lambda` |
+| **náhodná veličina** | kurzívou, velké písmeno (zvyklost) | `X`, `Y`, `Z` |
+| **bod, jev, rozdělení** | kurzívou, velké písmeno | bod `A`, jev `A`, rozdělení `P` |
+
+- **Báze a koeficienty:** bázové vektory jsou $\mathbf b_1,\mathbf b_2,\dots$ (vektory, tedy tučně), **matice báze** $\mathbf B=(\mathbf b_1\ \mathbf b_2\ \dots)$ (dříve „matice plánu“ $X$) se v celé knize jmenuje $\mathbf B$, **koeficienty** (souřadnice v bázi) jsou skaláry $c_1,c_2,\dots$ a jejich sloupec je vektor $\mathbf c$. Rozklad: $\hat{\mathbf y}=c_1\mathbf b_1+c_2\mathbf b_2=\mathbf B\mathbf c$, koeficienty $\mathbf c=\mathbf B^+\mathbf y$, projekce $\mathbf P=\mathbf B\mathbf B^+$. Pojem **báze** se vysvětluje v `mat-02`, jinde se používá bez znovu definování (`[…]{.highlight-term}` jen tam). Obecné vektory, které nejsou báze (například dva vektory pro úhel), mohou mít jiná písmena ($\mathbf a$, $\mathbf u$, $\mathbf v$).
+- **Funkce** se píšou kurzívou ($f$, $g$) i tehdy, když jsou vektory v prostoru funkcí. Bázové funkce $1$, $x$, $x^2$ mají koeficienty $c_1,c_2,c_3$.
+- Prvek vektoru je skalár (kurzíva): $y_1$, $e_i$. Index u vektoru patří k vektoru: $\mathbf b_1$ (tučně i s indexem).
+- Autor preferuje stojaté bezpatkové písmo i ve vzorcích; v MathJaxu je zatím jen stojaté tučné (`\mathbf`, s patkami). Bezpatkové písmo se zavede až půjde ověřit v prohlížeči.
+
+**V animacích na plátně** (`assets/scenes.js`):
+
+- `rich([...])`: předpona `"*"` je stojatá tučná bezpatková (vektor, matice), `"~"` rovný text, bez předpony kurzíva (skalár). Příklad: `rich(["*y", "~ = ", "c", "_1", "*b", "_1"], …)`.
+- `vm("{c} = ({B}ᵀ{B})⁻¹{B}ᵀ{y}")` rozdělí řetězec na části pro `rich()`: ve složených závorkách je vektor nebo matice, ostatní písmena jsou skalár, zbytek rovný text. Pro české věty v popisku `vm()` nepoužívat (písmena by byla kurzívou), psát části ručně: `["~přímka ", "c", "~ · ", "*1"]`.
+- Matice a sloupcové vektory kreslí `matrix()`; názvy nad nimi psát přes `rich(vm("{y}"), …)`, ne přes `text()`.
+
+**V OJS ukázkách** (`assets/geomtex.js`):
+
+- `cisla([{n: "matice {A}", …}])`: popisek `n` bere `{…}` jako tučný text.
+- `vz("{e} = {y} − c · {1}")` vrátí prvek s tučnými částmi pro vložení do `html` šablony (nadpisy sloupců vektorů, popisky `y = …`).
+- `mat()` a `vec()` píšou jen čísla v závorkách, název patří do popisku vedle.
+
 ## Značení střední hodnoty: číslo $\mu$, operátor $\operatorname{E}$
 
 - **Číslo** (střední hodnota veličiny) je vždy $\mu$, podle potřeby s indexem: $\mu_X$, $\mu_{X+Y}=\mu_X+\mu_Y$, $\mu_{aX+b}=a\mu_X+b$, $\mu_{\bar X}=\mu$.
@@ -148,7 +177,7 @@ Překlad používat jednotně. Prostřední sloupec sám o sobě **nestačí**, 
 | veličina nebo proměnná po odečtení průměru | vektor | vektor v prostoru pozorování, vedle něj jeho čísla |
 | střední hodnota $\mu$, průměr $\bar x$ | souřadnice kolmého průmětu na vektor jedniček: $\bar x=\mathbf 1^+\mathbf x$ | kolmice z bodu dat na přímku jedniček, pata zvýrazněná |
 | odečtení průměru (centrování) | zbytek po průmětu na jedničky, matice $I-\tfrac1n\mathbf 1\mathbf 1^\top$ | úsečka od paty k bodu dat, složky jsou odchylky |
-| průměr, regrese, ANOVA | jeden vzorec $A^+\mathbf y$ pro různé matice $A$ | tentýž vektor $\mathbf y$ a jeho průmět na přímku nebo do roviny |
+| průměr, regrese, ANOVA | jeden vzorec $\mathbf B^+\mathbf y$ pro různé matice báze $\mathbf B$ | tentýž vektor $\mathbf y$ a jeho průmět na přímku nebo do roviny |
 | směrodatná odchylka | délka vektoru; v daném směru polovina stínu elipsy | délka úsečky, otáčející se stín elipsy |
 | rozptyl | druhá mocnina délky; kvadratická forma $\mathbf c^\top\boldsymbol\Sigma\mathbf c$ | výška mísy nad směrem $\mathbf c$ |
 | kovariance | skalární součin | stín jednoho vektoru na druhý krát délka druhého |

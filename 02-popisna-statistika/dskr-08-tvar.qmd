@@ -8,7 +8,7 @@ Většina lidí ve firmě má plat pod průměrem. Zní to nemožně, ale stač�
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {vec} from "../assets/geomtex.js"
+import {vec, vz} from "../assets/geomtex.js"
 import {scenePlayer} from "../assets/scenes.js"
 import {shapeScenes, shapeDraw} from "../assets/scene-dskr.js"
 import {vozidla, spokojenost, cetnosti, rozbalit, tabulkaCetnosti, tabulka, kvantil, prumer, rozptyl, volba, osa} from "../assets/dskr.js"
@@ -175,7 +175,7 @@ viewof fi_d08 = Inputs.range([0, 360], {step: 1, value: 136, label: "úhel (°)"
       Plot.text(z.map((v, k) => ({v, k})), {x: "v", y: () => 0.95, text: (d) => String(d.k + 1), fill: C.context})]
   });
   return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${kruh}<div style="width:${sloupec}px">
-    <div style="color:${C.accent};font-size:26px;line-height:1.3"><div style="font-size:20px">z</div>${vec(z.map(nula), 2)}</div>${body}
+    <div style="color:${C.accent};font-size:26px;line-height:1.3"><div style="font-size:20px"><b>z</b></div>${vec(z.map(nula), 2)}</div>${body}
     <div style="font-size:24px;line-height:1.5;min-height:3.2em"><b style="color:${C.accent}">šikmost g₁ = ${cz(nula(g1(fi)), 2)}</b><br>špičatost b₂ = ${cz(d3.mean(z, (v) => v ** 4), 2)}</div></div></div>${krivka}`;
 }
 ```
@@ -225,9 +225,9 @@ viewof soubor_d08 = volba(["tři hodnoty", "vozidla", "spokojenost", "souměrné
     ]
   });
   const m = prumer(d), s = Math.sqrt(rozptyl(d)), z = d.map((v) => (v - m) / s);
-  const sloupec = (nadpis, h) => html`<div style="text-align:center"><div style="margin-bottom:4px">${nadpis}</div>${vec(h.map(nula), 2)}</div>`;
+  const sloupec = (nadpis, h) => html`<div style="text-align:center"><div style="margin-bottom:4px">${vz(nadpis)}</div>${vec(h.map(nula), 2)}</div>`;
   const vektory = d.length <= 3
-    ? html`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px">${sloupec("z²", z.map((v) => v * v))}<span>=</span>${sloupec("1", z.map(() => 1))}<span>+</span>${sloupec("g₁ · z", z.map((v) => q.g * v))}<span>+</span>${sloupec("r", z.map((v) => v * v - 1 - q.g * v))}</div>`
+    ? html`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px">${sloupec("{z}²", z.map((v) => v * v))}<span>=</span>${sloupec("{1}", z.map(() => 1))}<span>+</span>${sloupec("g₁ · {z}", z.map((v) => q.g * v))}<span>+</span>${sloupec("{r}", z.map((v) => v * v - 1 - q.g * v))}</div>`
     : html`<div style="font-size:14px">Vektory mají ${d.length} složek, vypsány jsou jen u tří hodnot.</div>`;
   return html`${plot}<div style="font-size:15px;min-height:2em">špičatost <b>${cz(q.b, 2)}</b> = 1 + ${cz(g2, 2)} + ${cz(zbytek, 2)} (šikmost ${cz(nula(q.g), 2)})</div><div style="min-height:7em">${vektory}</div>`;
 }

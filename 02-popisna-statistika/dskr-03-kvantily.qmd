@@ -9,7 +9,7 @@ Nabízíte slevu čtvrtině nejméně spokojených zákazníků. Do jakého hodn
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
 import {vozidla, spokojenost, cetnosti, rozbalit, kvantil, prumer, ecdfMarks, volba, osa} from "../assets/dskr.js"
-import {vec} from "../assets/geomtex.js"
+import {vec, vz} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 ```
 
@@ -147,11 +147,11 @@ viewof c_d03 = Inputs.range([0, 12], {step: 0.1, value: 7, label: "bod c"})
     ]
   });
   // tabulka vektorů: data, proměnlivý vektor stejných čísel a absolutní odchylky
-  const sloupec = (nadpis, hodnoty, d, barva) => html`<div style="text-align:center;color:${barva}"><div style="margin-bottom:6px;white-space:nowrap">${nadpis}</div>${vec(hodnoty, d)}</div>`;
+  const sloupec = (nadpis, hodnoty, d, barva) => html`<div style="text-align:center;color:${barva}"><div style="margin-bottom:6px;white-space:nowrap">${vz(nadpis)}</div>${vec(hodnoty, d)}</div>`;
   const vektory = html`<div style="font-size:14px"><div style="display:flex;gap:14px;align-items:flex-start">
-    ${sloupec("data x", vozidla, 0, C.text)}
-    ${sloupec("c · 1", vozidla.map(() => c_d03), 1, C.accent)}
-    ${sloupec("|x − c · 1|", vozidla.map((v) => Math.abs(v - c_d03)), 1, C.text)}
+    ${sloupec("data {x}", vozidla, 0, C.text)}
+    ${sloupec("c · {1}", vozidla.map(() => c_d03), 1, C.accent)}
+    ${sloupec("|{x} − c · {1}|", vozidla.map((v) => Math.abs(v - c_d03)), 1, C.text)}
   </div><div style="text-align:right;margin-top:6px">součet <b>${cz(S(c_d03), 1)}</b></div></div>`;
   return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${plot}${vektory}</div><div style="font-size:15px;min-height:2em">c = ${cz(c_d03, 1)}: součet vzdáleností <b>${cz(S(c_d03), 1)}</b> (nejmenší je 21 pro medián 3)</div>`;
 }

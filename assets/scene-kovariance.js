@@ -4,7 +4,7 @@
 //   import {formaScenes, formaDraw, metrikaScenes, metrikaDraw} from "../assets/scene-kovariance.js"
 // Všude stejný příklad: Σ = [[5, 2], [2, 2]], vlastní čísla 6 a 1, hlavní osy ve směrech (2; 1) a (−1; 2).
 
-import {PAL, f2, project3} from "./scenes.js";
+import {PAL, f2, project3, vm} from "./scenes.js";
 
 export const formaScenes = [
   {title: "Mrak bodů a jeho matice", cap: "Na diagonále jsou rozptyly: druhé mocniny polovin stínů, které elipsa vrhá na osy X a Y.", dur: 9},
@@ -112,7 +112,7 @@ export function formaDraw(K, scene, t, P) {
 
   if (scene === 0) {
     const f = P(0, 0.25, 0.4), g = P(0, 0.45, 0.6), h = P(0, 0.65, 0.8), sx = Math.sqrt(5), sy = Math.sqrt(2);
-    rich(["Σ ="], 40, 186, 24, PAL.fg, "left", f);
+    rich(["*Σ", "~ ="], 40, 186, 24, PAL.fg, "left", f);
     matrix([["5", "2"], ["2", "2"]], 90, 148, 24, PAL.fg, f);
     label(K, "elipsa shrnuje tvar mraku", 40, 250, PAL.blue, 16, f);
     // stín na osu X (dole) a na osu Y (vlevo)
@@ -152,13 +152,13 @@ export function formaDraw(K, scene, t, P) {
     const ce = pt(4.4, 0);
     arrow(pt(3.4, 0), ce, PAL.fg, 3);
     const cn = pt(4.2, 0.45);
-    rich(["c"], cn[0], cn[1] + 6, 22, PAL.fg, "center");
+    rich(["*c"], cn[0], cn[1] + 6, 22, PAL.fg, "center");
     // levý panel: součin cᵀΣc a křivka rozptylu podle směru
-    rich(["c ="], 40, 166, 20, PAL.fg);
+    rich(["*c", "~ ="], 40, 166, 20, PAL.fg);
     matrix([[c[0]], [c[1]]], 78, 134, 18, PAL.fg, 1, 2);
-    rich(["Σ ="], 170, 166, 20, PAL.fg);
+    rich(["*Σ", "~ ="], 170, 166, 20, PAL.fg);
     matrix([["5", "2"], ["2", "2"]], 210, 134, 18, PAL.fg);
-    rich(["cᵀΣc = " + num(q(c))], 40, 238, 28, PAL.accent);
+    rich(vm("{c}ᵀ{Σ}{c} = " + num(q(c))), 40, 238, 28, PAL.accent);
     label(K, "rozptyl ve směru c", 40, 262, PAL.mute, 15);
     const gx = 58, gy = 480, gw = 210, gh = 24, G = (b) => [gx + gw * b / Math.PI, gy - gh * q(dir(b))];
     line(gx, gy, gx + gw, gy, PAL.axis, 1.3); line(gx, gy, gx, gy - 6.6 * gh, PAL.axis, 1.3);
@@ -175,7 +175,7 @@ export function formaDraw(K, scene, t, P) {
     drawBowl(K, cam, P(2, 0, 0.2));
     const c = dir(0.2 + 1.5 * Math.PI * P(2, 0.25, 0.98));
     pillar(K, cam, c, P(2, 0.2, 0.28), num(q(c)));
-    rich(["q(c) = cᵀΣc"], 40, 160, 26, PAL.fg);
+    rich(vm("q({c}) = {c}ᵀ{Σ}{c}"), 40, 160, 26, PAL.fg);
     rich(["= 5c", "_1", "² + 4c", "_1", "c", "_2", " + 2c", "_2", "²"], 40, 196, 22, PAL.fg);
     label(K, "podlaha: směr c (délka 1)", 40, 250, PAL.mute);
     label(K, "výška: rozptyl ve směru c", 40, 276, PAL.accent);
@@ -282,7 +282,7 @@ export function metrikaDraw(K, scene, t, P) {
     path(K, ellipse(1).map((p) => project3([p[0], p[1], H(p)], cam)), PAL.accent, 4, P(3, 0.2, 0.35));
     fillDot(K, O, 4, PAL.mute);
     const f = P(3, 0, 0.2) * (1 - m);
-    rich(["d² = xᵀΣ⁻¹x"], 40, 160, 26, PAL.fg, "left", P(3, 0, 0.2));
+    rich(vm("d² = {x}ᵀ{Σ}⁻¹{x}"), 40, 160, 26, PAL.fg, "left", P(3, 0, 0.2));
     label(K, "mísa: druhá mocnina vzdálenosti", 40, 190, PAL.mute, 16, f);
     rich(["~hustota je úměrná ", "e"], 215, 226, 20, PAL.fg, "right", m);
     rich(["−d²/2"], 217, 214, 15, PAL.fg, "left", m);

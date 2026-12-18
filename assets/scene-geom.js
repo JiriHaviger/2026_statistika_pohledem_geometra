@@ -4,7 +4,7 @@
 //   sum   – součet a průměr nezávislých veličin jako kolmé vektory (úhlopříčka krychle)
 //   import {corrScenes, corrDraw, dfScenes, dfDraw, sumScenes, sumDraw} from "../assets/scene-geom.js"
 
-import {PAL, seg, cl, f2, project3} from "./scenes.js";
+import {PAL, seg, cl, f2, project3, vm} from "./scenes.js";
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
@@ -188,7 +188,7 @@ export function dfDraw(K, scene, t, P) {
 
   if (scene === 0) {
     arrow(pO, pY, PAL.fg, 3.5, P(0, 0.25, 0.7));
-    rich(["y = (3, 5, 10)"], pY[0] + 12, pY[1] - 6, 20, PAL.fg, "left", P(0, 0.6, 0.8));
+    rich(vm("{y} = (3, 5, 10)"), pY[0] + 12, pY[1] - 6, 20, PAL.fg, "left", P(0, 0.6, 0.8));
     ctx.save(); ctx.fillStyle = PAL.fg; ctx.beginPath(); ctx.arc(pO[0], pO[1], 4, 0, 7); ctx.fill(); ctx.restore();
     text("tři pozorování = tři souřadnice", 920, 500, 16, PAL.mute, "right", "normal", P(0, 0.7, 0.9));
   } else if (scene <= 3) {
@@ -198,7 +198,7 @@ export function dfDraw(K, scene, t, P) {
     text("směr 1 = (1, 1, 1)", pos([10.5, 10.5, 10.5])[0] + 10, pos([10.5, 10.5, 10.5])[1] + 4, 14, PAL.mute, "left", "normal", P(1, 0.1, 0.25) * (scene === 3 ? 1 - lam : 1));
     const fa = P(1, 0.3, 0.6);
     ctx.save(); ctx.globalAlpha = fa; ctx.fillStyle = PAL.blue; ctx.beginPath(); ctx.arc(pC[0], pC[1], 6, 0, 7); ctx.fill(); ctx.restore();
-    rich(["x̄·1 = (6, 6, 6)"], pC[0] - 14, pC[1] + 26, 17, PAL.blue, "right", fa * (scene === 3 ? 1 - lam : 1));
+    rich(vm("x̄·{1} = (6, 6, 6)"), pC[0] - 14, pC[1] + 26, 17, PAL.blue, "right", fa * (scene === 3 ? 1 - lam : 1));
     if (scene >= 2) {
       // rovina kolmá na (1, 1, 1) procházející bodem x̄·1
       const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => c3.map((v, i) => v + 7 * a * e1[i] + 7 * b * e2[i]));
@@ -213,8 +213,8 @@ export function dfDraw(K, scene, t, P) {
     }
     if (scene >= 2) {
       arrow(pC, pY, PAL.accent, 4, scene === 2 ? P(2, 0.3, 0.7) : 1);
-      rich(["d = y − x̄·1 = (−3, −1, 4)"], pY[0] + 12, pY[1] - 8, 18, PAL.accent, "left", scene === 2 ? P(2, 0.6, 0.8) : 1);
-      rich(["Σ d", "_i", " = 0"], pC[0] - 14, pC[1] - 14, 16, PAL.fg, "right", scene === 2 ? P(2, 0.75, 0.9) : 1);
+      rich(vm("{d} = {y} − x̄·{1} = (−3, −1, 4)"), pY[0] + 12, pY[1] - 8, 18, PAL.accent, "left", scene === 2 ? P(2, 0.6, 0.8) : 1);
+      rich(["Σ ", "d", "_i", "~ = 0"], pC[0] - 14, pC[1] - 14, 16, PAL.fg, "right", scene === 2 ? P(2, 0.75, 0.9) : 1);
     }
     if (scene === 3) {
       const ra = seg(t, 0.7, 0.9);

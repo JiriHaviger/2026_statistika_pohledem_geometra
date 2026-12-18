@@ -22,15 +22,15 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Matice jako součet jednoduchých vrstev
 
-Každou matici $M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcový vektor krát řádkový vektor krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
+Každou matici $\mathbf M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcový vektor krát řádkový vektor krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
 
 Vrstvy je nejlépe vidět na malé tabulce. Tabulka $6\times6$ níže je obrázek obličeje (modrá je $1$, světlá $0$): oči, ústa a obrys. Singulární rozklad ji rozdělí na tři vrstvy. Každá vrstva je **sloupec krát řádek krát číslo**: sloupec $\mathbf u_i$ říká, kterých řádků se vrstva týká, řádek $\mathbf v_i^\top$ kterých sloupců a číslo $\sigma_i$ je její síla. V maticovém zápisu
 
-$$M=\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top+\sigma_3\mathbf u_3\mathbf v_3^\top .$$
+$$\mathbf M=\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top+\sigma_3\mathbf u_3\mathbf v_3^\top .$$
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Vlevo je tabulka $M$ s čísly, vpravo její tři vrstvy: modrá jsou kladné hodnoty, šedá záporné. U každé vrstvy je nahoře její řádek $\mathbf v^\top$, vlevo její sloupec $\mathbf u$ (jsou to ty dva proužky) a pod ní síla $\sigma$ a podíl energie. Každé políčko vrstvy je součin políčka proužku vlevo, políčka proužku nahoře a čísla $\sigma$. Součet tří vrstev je přesně tabulka vlevo. První vrstva je nejsilnější a nese hrubý obrys, další dvě dolaďují.
+Vlevo je tabulka $\mathbf M$ s čísly, vpravo její tři vrstvy: modrá jsou kladné hodnoty, šedá záporné. U každé vrstvy je nahoře její řádek $\mathbf v^\top$, vlevo její sloupec $\mathbf u$ (jsou to ty dva proužky) a pod ní síla $\sigma$ a podíl energie. Každé políčko vrstvy je součin políčka proužku vlevo, políčka proužku nahoře a čísla $\sigma$. Součet tří vrstev je přesně tabulka vlevo. První vrstva je nejsilnější a nese hrubý obrys, další dvě dolaďují.
 :::
 
 ```{ojs}
@@ -57,7 +57,7 @@ Vlevo je tabulka $M$ s čísly, vpravo její tři vrstvy: modrá jsou kladné ho
 }
 ```
 
-Součet tří vrstev je přesně $M$, protože $M$ má hodnost $3$ (v obličeji jsou jen tři různé typy sloupců). U skutečných dat bývá vrstev víc, ale poslední jsou slabé a dá se je vynechat.
+Součet tří vrstev je přesně $\mathbf M$, protože $\mathbf M$ má hodnost $3$ (v obličeji jsou jen tři různé typy sloupců). U skutečných dat bývá vrstev víc, ale poslední jsou slabé a dá se je vynechat.
 
 ## Kolik vrstev stačí
 
@@ -178,7 +178,7 @@ Singulární rozklad hledá směry největší variability, ne největší vypov
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: SVD a vlastní čísla
-Singulární čísla matice $M$ jsou odmocniny vlastních čísel matice $M^\top M$ (Gramovy matice sloupců) a sloupce $V$ jsou její vlastní vektory. Proto PCA z kovarianční matice a SVD centrovaných dat dávají totéž.
+Singulární čísla matice $\mathbf M$ jsou odmocniny vlastních čísel matice $\mathbf M^\top \mathbf M$ (Gramovy matice sloupců) a sloupce $\mathbf V$ jsou její vlastní vektory. Proto PCA z kovarianční matice a SVD centrovaných dat dávají totéž.
 :::
 
 ::: {.callout-note collapse="true"}

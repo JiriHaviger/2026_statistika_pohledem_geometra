@@ -8,7 +8,7 @@ Služba se zeptá dvou set zákazníků, jak jsou spokojeni, na škále od 1 do 
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {vec} from "../assets/geomtex.js"
+import {vec, vz} from "../assets/geomtex.js"
 import {scenePlayer} from "../assets/scenes.js"
 import {simplexScenes, simplexDraw} from "../assets/scene-dskr.js"
 import {vozidla, spokojenost, cetnosti, tabulkaCetnosti, tabulka, volba, osa} from "../assets/dskr.js"
@@ -127,7 +127,7 @@ viewof ne_d01 = Inputs.range([1, 60], {step: 1, value: 10, label: "ne"})
       Plot.dot([bod], {x: (d) => d[0], y: (d) => d[1], r: 7, fill: C.accent})
     ]
   });
-  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${plot}<div style="font-size:15px">p = ${vec(p, 2)}<div style="margin-top:8px">součet složek: ${cz(p[0] + p[1] + p[2], 2)}</div></div></div>`;
+  return html`<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${plot}<div style="font-size:15px">${vz("{p}")} = ${vec(p, 2)}<div style="margin-top:8px">součet složek: ${cz(p[0] + p[1] + p[2], 2)}</div></div></div>`;
 }
 ```
 

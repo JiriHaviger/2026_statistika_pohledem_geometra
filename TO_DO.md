@@ -19,7 +19,7 @@ Značky: **(domluveno)** = rozhodl autor nebo to plyne z pokynů, **(návrh)** =
 
 Oba drafty jsou napsané, čeká se na autorovo čtení a na kontrolu v prohlížeči.
 
-- [ ] `_drafts/mat-10-pseudoinverze-jeden-vzorec.qmd`: průměr, regrese a ANOVA jedním vzorcem $A^+\mathbf y$.
+- [ ] `_drafts/mat-10-pseudoinverze-jeden-vzorec.qmd`: průměr, regrese a ANOVA jedním vzorcem $\mathbf B^+\mathbf y$.
   - [ ] Zkontrolovat v prohlížeči novou animaci (`assets/scene-pinv.js`) a ukázku s tažením bodů.
   - [ ] Zařadit za `mat-09` **(zařazení do matematiky domluveno)**. Dnešní `mat-10` až `mat-12` se přečíslují na 11 až 13, včetně odkazů a ikon.
   - [ ] Kapitola odkazuje na `prst-14`, která v knize zatím není. Zařadit ji dřív, nebo odkaz dočasně vynechat.

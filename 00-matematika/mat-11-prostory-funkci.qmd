@@ -44,7 +44,7 @@ Funkce se tedy sčítají, násobí číslem a skládají z jednodušších funk
 
 ## Průmět funkce
 
-Poslední scéna animace ukázala, že se funkce promítá do podprostoru stejně jako vektor: nejbližší funkce podprostoru je kolmý průmět, zbytek je na podprostor kolmý a platí Pythagorova věta. Funkce $x^2$ se tam promítla do funkcí tvaru $a+bx$, tedy do dvourozměrného podprostoru s bází $1$ a $x$. U kolmých bázových funkcí je počítání nejjednodušší: každý koeficient se spočítá zvlášť jako skalární součin, vydělený druhou mocninou délky bázové funkce. Takové koeficienty tvoří Fourierovu řadu, kde bází jsou sinusovky.
+Poslední scéna animace ukázala, že se funkce promítá do podprostoru stejně jako vektor: nejbližší funkce podprostoru je kolmý průmět, zbytek je na podprostor kolmý a platí Pythagorova věta. Funkce $x^2$ se tam promítla do funkcí tvaru $c_1+c_2x$, tedy do dvourozměrného podprostoru s bází $1$ a $x$. U kolmých bázových funkcí je počítání nejjednodušší: každý koeficient se spočítá zvlášť jako skalární součin, vydělený druhou mocninou délky bázové funkce. Takové koeficienty tvoří Fourierovu řadu, kde bází jsou sinusovky.
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: průmět do sinusovek (Fourierova řada)

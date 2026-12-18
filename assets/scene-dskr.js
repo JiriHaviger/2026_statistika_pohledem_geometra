@@ -9,7 +9,10 @@
 //   stejne – dva soubory se stejným průmětem a délkou odchylek, ale jiným tvarem (odchylky na kružnici)
 //   import {ecdfScenes, ecdfDraw, meanScenes, meanDraw} from "../assets/scene-dskr.js"
 
-import {PAL, seg, f2, project3} from "./scenes.js";
+import {PAL, seg, f2, project3, vm} from "./scenes.js";
+
+// popisek sloupce: text se složenými závorkami je vektor (tučně), bez nich rovný text
+const lab = (n) => (n.includes("{") ? vm(n) : ["~" + n]);
 import {C} from "./jhrules.js";
 import {vozidla, cetnosti, tabulkaCetnosti} from "./dskr.js";
 
@@ -111,14 +114,14 @@ export function meanDraw(K, scene, t, P) {
   if (scene >= 1) {
     const a = P(1, 0, 0.25);
     line(O[0], O[1], A([8, 8])[0], A([8, 8])[1], PAL.axis, 2.5, null, a);
-    text("přímka c · 1", A([8, 8])[0] - 12, A([8, 8])[1] - 4, 16, PAL.mute, "right", "normal", a);
+    rich(["~přímka ", "c", "~ · ", "*1"], A([8, 8])[0] - 12, A([8, 8])[1] - 4, 16, PAL.mute, "right", a);
   }
   arrow(O, y, PAL.blue, 4.5, scene === 0 ? P(0, 0.15, 0.55) : 1);
   dot(y[0], y[1], PAL.blue, scene === 0 ? P(0, 0.5, 0.7) : 1);
-  rich(["y"], y[0] + 14, y[1] + 6, 24, PAL.blue, "left", scene === 0 ? P(0, 0.5, 0.7) : 1);
+  rich(["*y"], y[0] + 14, y[1] + 6, 24, PAL.blue, "left", scene === 0 ? P(0, 0.5, 0.7) : 1);
 
   const px = 660;
-  text("y", px, 150, 19, PAL.blue); matrix([[7], [3]], px - 8, 162, 21, PAL.blue, 1, 0);
+  rich(["*y"], px, 150, 19, PAL.blue, "left"); matrix([[7], [3]], px - 8, 162, 21, PAL.blue, 1, 0);
 
   if (scene === 1) {
     // bod putuje po přímce a ukazuje, jak daleko je od dat
@@ -127,7 +130,7 @@ export function meanDraw(K, scene, t, P) {
     line(y[0], y[1], q[0], q[1], PAL.fg, 2, [6, 5], P(1, 0.2, 0.3));
     dot(q[0], q[1], PAL.accent, P(1, 0.2, 0.3));
     text("c = " + f2(c), px, 300, 19, PAL.accent, "left", "normal", P(1, 0.2, 0.3));
-    text("‖y − c · 1‖ = " + f2(d), px, 328, 19, PAL.fg, "left", "normal", P(1, 0.2, 0.3));
+    rich(vm("‖{y} − c · {1}‖ = " + f2(d)), px, 328, 19, PAL.fg, "left", P(1, 0.2, 0.3));
   }
   if (scene >= 2) {
     const a = P(2, 0.1, 0.45);
@@ -135,21 +138,21 @@ export function meanDraw(K, scene, t, P) {
     arrow(O, m, PAL.accent, 4.5, a);
     dot(m[0], m[1], PAL.accent, a);
     rightAngle(m, unit(m, O), unit(m, y), 15, PAL.fg, P(2, 0.45, 0.65));
-    text("ȳ · 1", px + 98, 150, 19, PAL.accent, "left", "normal", a); matrix([[5], [5]], px + 90, 162, 21, PAL.accent, a, 0);
-    text("e", px + 232, 150, 19, PAL.fg, "left", "normal", a); matrix([[2], ["−2"]], px + 215, 162, 21, PAL.fg, a, 0);
+    rich(vm("ȳ · {1}"), px + 98, 150, 19, PAL.accent, "left", a); matrix([[5], [5]], px + 90, 162, 21, PAL.accent, a, 0);
+    rich(["*e"], px + 232, 150, 19, PAL.fg, "left", a); matrix([[2], ["−2"]], px + 215, 162, 21, PAL.fg, a, 0);
   }
   if (scene === 2) text("ȳ = (7 + 3) / 2 = 5", px, 300, 20, PAL.accent, "left", "normal", P(2, 0.65, 0.85));
   if (scene >= 3) {
     const a = P(3, 0.15, 0.4);
-    text("‖y‖² = 7² + 3² = 58", px - 40, 298, 19, PAL.blue, "left", "normal", a);
-    text("‖ȳ · 1‖² = 5² + 5² = 50", px - 40, 328, 19, PAL.accent, "left", "normal", P(3, 0.3, 0.55));
-    text("‖e‖² = 2² + (−2)² = 8", px - 40, 358, 19, PAL.fg, "left", "normal", P(3, 0.45, 0.7));
-    text("‖y‖² = ‖ȳ · 1‖² + ‖e‖²", px - 40, 398, 22, PAL.fg, "left", "600", P(3, 0.65, 0.85));
+    rich(vm("‖{y}‖² = 7² + 3² = 58"), px - 40, 298, 19, PAL.blue, "left", a);
+    rich(vm("‖ȳ · {1}‖² = 5² + 5² = 50"), px - 40, 328, 19, PAL.accent, "left", P(3, 0.3, 0.55));
+    rich(vm("‖{e}‖² = 2² + (−2)² = 8"), px - 40, 358, 19, PAL.fg, "left", P(3, 0.45, 0.7));
+    rich(vm("‖{y}‖² = ‖ȳ · {1}‖² + ‖{e}‖²"), px - 40, 398, 22, PAL.fg, "left", P(3, 0.65, 0.85));
     text("58 = 50 + 8", px - 40, 426, 20, PAL.fg, "left", "normal", P(3, 0.75, 0.95));
   }
   if (scene === 4) {
-    text("σ² = ‖e‖² / n = 8 / 2 = 4", px - 40, 462, 20, PAL.fg, "left", "normal", P(4, 0.2, 0.45));
-    text("σ = ‖e‖ / √n = 2", px - 40, 490, 20, PAL.fg, "left", "normal", P(4, 0.4, 0.65));
+    rich(vm("σ² = ‖{e}‖² / n = 8 / 2 = 4"), px - 40, 462, 20, PAL.fg, "left", P(4, 0.2, 0.45));
+    rich(vm("σ = ‖{e}‖ / √n = 2"), px - 40, 490, 20, PAL.fg, "left", P(4, 0.4, 0.65));
     text("s deseti domácnostmi: stejný obrázek", px - 40, 514, 15, PAL.mute, "left", "normal", P(4, 0.65, 0.9));
     text("v deseti rozměrech", px - 40, 532, 15, PAL.mute, "left", "normal", P(4, 0.65, 0.9));
   }
@@ -195,11 +198,11 @@ function spreadPlane(K, scene, t, P) {
   const a0 = scene === 0 ? P(0, 0.4, 0.65) : 1;
   const L0 = A([-2.5, -2.5]), L1 = A([7.6, 7.6]);
   line(L0[0], L0[1], L1[0], L1[1], PAL.axis, 2, null, a0);
-  text("přímka c · 1", L1[0] - 12, L1[1] + 2, 16, PAL.mute, "right", "normal", a0);
+  rich(["~přímka ", "c", "~ · ", "*1"], L1[0] - 12, L1[1] + 2, 16, PAL.mute, "right", a0);
 
   arrow(O, y, PAL.blue, 4.5, scene === 0 ? P(0, 0.1, 0.4) : 1);
   dot(y[0], y[1], PAL.blue, scene === 0 ? P(0, 0.35, 0.45) : 1);
-  rich(["y"], y[0] + 14, y[1] + 6, 24, PAL.blue, "left", scene === 0 ? P(0, 0.35, 0.5) : 1);
+  rich(["*y"], y[0] + 14, y[1] + 6, 24, PAL.blue, "left", scene === 0 ? P(0, 0.35, 0.5) : 1);
 
   if (scene >= 1) {
     const a = P(1, 0.05, 0.35), b = P(1, 0.4, 0.65);
@@ -208,12 +211,12 @@ function spreadPlane(K, scene, t, P) {
     // odchylky: od paty kolmice k datům
     arrow(m, y, PAL.accent, 4, b, null, scene >= 4 || (scene === 3 && t > 0.2) ? 0.45 : 1);
     if (Math.hypot(e[0], e[1]) > 0.6 && scene < 3) rightAngle(m, unit(m, O), unit(m, y), 14, PAL.fg, P(1, 0.65, 0.8));
-    if (b > 0.9 && scene < 3) rich(["e"], (m[0] + y[0]) / 2 + 14, (m[1] + y[1]) / 2 - 8, 26, PAL.accent, "left", 1);
-    if (scene < 3) text("ȳ · 1", m[0] - 16, m[1] - 8, 18, PAL.mute, "right", "normal", a);
+    if (b > 0.9 && scene < 3) rich(["*e"], (m[0] + y[0]) / 2 + 14, (m[1] + y[1]) / 2 - 8, 26, PAL.accent, "left", 1);
+    if (scene < 3) rich(vm("ȳ · {1}"), m[0] - 16, m[1] - 8, 18, PAL.mute, "right", a);
   }
   // vektor jedniček přes průmět, aby zůstal vidět
   arrow(O, A([1, 1]), PAL.fg, 4, a0);
-  rich(["~1"], A([1, 1])[0] - 12, A([1, 1])[1] - 6, 22, PAL.fg, "right", a0);
+  rich(["*1"], A([1, 1])[0] - 12, A([1, 1])[1] - 6, 22, PAL.fg, "right", a0);
 
   if (scene >= 3) {
     const lineA = P(3, 0.5, 0.75), move = P(3, 0.15, 0.55);
@@ -225,40 +228,40 @@ function spreadPlane(K, scene, t, P) {
     const to = [from[0] + e[0] * S, from[1] - e[1] * S];
     arrow(from, to, PAL.accent, 4.5);
     dot(to[0], to[1], PAL.accent, move > 0.95 ? 1 : 0);
-    if (move > 0.95) rich(["e"], to[0] + 12, to[1] - 8, 26, PAL.accent, "left", 1);
+    if (move > 0.95) rich(["*e"], to[0] + 12, to[1] - 8, 26, PAL.accent, "left", 1);
     if (Math.hypot(e[0], e[1]) > 0.6) rightAngle(O, unit(O, L1), unit(O, to), 18, PAL.fg, P(3, 0.75, 0.9));
   }
 
   const px = 690;
   const column = (name, v, x, col, alpha) => {
-    text(name, x + 8, 150, 19, col, "left", "normal", alpha);
+    rich(lab(name), x + 8, 150, 19, col, "left", alpha);
     matrix([[num(v[0])], [num(v[1])]], x, 162, 21, col, alpha);
   };
-  column("y", d, px, PAL.blue, 1);
-  column("1", [1, 1], px + 65, PAL.fg, scene === 0 ? a0 : 1);
+  column("{y}", d, px, PAL.blue, 1);
+  column("{1}", [1, 1], px + 65, PAL.fg, scene === 0 ? a0 : 1);
   if (scene >= 1) {
-    column("ȳ · 1", [mean, mean], px + 130, PAL.mute, P(1, 0.1, 0.35));
-    column("e", e, px + 200, PAL.accent, P(1, 0.45, 0.65));
+    column("ȳ · {1}", [mean, mean], px + 130, PAL.mute, P(1, 0.1, 0.35));
+    column("{e}", e, px + 200, PAL.accent, P(1, 0.45, 0.65));
   }
   const x = px - 20;
   if (scene === 1) text("ȳ = (7 + 3) / 2 = 5", x, 300, 20, PAL.fg, "left", "normal", P(1, 0.25, 0.45));
   if (scene === 2) {
-    text("‖y‖² = ‖ȳ · 1‖² + ‖e‖²", x, 300, 22, PAL.fg, "left", "600", P(2, 0.05, 0.2));
+    rich(vm("‖{y}‖² = ‖ȳ · {1}‖² + ‖{e}‖²"), x, 300, 22, PAL.fg, "left", P(2, 0.05, 0.2));
     text("58 = 50 + 8", x, 330, 20, PAL.fg, "left", "normal", P(2, 0.15, 0.3));
-    text("‖y‖² = 7² + 3²", x, 370, 18, PAL.blue, "left", "normal", P(2, 0.3, 0.4));
-    text("‖ȳ · 1‖² = n · ȳ² = 2 · 5² = 50", x, 398, 18, PAL.mute, "left", "normal", P(2, 0.4, 0.5));
-    text("‖e‖² = n · σ² = 2² + (−2)² = 8", x, 426, 18, PAL.accent, "left", "normal", P(2, 0.5, 0.6));
-    text("rozptyl: σ² = ‖e‖² / n = 4", x, 470, 20, PAL.accent, "left", "600", P(2, 0.65, 0.8));
-    text("směrodatná odchylka: σ = ‖e‖ / √n = 2", x, 500, 18, PAL.accent, "left", "normal", P(2, 0.75, 0.9));
+    rich(vm("‖{y}‖² = 7² + 3²"), x, 370, 18, PAL.blue, "left", P(2, 0.3, 0.4));
+    rich(vm("‖ȳ · {1}‖² = n · ȳ² = 2 · 5² = 50"), x, 398, 18, PAL.mute, "left", P(2, 0.4, 0.5));
+    rich(vm("‖{e}‖² = n · σ² = 2² + (−2)² = 8"), x, 426, 18, PAL.accent, "left", P(2, 0.5, 0.6));
+    rich(["~rozptyl: ", "σ", "~² = ‖", "*e", "~‖² / ", "n", "~ = 4"], x, 470, 20, PAL.accent, "left", P(2, 0.65, 0.8));
+    rich(["~směrodatná odchylka: ", "σ", "~ = ‖", "*e", "~‖ / √", "n", "~ = 2"], x, 500, 18, PAL.accent, "left", P(2, 0.75, 0.9));
   }
   if (scene === 3) {
-    text("1ᵀe = 1 · 2 + 1 · (−2) = 0", x, 300, 20, PAL.fg, "left", "normal", P(3, 0.7, 0.85));
-    text("e je kolmý k vektoru 1", x, 332, 19, PAL.accent, "left", "normal", P(3, 0.75, 0.9));
+    rich(vm("{1}ᵀ{e} = 1 · 2 + 1 · (−2) = 0"), x, 300, 20, PAL.fg, "left", P(3, 0.7, 0.85));
+    rich(["*e", "~ je kolmý k vektoru ", "*1"], x, 332, 19, PAL.accent, "left", P(3, 0.75, 0.9));
   }
   if (scene === 4) {
     text(note, x, 300, 18, PAL.fg);
     text("e₁ + e₂ = 0", x, 336, 20, PAL.accent);
-    text("σ² = ‖e‖² / 2 = " + num((e[0] * e[0] + e[1] * e[1]) / 2), x, 368, 20, PAL.accent);
+    rich(vm("σ² = ‖{e}‖² / 2 = " + num((e[0] * e[0] + e[1] * e[1]) / 2)), x, 368, 20, PAL.accent, "left");
     text("data: 2 rozměry", x, 420, 19, PAL.mute);
     text("odchylky: 1 rozměr", x, 448, 19, PAL.fg, "left", "600");
   }
@@ -279,7 +282,7 @@ function spreadSpace(K, scene, t, P) {
   const L0 = pr(one.map((v) => -3 * v)), L1 = pr(one.map((v) => 7.2 * v));
   line(L0[0], L0[1], L1[0], L1[1], PAL.axis, 2);
   arrow(O, pr(one), PAL.fg, 4);
-  rich(["~1"], pr(one)[0] - 4, pr(one)[1] - 12, 22, PAL.fg, "right", 1);
+  rich(["*1"], pr(one)[0] - 4, pr(one)[1] - 12, 22, PAL.fg, "right", 1);
 
   // data (2; 4; 9); na konci se vektor odchylek otáčí v rovině
   const r = Math.sqrt(26), th0 = Math.atan2(12 / Math.sqrt(6), -2 / Math.SQRT2);
@@ -288,28 +291,28 @@ function spreadSpace(K, scene, t, P) {
   const M = pr(mean), Y = pr(y);
   const move = P(5, 0.38, 0.58);
   arrow(O, M, PAL.mute, 4); dot(M[0], M[1], PAL.mute, 1, 5);
-  text("ȳ · 1", M[0] - 12, M[1] + 4, 18, PAL.mute, "right");
+  rich(vm("ȳ · {1}"), M[0] - 12, M[1] + 4, 18, PAL.mute, "right");
   arrow(O, Y, PAL.blue, 4, P(5, 0, 0.15)); dot(Y[0], Y[1], PAL.blue, P(5, 0.12, 0.18));
-  rich(["y"], Y[0] + 12, Y[1] - 6, 24, PAL.blue, "left", P(5, 0.12, 0.18));
+  rich(["*y"], Y[0] + 12, Y[1] - 6, 24, PAL.blue, "left", P(5, 0.12, 0.18));
   arrow(M, Y, PAL.accent, 3.5, P(5, 0.1, 0.25), null, move > 0 ? 0.45 : 1);
   if (move > 0) {
     const from = mean.map((v) => v * (1 - move)), A = pr(from), B = pr(from.map((v, i) => v + e[i]));
     arrow(A, B, PAL.accent, 4.5);
     dot(B[0], B[1], PAL.accent, move > 0.95 ? 1 : 0);
-    if (move > 0.95) rich(["e"], B[0] + 12, B[1] - 6, 26, PAL.accent, "left", 1);
+    if (move > 0.95) rich(["*e"], B[0] + 12, B[1] - 6, 26, PAL.accent, "left", 1);
   }
 
   const px = 690;
   const column = (name, v, x, col, alpha) => {
-    text(name, x + 8, 150, 19, col, "left", "normal", alpha);
+    rich(lab(name), x + 8, 150, 19, col, "left", alpha);
     matrix(v.map((q) => [num(q)]), x, 162, 21, col, alpha);
   };
-  column("y", y, px, PAL.blue, 1);
-  column("ȳ · 1", mean, px + 85, PAL.mute, 1);
-  column("e", e, px + 170, PAL.accent, P(5, 0.15, 0.28));
+  column("{y}", y, px, PAL.blue, 1);
+  column("ȳ · {1}", mean, px + 85, PAL.mute, 1);
+  column("{e}", e, px + 170, PAL.accent, P(5, 0.15, 0.28));
   const x = px - 20;
   text("e₁ + e₂ + e₃ = 0", x, 310, 20, PAL.accent, "left", "normal", P(5, 0.3, 0.45));
-  text("‖e‖² = 26, σ² = 26 / 3", x, 344, 19, PAL.accent, "left", "normal", P(5, 0.45, 0.6));
+  rich(vm("‖{e}‖² = 26, σ² = 26 / 3"), x, 344, 19, PAL.accent, "left", P(5, 0.45, 0.6));
   text("data: 3 rozměry", x, 400, 19, PAL.mute, "left", "normal", P(5, 0.5, 0.65));
   text("odchylky: rovina, 2 rozměry", x, 428, 19, PAL.fg, "left", "600", P(5, 0.55, 0.7));
   text("obecně n − 1", x, 456, 19, PAL.fg, "left", "normal", P(5, 0.85, 0.95));
@@ -364,11 +367,11 @@ export function shapeDraw(K, scene, t, P) {
     poly(Array.from({length: 72}, (_, i) => pr(inPlane(6.2, i * Math.PI / 36))), PAL.blue, 0.1 * P(0, 0.1, 0.3), PAL.blue, 0.5 * P(0, 0.1, 0.3), 1.2);
     const y = [2, 4, 9], mean = [5, 5, 5], M = pr(mean), Y = pr(y), move = P(0, 0.55, 0.85);
     arrow(O, Y, PAL.blue, 4, P(0, 0.05, 0.25)); dot(Y[0], Y[1], PAL.blue, P(0, 0.22, 0.28));
-    rich(["y"], Y[0] + 12, Y[1] - 6, 24, PAL.blue, "left", P(0, 0.22, 0.3));
+    rich(["*y"], Y[0] + 12, Y[1] - 6, 24, PAL.blue, "left", P(0, 0.22, 0.3));
     arrow(O, M, PAL.mute, 4, P(0, 0.3, 0.45)); text("ȳ · 1", M[0] - 12, M[1] + 4, 18, PAL.mute, "right", "normal", P(0, 0.4, 0.5));
     const from = mean.map((v) => v * (1 - move)), A = pr(from), B = pr(from.map((v, i) => v + shapeE[i]));
     arrow(A, B, PAL.accent, 4.5, P(0, 0.4, 0.55));
-    if (move > 0.95) { dot(B[0], B[1], PAL.accent); rich(["e"], B[0] + 12, B[1] - 6, 26, PAL.accent, "left", 1); }
+    if (move > 0.95) { dot(B[0], B[1], PAL.accent); rich(["*e"], B[0] + 12, B[1] - 6, 26, PAL.accent, "left", 1); }
   }
 
   // kružnice o poloměru √3 a bod z
@@ -384,7 +387,7 @@ export function shapeDraw(K, scene, t, P) {
       const far = pr(shapeE.map((v) => v / Math.sqrt(26) * 2.6));
       line(O[0], O[1], far[0], far[1], PAL.mute, 1.5, [5, 5]);
     }
-    arrow(O, T, PAL.accent, 4.5); dot(T[0], T[1], PAL.accent); rich([shrink > 0.9 ? "z" : "e"], T[0] + 12, T[1] - 6, 26, PAL.accent, "left", 1);
+    arrow(O, T, PAL.accent, 4.5); dot(T[0], T[1], PAL.accent); rich([shrink > 0.9 ? "*z" : "*e"], T[0] + 12, T[1] - 6, 26, PAL.accent, "left", 1);
   }
   if (scene === 2) {
     // nejdřív 2y + 10 (nic se nepohne), potom −y (skok na protější stranu)
@@ -403,32 +406,32 @@ export function shapeDraw(K, scene, t, P) {
 
   const px = 690, x = px - 20;
   const column = (name, v, cx, col, alpha, d) => {
-    text(name, cx + 8, 148, 19, col, "left", "normal", alpha);
+    rich(lab(name), cx + 8, 148, 19, col, "left", alpha);
     matrix(v.map((q) => [fix(q, d)]), cx, 160, 20, col, alpha);
   };
   if (scene === 0) {
-    column("y", [2, 4, 9], px, PAL.blue, 1, 0);
-    column("ȳ · 1", [5, 5, 5], px + 70, PAL.mute, P(0, 0.35, 0.5), 0);
-    column("e", shapeE, px + 150, PAL.accent, P(0, 0.55, 0.7), 0);
+    column("{y}", [2, 4, 9], px, PAL.blue, 1, 0);
+    column("ȳ · {1}", [5, 5, 5], px + 70, PAL.mute, P(0, 0.35, 0.5), 0);
+    column("{e}", shapeE, px + 150, PAL.accent, P(0, 0.55, 0.7), 0);
     text("e₁ + e₂ + e₃ = 0", x, 310, 20, PAL.accent, "left", "normal", P(0, 0.75, 0.9));
   }
   if (scene === 1) {
-    column("e", shapeE, px, PAL.mute, 1, 0);
-    column("z = e / σ", shapeZ, px + 110, PAL.accent, P(1, 0.6, 0.8), 2);
-    text("σ = ‖e‖ / √3 = " + fix(shapeSd), x, 310, 19, PAL.fg, "left", "normal", P(1, 0.45, 0.6));
-    text("‖z‖² = 3", x, 346, 22, PAL.accent, "left", "600", P(1, 0.75, 0.9));
-    text("stejná délka jako vektor 1: ‖1‖² = 3", x, 376, 16, PAL.mute, "left", "normal", P(1, 0.8, 0.95));
+    column("{e}", shapeE, px, PAL.mute, 1, 0);
+    column("{z} = {e} / σ", shapeZ, px + 110, PAL.accent, P(1, 0.6, 0.8), 2);
+    rich(vm("σ = ‖{e}‖ / √3 = " + fix(shapeSd)), x, 310, 19, PAL.fg, "left", P(1, 0.45, 0.6));
+    rich(vm("‖{z}‖² = 3"), x, 346, 22, PAL.accent, "left", P(1, 0.75, 0.9));
+    rich(["~stejná délka jako vektor ", "*1", "~: ‖", "*1", "~‖² = 3"], x, 376, 16, PAL.mute, "left", P(1, 0.8, 0.95));
   }
   if (scene === 2) {
     const stage = t < 0.22 ? 0 : t < 0.55 ? 1 : 2;
     const y = [[2, 4, 9], [14, 18, 28], [-2, -4, -9]][stage];
-    column(["y", "2 · y + 10", "− y"][stage], y, px, PAL.blue, 1, 0);
-    column("z", z, px + 120, PAL.accent, 1, 2);
+    column(["{y}", "2 · {y} + 10", "− {y}"][stage], y, px, PAL.blue, 1, 0);
+    column("{z}", z, px + 120, PAL.accent, 1, 2);
     text(["původní tři hodnoty", "jiné jednotky: bod stojí", "otočená znaménka: protější bod"][stage], x, 316, 19, PAL.fg);
   }
   if (scene >= 3) {
     const g = z.reduce((a, v) => a + v ** 3, 0) / 3, b = z.reduce((a, v) => a + v ** 4, 0) / 3;
-    column("z", z, px, PAL.accent, 1, 2);
+    column("{z}", z, px, PAL.accent, 1, 2);
     // tři složky jako body na ose
     const X = (v) => 800 + v * 80, Y = 300;
     line(X(-1.6), Y, X(1.6), Y, PAL.axis, 2);
@@ -507,12 +510,12 @@ export function simplexDraw(K, scene, t, P) {
     const N = pr(nVec);
     arrow(O, N, PAL.blue, 4.5, P(0, 0.45, 0.8), null, gone);
     dot(N[0], N[1], PAL.blue, P(0, 0.75, 0.9) * gone);
-    rich(["n"], N[0] - 12, N[1] - 10, 24, PAL.blue, "right", P(0, 0.75, 0.9) * gone);
+    rich(["*n"], N[0] - 12, N[1] - 10, 24, PAL.blue, "right", P(0, 0.75, 0.9) * gone);
     const two = P(1, 0.35, 0.7);
     if (two > 0) {
       const D = pr(nVec.map((v) => v * 2));
       dot(D[0], D[1], PAL.blue, two * gone);
-      rich(["~2", "n"], D[0] - 12, D[1] - 10, 24, PAL.blue, "right", two * gone);
+      rich(["~2", "*n"], D[0] - 12, D[1] - 10, 24, PAL.blue, "right", two * gone);
     }
   }
 
@@ -532,7 +535,7 @@ export function simplexDraw(K, scene, t, P) {
     const Q = pr(q), inPlane = scene > 2 || t > 0.55;
     if (inPlane) arrow(O, Q, PAL.accent, 4);
     dot(Q[0], Q[1], PAL.accent, P(2, 0.18, 0.25), 8);
-    if (inPlane) rich(["p"], Q[0] + 14, Q[1] - 8, 26, PAL.accent, "left", 1);
+    if (inPlane) rich(["*p"], Q[0] + 14, Q[1] - 8, 26, PAL.accent, "left", 1);
   }
   const E = pr([0, 0, 0]);
   dot(E[0], E[1], PAL.axis, 1, 3.5);
@@ -540,19 +543,19 @@ export function simplexDraw(K, scene, t, P) {
   // vypsané vektory v pořadí ano, nevím, ne
   const px = 690;
   const column = (name, c, x, col, alpha, d) => {
-    text(name, x + 8, 158, 19, col, "left", "normal", alpha);
+    rich(lab(name), x + 8, 158, 19, col, "left", alpha);
     matrix([[c[0]], [c[2]], [c[1]]], x, 172, 21, col, alpha, d);
   };
   ["ano", "nevím", "ne"].forEach((s, i) => text(s, px - 14, 172 + (i + 1) * 29.4 - 4, 16, PAL.mute, "right", "normal", P(0, 0.1, 0.3)));
   if (scene < 2) {
-    column("n", nVec, px, PAL.blue, P(0, 0.1, 0.3), 0);
-    column("2 n", nVec.map((v) => 2 * v), px + 90, PAL.blue, P(1, 0.4, 0.7), 0);
+    column("{n}", nVec, px, PAL.blue, P(0, 0.1, 0.3), 0);
+    column("2 {n}", nVec.map((v) => 2 * v), px + 90, PAL.blue, P(1, 0.4, 0.7), 0);
     text("součet 6", px + 4, 292, 17, PAL.blue, "left", "normal", P(0, 0.6, 0.85));
     text("součet 12", px + 94, 292, 17, PAL.blue, "left", "normal", P(1, 0.6, 0.85));
   } else {
     const inPlane = scene > 2 || t > 0.55;
-    column("n", nVec, px, PAL.blue, scene === 2 ? 1 : 0.35, 0);
-    column("p", inPlane ? q : pVec, px + 90, PAL.accent, scene === 2 ? P(2, 0.5, 0.65) : 1, 2);
+    column("{n}", nVec, px, PAL.blue, scene === 2 ? 1 : 0.35, 0);
+    column("{p}", inPlane ? q : pVec, px + 90, PAL.accent, scene === 2 ? P(2, 0.5, 0.65) : 1, 2);
     if (scene === 2) text("p = n / 6", px - 20, 330, 21, PAL.fg, "left", "normal", P(2, 0.55, 0.75));
     text("součet složek p je 1", px - 20, 362, 19, PAL.accent, "left", "normal", P(2, 0.6, 0.8));
   }
@@ -601,7 +604,7 @@ export function skupinyDraw(K, scene, t, P) {
   const X = pr(xT), M = pr(mT), S = pr(sT);
   arrow(O, X, PAL.blue, 3.5, P(0, 0.2, 0.6));
   dot(X[0], X[1], PAL.blue, P(0, 0.55, 0.75), 7);
-  rich(["x"], X[0] - 14, X[1] + 4, 26, PAL.blue, "right", P(0, 0.55, 0.75));
+  rich(["*x"], X[0] - 14, X[1] + 4, 26, PAL.blue, "right", P(0, 0.55, 0.75));
   if (scene >= 2) {
     const a = P(2, 0.45, 0.65);
     seg3(xT, mT, PAL.fg, 2.5, [7, 5], a);
@@ -622,8 +625,8 @@ export function skupinyDraw(K, scene, t, P) {
   }
   ctx.restore();
 
-  const column = (name, c, x, col, alpha, d) => { text(name, x + 4, 150, 17, col, "left", "normal", alpha); matrix(c.map((v) => [v]), x, 164, 20, col, alpha, d); };
-  column("x", xT, 668, PAL.blue, P(0, 0.1, 0.3), 0);
+  const column = (name, c, x, col, alpha, d) => { rich(lab(name), x + 4, 150, 17, col, "left", alpha); matrix(c.map((v) => [v]), x, 164, 20, col, alpha, d); };
+  column("{x}", xT, 668, PAL.blue, P(0, 0.1, 0.3), 0);
   column("dopravci", mT, 752, PAL.accent, P(2, 0.5, 0.7), 0);
   column("společný", sT, 852, PAL.fg, P(3, 0.15, 0.35), 0);
   if (scene === 1) {
@@ -678,7 +681,7 @@ export function zastupceDraw(K, scene, t, P) {
   // vektor jedniček
   const one = at(ROOT3);
   arrow(O, one, PAL.fg, 4, scene === 0 ? P(0, 0.2, 0.6) : 1);
-  rich(["~1 = (1, 1, 1)"], O[0], base + 34, 20, PAL.fg, "left", (scene === 0 ? P(0, 0.5, 0.7) : 1) * (1 - out));
+  rich(["*1", "~ = (1, 1, 1)"], O[0], base + 34, 20, PAL.fg, "left", (scene === 0 ? P(0, 0.5, 0.7) : 1) * (1 - out));
   if (out > 0.6) text("počátek", O[0], base + 22, 14, PAL.mute, "center", "normal", 1 - near);
   // třída jako úsek
   if (scene >= 1) {
@@ -690,14 +693,14 @@ export function zastupceDraw(K, scene, t, P) {
   if (scene >= 2) {
     const a = scene === 2 ? P(2, 0.15, 0.45) : 1, col = scene >= 4 ? PAL.accent : PAL.fg;
     line(Z[0], base - 12, Z[0], base + 12, col, 3, null, a);
-    text("15 · 1", Z[0], base + 34, 19, col, "center", "600", a);
+    rich(vm("15 · {1}"), Z[0], base + 34, 19, col, "center", a);
   }
   // data
   if (scene >= 3) {
     const a = scene === 3 ? P(3, 0.15, 0.55) : 1;
     arrow(O, Y, PAL.accent, 4, a);
     dot(Y[0], Y[1], PAL.accent, scene === 3 ? P(3, 0.5, 0.65) : 1, 8);
-    rich(["y"], Y[0] - 14, Y[1] - 12, 28, PAL.accent, "right", scene === 3 ? P(3, 0.5, 0.65) : 1);
+    rich(["*y"], Y[0] - 14, Y[1] - 12, 28, PAL.accent, "right", scene === 3 ? P(3, 0.5, 0.65) : 1);
   }
   if (scene >= 4) {
     const move = scene === 4 ? P(4, 0.35, 0.6) : 1, mean = scene === 4 ? P(4, 0.68, 0.85) : 1;
@@ -717,17 +720,17 @@ export function zastupceDraw(K, scene, t, P) {
 
   // pravý panel
   const px = 680;
-  if (scene === 0) { text("1", px + 8, 160, 20, PAL.fg, "left", "600", P(0, 0.3, 0.5)); matrix([[1], [1], [1]], px, 174, 21, PAL.fg, P(0, 0.3, 0.5), 0); }
+  if (scene === 0) { rich(["*1"], px + 8, 160, 20, PAL.fg, "left", P(0, 0.3, 0.5)); matrix([[1], [1], [1]], px, 174, 21, PAL.fg, P(0, 0.3, 0.5), 0); }
   if (scene === 1) { text("na přímce: tři stejné doby", px, 180, 18, PAL.fg, "left", "normal", P(1, 0.55, 0.75)); text("(10, 10, 10) až (20, 20, 20)", px, 210, 18, PAL.blue, "left", "normal", P(1, 0.65, 0.85)); }
   if (scene === 2) { text("zástupce: (15, 15, 15)", px, 180, 19, PAL.fg, "left", "normal", P(2, 0.3, 0.55)); text("stačí si pamatovat číslo 15", px, 212, 17, PAL.mute, "left", "normal", P(2, 0.55, 0.8)); }
   if (scene === 3 || scene === 4) {
     const a = scene === 3 ? P(3, 0.4, 0.6) : 1;
-    text("y", px + 8, 150, 20, PAL.accent, "left", "600", a); matrix([[11], [13], [17]], px, 164, 21, PAL.accent, a, 0);
+    rich(["*y"], px + 8, 150, 20, PAL.accent, "left", a); matrix([[11], [13], [17]], px, 164, 21, PAL.accent, a, 0);
   }
   if (scene === 4) {
     const a = P(4, 0.4, 0.6);
     text("→", px + 70, 214, 28, PAL.accent, "left", "normal", a);
-    text("15 · 1", px + 116, 150, 20, PAL.accent, "left", "600", a); matrix([[15], [15], [15]], px + 112, 164, 21, PAL.accent, a, 0);
+    rich(vm("15 · {1}"), px + 116, 150, 20, PAL.accent, "left", a); matrix([[15], [15], [15]], px + 112, 164, 21, PAL.accent, a, 0);
     text("kolmo, k průměru: 18,67", px, 318, 18, PAL.fg, "left", "normal", P(4, 0.75, 0.85));
     text("šikmo, ke středu: 24", px, 350, 18, PAL.accent, "left", "normal", P(4, 0.8, 0.9));
     text("24 = 18,67 + 5,33", px, 392, 22, PAL.fg, "left", "600", P(4, 0.85, 0.97));
@@ -782,7 +785,7 @@ export function stejneDraw(K, scene, t, P) {
   const L0 = pr(one.map((v) => -3 * v)), L1 = pr(one.map((v) => 7.2 * v));
   line(L0[0], L0[1], L1[0], L1[1], PAL.axis, 2);
   arrow(O, pr(one), PAL.fg, 4);
-  rich(["~1"], pr(one)[0] - 4, pr(one)[1] - 12, 22, PAL.fg, "right", 1);
+  rich(["*1"], pr(one)[0] - 4, pr(one)[1] - 12, 22, PAL.fg, "right", 1);
 
   // kružnice odchylek kolem průmětu
   const circ = P(2, 0.1, 0.4);
@@ -823,14 +826,14 @@ export function stejneDraw(K, scene, t, P) {
   };
   const vA = tip(THA), vB = tip(THB);
   if (scene < 3) {
-    column(["y", "_A"], vA, 0, PAL.blue, 1);
-    column(["y", "_B"], vB, 1, PAL.fg, P(1, 0.1, 0.35));
-    column(["ȳ", "~ · 1"], mean, 2, PAL.mute, P(0, 0.4, 0.6));
+    column(["*y", "_A"], vA, 0, PAL.blue, 1);
+    column(["*y", "_B"], vB, 1, PAL.fg, P(1, 0.1, 0.35));
+    column(["ȳ", "~ · ", "*1"], mean, 2, PAL.mute, P(0, 0.4, 0.6));
   }
   if (scene === 3) {
-    column(["y", "_A"], vA, 0, PAL.blue, 0.5);
-    column(["y"], tip(thW), 1, PAL.accent, 1);
-    column(["y", "_B"], vB, 2, PAL.fg, 0.5);
+    column(["*y", "_A"], vA, 0, PAL.blue, 0.5);
+    column(["*y"], tip(thW), 1, PAL.accent, 1);
+    column(["*y", "_B"], vB, 2, PAL.fg, 0.5);
   }
   if (scene === 0) text("ȳ = (2 + 4 + 9) / 3 = 5", x, 300, 20, PAL.fg, "left", "normal", P(0, 0.4, 0.6));
   if (scene === 1) {
@@ -838,12 +841,12 @@ export function stejneDraw(K, scene, t, P) {
     text("tentýž průmět ȳ · 1", x, 332, 19, PAL.mute, "left", "normal", P(1, 0.3, 0.5));
   }
   if (scene === 2) {
-    text("A: ‖e‖² = 3² + 1² + 4² = 26", x, 300, 19, PAL.accent, "left", "normal", P(2, 0.3, 0.5));
-    text("B: ‖e‖² = 4² + 3² + 1² = 26", x, 330, 19, PAL.accent, "left", "normal", P(2, 0.45, 0.65));
+    rich(["~A: ‖", "*e", "~‖² = 3² + 1² + 4² = 26"], x, 300, 19, PAL.accent, "left", P(2, 0.3, 0.5));
+    rich(["~B: ‖", "*e", "~‖² = 4² + 3² + 1² = 26"], x, 330, 19, PAL.accent, "left", P(2, 0.45, 0.65));
     text("rozptyl 26 / 3 u obou", x, 372, 20, PAL.accent, "left", "600", P(2, 0.6, 0.8));
   }
   if (scene === 3) {
-    text("průměr 5 a ‖e‖² = 26 stále", x, 300, 19, PAL.fg, "left", "normal");
+    rich(["~průměr 5 a ‖", "*e", "~‖² = 26 stále"], x, 300, 19, PAL.fg, "left");
     text("mění se jen směr e", x, 332, 20, PAL.accent, "left", "600");
   }
   if (scene === 4) {

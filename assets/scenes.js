@@ -36,13 +36,13 @@ export function makeKit(ctx, SANS) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.font = `${w} ${size}px ${SANS}`; ctx.fillStyle = col; ctx.textAlign = al;
     ctx.fillText(s, x, y); ctx.restore();
   };
-  // '_x' = dolní index, '~x' = rovný text, jinak kurzíva (matematika)
+  // '_x' = dolní index, '~x' = rovný text, '*x' = stojatá tučná (vektor, matice), jinak kurzíva (skalár)
   const rich = (parts, x, y, size, col, al = "left", alpha = 1) => {
     if (alpha <= 0) return;
     ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = col; ctx.textAlign = "left";
     const it = parts.map((p) => {
-      const sub = p[0] === "_", sans = p[0] === "~", s = (sub || sans) ? p.slice(1) : p, sz = sub ? size * 0.68 : size;
-      ctx.font = sans ? `normal ${size}px ${SANS}` : (sub ? "normal " : "italic ") + sz + "px " + MATH;
+      const sub = p[0] === "_", sans = p[0] === "~", bold = p[0] === "*", s = (sub || sans || bold) ? p.slice(1) : p, sz = sub ? size * 0.68 : size;
+      ctx.font = bold ? `600 ${size}px ${SANS}` : sans ? `normal ${size}px ${SANS}` : (sub ? "normal " : "italic ") + sz + "px " + MATH;
       return {s, sub, f: ctx.font, w: ctx.measureText(s).width};
     });
     const tw = it.reduce((a, i) => a + i.w, 0);
@@ -101,6 +101,23 @@ export function makeKit(ctx, SANS) {
   const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   return {ctx, text, rich, line, arrow, dot, rightAngle, poly, arc, matrix, unit, mid};
+}
+
+// vm("{c} = ({B}ᵀ{B})⁻¹ {B}ᵀ{y}") rozdělí řetězec na části pro rich(): text ve složených závorkách je vektor nebo matice
+// (stojatá tučná), ostatní písmena jsou skalár (kurzíva), zbytek (čísla, znaky, mezery) je rovný text.
+export function vm(str) {
+  const parts = []; let kind = null, buf = "", bold = false;
+  const flush = () => { if (buf) parts.push((kind === "b" ? "*" : kind === "p" ? "~" : "") + buf); buf = ""; };
+  for (const ch of str) {
+    if (ch === "{") { flush(); bold = true; continue; }
+    if (ch === "}") { flush(); bold = false; continue; }
+    const comb = /[\u0300-\u036f]/.test(ch);
+    const k = bold ? "b" : comb ? kind : /[A-Za-z\u0370-\u03ff\u0177\u0233]/.test(ch) ? "i" : "p";
+    if (k !== kind) { flush(); kind = k; }
+    buf += ch;
+  }
+  flush();
+  return parts;
 }
 
 // ortografická projekce 3D bodu: otočení kolem svislé osy (az), sklopení pohledu (el), měřítko k a střed (ox, oy)

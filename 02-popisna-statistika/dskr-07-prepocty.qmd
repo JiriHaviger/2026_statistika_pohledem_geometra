@@ -8,7 +8,7 @@ description: "Posun, násobek a standardizace: co se mění a co zůstává."
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {vec} from "../assets/geomtex.js"
+import {vec, vz} from "../assets/geomtex.js"
 import {vozidla, cetnosti, tabulka, kvantil, prumer, rozptyl, ecdfMarks, volba, osa} from "../assets/dskr.js"
 import {kviz} from "../assets/kviz.js"
 ```
@@ -242,9 +242,9 @@ viewof uprava_d07 = volba(["beze změny", "y + 10", "2 · y", "z-skór", "robust
     "robustní": (v) => (v - med0) / iqr0, "normalizace": (v) => (v - 2) / 7}[uprava_d07];
   const nula = (v) => (Math.abs(v) < 1e-9 ? 0 : v);
   const w = y.map(g), m = nula(prumer(w)), e = w.map((v) => v - m);
-  const sloupec = (nadpis, hodnoty) => html`<div style="text-align:center"><div style="margin-bottom:6px">${nadpis}</div>${vec(hodnoty, 2)}</div>`;
+  const sloupec = (nadpis, hodnoty) => html`<div style="text-align:center"><div style="margin-bottom:6px">${vz(nadpis)}</div>${vec(hodnoty, 2)}</div>`;
   return html`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:15px;min-height:9em">
-    ${sloupec("y*", w)} <span>=</span> ${sloupec("ȳ* · 1", [m, m, m])} <span>+</span> ${sloupec("e*", e)}
+    ${sloupec("{y}*", w)} <span>=</span> ${sloupec("ȳ* · {1}", [m, m, m])} <span>+</span> ${sloupec("{e}*", e)}
     <div style="margin-left:12px">délka odchylek ‖e*‖ = <b>${cz(Math.hypot(...e), 2)}</b><br>průměr ${cz(m, 2)}<br>medián ${cz(nula(kvantil(w, 0.5)), 2)}<br>mezikvartilové rozpětí ${cz(iqr(w), 2)}</div></div>`;
 }
 ```

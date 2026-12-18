@@ -11,7 +11,7 @@ import {columnWidth} from "../assets/anim.js"
 import {mat, vec} from "../assets/geomtex.js"
 import {kviz} from "../assets/kviz.js"
 import {scenePlayer} from "../assets/scenes.js"
-import {projScenes, projDraw} from "../assets/scene-mat.js"
+import {projScenes, projDraw, blokScenes, blokDraw} from "../assets/scene-mat.js"
 ```
 
 ```{ojs}
@@ -24,11 +24,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Od přímky k rovině
 
-Přímka měla jeden směr, rovina má dva sloupce. Dva vektory $\mathbf x_1$ a $\mathbf x_2$ jako sloupce [matice]{.highlight-term} $X$ určují rovinu: všechny jejich lineární kombinace $b_1\mathbf x_1+b_2\mathbf x_2$. Hledáme koeficienty $\mathbf b$, pro které je kombinace nejblíž bodu $\mathbf y$. Nejbližší bod se pozná podle toho, že zbytek $\mathbf e=\mathbf y-X\mathbf b$ je kolmý na **oba** směry, tedy na každý sloupec matice $X$. Tuto podmínku zapíšeme maticově a dostaneme rovnici pro $\mathbf b$.
+Přímka měla jeden směr, rovina má dva sloupce. Dva bázové vektory $\mathbf b_1$ a $\mathbf b_2$ jako sloupce matice báze $\mathbf B$ určují rovinu: všechny jejich lineární kombinace $c_1\mathbf b_1+c_2\mathbf b_2$. Hledáme koeficienty $\mathbf c$, pro které je kombinace nejblíž bodu $\mathbf y$. Nejbližší bod se pozná podle toho, že zbytek $\mathbf e=\mathbf y-\mathbf B\mathbf c$ je kolmý na **oba** směry, tedy na každý sloupec matice $\mathbf B$. Tuto podmínku zapíšeme maticově a dostaneme rovnici pro $\mathbf c$.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modré vektory $\mathbf x_1$ a $\mathbf x_2$ jsou dva sloupce matice a světlý rovnoběžník je rovina, kterou určují. Šedý bod je $\mathbf y$ mimo rovinu. Animace jde po krocích: nejbližší bod roviny (oranžový), kolmost zbytku na oba sloupce a skládání průmětu ze sloupců s koeficienty $b_1$ a $b_2$, nakonec projekční matice. Obrázek se otáčí, ať je vidět, že zbytek míří z roviny kolmo ven.
+Modré vektory $\mathbf b_1$ a $\mathbf b_2$ jsou bázové vektory (sloupce matice) a světlý rovnoběžník je rovina, kterou určují. Šedý bod je $\mathbf y$ mimo rovinu. Animace jde po krocích: nejbližší bod roviny (oranžový), kolmost zbytku na oba sloupce a skládání průmětu ze sloupců s koeficienty $c_1$ a $c_2$, nakonec projekční matice. Obrázek se otáčí, ať je vidět, že zbytek míří z roviny kolmo ven.
 :::
 
 ```{ojs}
@@ -36,9 +36,9 @@ Modré vektory $\mathbf x_1$ a $\mathbf x_2$ jsou dva sloupce matice a světlý 
 scenePlayer({scenes: projScenes, draw: projDraw, invalidation})
 ```
 
-Podmínka kolmosti znamená, že skalární součin zbytku s každým sloupcem je nulový: $X^\top(\mathbf y-X\mathbf b)=\mathbf 0$. Odtud vyjdou [normální rovnice]{.highlight-term} $X^\top X\,\mathbf b=X^\top\mathbf y$. Pokud jsou sloupce $X$ nezávislé, má soustava jediné řešení $\mathbf b=(X^\top X)^{-1}X^\top\mathbf y$ a průmět je $\hat{\mathbf y}=X\mathbf b$. Matice, která vektor $\mathbf y$ promítá, se nazývá [projekční matice]{.highlight-term} $P=X(X^\top X)^{-1}X^\top$. Pro jediný sloupec $X=\mathbf a$ se vzorec změní na známé dělení z kapitoly o průmětu na přímku.
+Podmínka kolmosti znamená, že skalární součin zbytku s každým sloupcem je nulový: $\mathbf B^\top(\mathbf y-\mathbf B\mathbf c)=\mathbf 0$. Odtud vyjdou [normální rovnice]{.highlight-term} $\mathbf B^\top \mathbf B\,\mathbf c=\mathbf B^\top\mathbf y$. Pokud jsou sloupce $\mathbf B$ nezávislé, má soustava jediné řešení $\mathbf c=(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top\mathbf y$ a průmět je $\hat{\mathbf y}=\mathbf B\mathbf c$. Matice, která vektor $\mathbf y$ promítá, se nazývá [projekční matice]{.highlight-term} $\mathbf P=\mathbf B(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$. Pro jediný sloupec $\mathbf B=\mathbf a$ se vzorec změní na známé dělení z kapitoly o průmětu na přímku.
 
-Matice $X^+=(X^\top X)^{-1}X^\top$, která z vektoru $\mathbf y$ vyrobí koeficienty $\mathbf b$, se nazývá [pseudoinverze]{.highlight-term}. Je to „inverze“ pro soustavu $X\mathbf b=\mathbf y$, která nemá přesné řešení (měření je víc než neznámých): neřeší ji přesně, ale nejlépe, tedy tak, aby byl zbytek co nejkratší. U čtvercové matice s nezávislými sloupci je pseudoinverze obyčejná inverze. Obecně, i pro závislé sloupce, ji zavedl [Roger Penrose (1931–)]{.smallcaps} v roce 1955, o pětatřicet let poté, co stejnou myšlenku popsal [Eliakim H. Moore (1862–1932)]{.smallcaps}. Projekční matice je potom $P=XX^+$.
+Matice $\mathbf B^+=(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$, která z vektoru $\mathbf y$ vyrobí koeficienty $\mathbf c$, se nazývá [pseudoinverze]{.highlight-term}. Je to „inverze“ pro soustavu $\mathbf B\mathbf c=\mathbf y$, která nemá přesné řešení (měření je víc než neznámých): neřeší ji přesně, ale nejlépe, tedy tak, aby byl zbytek co nejkratší. U čtvercové matice s nezávislými sloupci je pseudoinverze obyčejná inverze. Obecně, i pro závislé sloupce, ji zavedl [Roger Penrose (1931–)]{.smallcaps} v roce 1955, o pětatřicet let poté, co stejnou myšlenku popsal [Eliakim H. Moore (1862–1932)]{.smallcaps}. Projekční matice je potom $\mathbf P=BB^+$.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/penrose-pseudoinverze.jpg){.light-content}
@@ -54,32 +54,53 @@ Britský matematik a fyzik, nositel Nobelovy ceny za fyziku 2020. V roce 1955 po
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Nejbližší bod podprostoru k $\mathbf y$ je kolmý průmět $\hat{\mathbf y}=P\mathbf y$, zbytek je na podprostor kolmý a $\|\mathbf y\|^2=\|\hat{\mathbf y}\|^2+\|\mathbf e\|^2$. Koeficienty vyjdou z normálních rovnic $X^\top X\mathbf b=X^\top\mathbf y$. Projekční matice je symetrická a platí $P^2=P$ (průmět průmětu je týž bod).
+Nejbližší bod podprostoru k $\mathbf y$ je kolmý průmět $\hat{\mathbf y}=\mathbf P\mathbf y$, zbytek je na podprostor kolmý a $\|\mathbf y\|^2=\|\hat{\mathbf y}\|^2+\|\mathbf e\|^2$. Koeficienty vyjdou z normálních rovnic $\mathbf B^\top \mathbf B\mathbf c=\mathbf B^\top\mathbf y$. Projekční matice je symetrická a platí $\mathbf P^2=\mathbf P$ (průmět průmětu je týž bod).
 :::
 
 ## Totéž v mnoha rozměrech
 
-Obrázek zůstává stejný, mění se jen počty. Jsme v prostoru pozorování: osy patří pozorováním, proměnné jsou vektory. Měření v osmnácti rozměrech a podprostor o $k$ rozměrech: nejbližší bod podprostoru k $\mathbf y$ je opět průmět, zbytek je kolmý a Pythagorova věta rozdělí druhou mocninu délky na druhou mocninu délky předpovědi a druhou mocninu délky chyby. Který podprostor se promítá, určují sloupce matice $X$: jediný sloupec jedniček je průměr, sloupec jedniček a hodnot $x$ je regresní přímka a sloupce indikátorů skupin je analýza rozptylu. Druhé mocnině délky zbytku se říká součet druhých mocnin reziduí (v literatuře reziduální součet čtverců) a metodě, která volí nejbližší bod, metoda nejmenších čtverců.
+Obrázek zůstává stejný, mění se jen počty. Jsme v prostoru pozorování: osy patří pozorováním, proměnné jsou vektory. Měření v osmnácti rozměrech a podprostor o $k$ rozměrech: nejbližší bod podprostoru k $\mathbf y$ je opět průmět, zbytek je kolmý a Pythagorova věta rozdělí druhou mocninu délky vektoru dat na druhou mocninu délky předpovědi na zadané přímce a druhou mocninu délky vektoru odchylky dat od přímky. Který podprostor se promítá, určují sloupce matice báze $\mathbf B$:
+
+- jediný sloupec jedniček je průměr,
+- sloupec jedniček a hodnot $x$ je regresní přímka,
+- sloupce jedniček, $x$ a druhých mocnin $x^2$ jsou kvadratická regrese (parabola),
+- sloupce indikátorů skupin je analýza rozptylu.
+
+Ve všech třech případech je předpověď $\hat{\mathbf y}=\mathbf B\mathbf c$: matice báze krát vektor koeficientů. Schéma ukazuje, jak se při změně $\mathbf B$ mění tvar všech tří členů, i když je postup pořád stejný.
+
+::: {.callout-note}
+## Jak číst ukázku
+Čtyři varianty (průměr, přímka, parabola, skupiny) mají vždy dva snímky. První ukazuje, jak se rovnice pro jedno pozorování změní na maticový zápis pro všech šest pozorování (řádky). Druhý se čte jako práce s daty: nejdřív data $\mathbf y$ (šedě), potom model $\mathbf B$, pak koeficienty $\mathbf c$ (výpočet z normálních rovnic visí trvale dole), nakonec odchylky $\mathbf e=\mathbf y-\hat{\mathbf y}$. Modrá matice $\mathbf B$ má bázové vektory, malý vektor $\mathbf c$ jsou koeficienty (souřadnice v bázi) a oranžová závorka označuje průmět $\hat{\mathbf y}=\mathbf B\mathbf c$. Všimněte si, jak se tvar $\hat{\mathbf y}$ mění: stejná hodnota, přímka, parabola, schody.
+:::
+
+```{ojs}
+//| classes: rez-440
+scenePlayer({scenes: blokScenes, draw: blokDraw, invalidation})
+```
+
+Počet sloupců matice $\mathbf B$ určuje, kolik čísel má vektor $\mathbf c$ a o kolika rozměrech je podprostor, ve kterém $\hat{\mathbf y}$ leží. Řádků je pořád tolik, kolik je pozorování.
+
+Druhé mocnině délky zbytku se říká součet druhých mocnin reziduí (v literatuře reziduální součet čtverců) a metodě, která volí nejbližší bod, metoda nejmenších čtverců.
 
 ::: {.callout-note .priklad}
 ## Příklad: regrese jako průmět
-Pět studentů má čas přípravy $x$ a body $y$. Sloupce matice $X$ jsou sloupec jedniček a sloupec hodnot $x$. Jejich lineární kombinace $b_0+b_1x$ jsou všechny přímky, rovina o dvou rozměrech v pětirozměrném prostoru pozorování (jedna osa na studenta). Metoda nejmenších čtverců najde přímku, jejíž vektor předpovědí je kolmým průmětem vektoru $y$ do této roviny, a ze zbytku (vektoru chyb) se spočítá rozptyl chyby. Koeficient $b_1$ je tak jen souřadnice průmětu v jednom ze dvou směrů.
+Pět studentů má čas přípravy $x$ a body $y$. Bázové vektory, tedy sloupce matice $\mathbf B$, jsou $\mathbf b_1=\mathbf 1$ (jedničky) a $\mathbf b_2=\mathbf x$ (hodnoty $x$). Jejich lineární kombinace $c_1+c_2x$ jsou všechny přímky, rovina o dvou rozměrech v pětirozměrném prostoru pozorování (jedna osa na studenta). Metoda nejmenších čtverců najde přímku, jejíž vektor předpovědí je kolmým průmětem vektoru $\mathbf y$ do této roviny, a ze zbytku (vektoru chyb) se spočítá rozptyl chyby. Koeficient $c_2$ je tak jen souřadnice průmětu v jednom ze dvou směrů.
 :::
 
 ::: {.callout-tip}
 ## 💡 Jak na to v Excelu?
-* **Koeficienty regrese** z normálních rovnic: `=LINREGRESE(y; X)` (vrací $b$ i další statistiky), jednoduše pro přímku `=SKLON(y; x)`, `=ABSOLUTNÍ.ČLEN(y; x)`
-* **Přímo maticově:** `=SOUČIN.MATIC(INVERZE(SOUČIN.MATIC(TRANSPOZICE(X); X)); SOUČIN.MATIC(TRANSPOZICE(X); y))`
+* **Koeficienty regrese** z normálních rovnic: `=LINREGRESE(y; B)` (vrací $\mathbf c$ i další statistiky), jednoduše pro přímku `=SKLON(y; x)`, `=ABSOLUTNÍ.ČLEN(y; x)`
+* **Přímo maticově:** `=SOUČIN.MATIC(INVERZE(SOUČIN.MATIC(TRANSPOZICE(B); B)); SOUČIN.MATIC(TRANSPOZICE(B); y))`
 :::
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: totéž v Pythonu
 ```python
 import numpy as np
-X = np.column_stack([x1, x2])
-b = np.linalg.solve(X.T @ X, X.T @ y)    # normální rovnice
-yhat = X @ b                              # průmět
-e = y - yhat                              # zbytek, X.T @ e == 0
+B = np.column_stack([x1, x2])
+c = np.linalg.solve(B.T @ B, B.T @ y)    # normální rovnice
+yhat = B @ c                              # průmět
+e = y - yhat                              # zbytek, B.T @ e == 0
 ```
 :::
 
@@ -101,8 +122,8 @@ Odpovězte na otázky, výsledek se ukáže hned. Odpověď můžete měnit.
 ```{ojs}
 kviz([
   {"q": "Nejbližší bod roviny k bodu mimo ni se pozná podle toho, že spojnice je", "options": ["kolmá na rovinu", "rovnoběžná s rovinou", "co nejdelší"], "correct": 0, "why": "Nejkratší spojnice bodu a roviny je kolmice, tedy zbytek je kolmý na všechny směry roviny."},
-  {"q": "Normální rovnice vyjadřují, že zbytek je kolmý na", "options": ["každý sloupec matice X", "první sloupec matice X", "vektor y"], "correct": 0, "why": "Xᵀ e = 0 znamená nulový skalární součin zbytku s každým sloupcem."},
-  {"q": "Matice X má jediný sloupec jedniček. Průmět vektoru y na něj je", "options": ["průměr v každé souřadnici", "největší hodnota", "součet hodnot"], "correct": 0, "why": "Koeficient je (1ᵀy)/(1ᵀ1) = součet děleno n, tedy průměr."},
+  {"q": "Normální rovnice vyjadřují, že zbytek je kolmý na", "options": ["každý sloupec matice B", "první sloupec matice B", "vektor y"], "correct": 0, "why": "Bᵀ e = 0 znamená nulový skalární součin zbytku s každým sloupcem."},
+  {"q": "Matice B má jediný sloupec jedniček. Průmět vektoru y na něj je", "options": ["průměr v každé souřadnici", "největší hodnota", "součet hodnot"], "correct": 0, "why": "Koeficient je (1ᵀy)/(1ᵀ1) = součet děleno n, tedy průměr."},
   {"q": "Pro projekční matici P platí", "options": ["P² = P", "P² = 2P", "P² = −P"], "correct": 0, "why": "Průmět průmětu je týž bod, proto je druhé promítnutí zbytečné: P·P = P."},
   {"q": "Druhá mocnina délky y se rozpadne na", "options": ["druhou mocninu délky průmětu a druhou mocninu délky zbytku", "dvojnásobek druhé mocniny délky průmětu", "součet délek průmětu a zbytku"], "correct": 0, "why": "Kolmé složky: Pythagorova věta, a to pro druhé mocniny délek, ne pro délky."}
 ])
@@ -112,7 +133,7 @@ kviz([
 ::: {.callout-important}
 ## Klíčové poznatky
 - Sloupce matice určují podprostor (přímku, rovinu, …); nejbližší bod podprostoru k y je kolmý průmět
-- Zbytek je kolmý na všechny sloupce, z toho plynou normální rovnice $X^\top X\mathbf b=X^\top\mathbf y$ a projekční matice $P=X(X^\top X)^{-1}X^\top$
+- Zbytek je kolmý na všechny sloupce, z toho plynou normální rovnice $\mathbf B^\top \mathbf B\mathbf c=\mathbf B^\top\mathbf y$ a projekční matice $\mathbf P=\mathbf B(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$
 - Druhá mocnina délky se rozloží Pythagorovou větou na průmět a zbytek; metoda nejmenších čtverců je hledání nejbližšího bodu
 - Průměr, regrese a analýza rozptylu jsou průměty do různých podprostorů
 :::

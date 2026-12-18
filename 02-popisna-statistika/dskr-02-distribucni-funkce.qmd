@@ -10,7 +10,7 @@ Jedna podmínka je přitom nutná: slova „nebo méně“ musí dávat smysl. P
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {mat, vec} from "../assets/geomtex.js"
+import {mat, vec, vz} from "../assets/geomtex.js"
 import {scenePlayer} from "../assets/scenes.js"
 import {ecdfScenes, ecdfDraw} from "../assets/scene-dskr.js"
 import {spokojenost, tabulkaCetnosti, tabulka, ecdfMarks, osa} from "../assets/dskr.js"

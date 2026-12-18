@@ -20,9 +20,7 @@ width = columnWidth(Generators)
 cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 ```
 
-## Kolmé vektory
 
-Dva vektory jsou [kolmé]{.highlight-term}, pokud svírají pravý úhel, tedy pokud je jejich skalární součin nulový. Pro kolmé vektory platí Pythagorova věta v obecném počtu rozměrů: druhá mocnina délky součtu je součet druhých mocnin délek. Pro ostatní vektory se musí přidat člen, který kosinus úhlu popisuje (kosinová věta). Proto jsou kolmé složky tak pohodlné: jejich druhé mocniny se prostě sčítají.
 
 ## Nejbližší bod na přímce
 
@@ -63,9 +61,9 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
     ${cisla([
-      {n: "bod y (šedý vektor)", v: vec(y, 1), s: 17},
+      {n: "bod {y} (šedý vektor)", v: vec(y, 1), s: 17},
       {n: "průmět na přímku (oranžový)", v: vec(p, 2), c: C.accent, s: 17},
-      {n: "zbytek e = y − průmět (kolmý k přímce)", v: vec(e, 2), s: 17},
+      {n: "zbytek {e} = {y} − průmět (kolmý k přímce)", v: vec(e, 2), s: 17},
       {n: "|y|² = |průmět|² + |e|²", v: cz(n2(y), 2) + " = " + cz(n2(p), 2) + " + " + cz(n2(e), 2), s: 18},
       {n: "kolmost: e · směr přímky", v: cz(e[0] * u[0] + e[1] * u[1], 3), s: 18}
     ], {vyska: "19em", sirka: "15em"})}</div>`;
@@ -120,7 +118,7 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Vektory jsou kolmé, když je jejich skalární součin nula; pro kolmé vektory platí Pythagorova věta
+- pro kolmé vektory platí Pythagorova věta
 - Kolmý průmět na přímku je nejbližší bod přímky: násobek směru s koeficientem (skalární součin děleno druhou mocninou délky)
 - Průměr je průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé zbytky
 :::

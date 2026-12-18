@@ -99,6 +99,7 @@ Starý název „Havi Notes“ se už nepoužívá.
   kvadratické formy, vlastní vektory, singulární rozklad, metriky a prostory funkcí. Statistické kapitoly se na něj pasivně odkazují.
   V této části se slovo „šipka“ používá jen v úvodu (`mat-00`), dále se píše **vektor** (šipka je jeho obrázek). Matice se píší v LaTeXu
   (`pmatrix`), vektory jako sloupce; v OJS výstupech pomůcky `mat()` a `vec()` z `assets/geomtex.js`, na plátně animací `kit.matrix`.
+  Typografie symbolů je v `psani-kapitol.md`: vektory stojatě tučně malým písmem, matice stojatě tučně velkým, skaláry kurzívou; bázové vektory $\mathbf b_1,\mathbf b_2,\dots$, matice báze $\mathbf B$, koeficienty $c_1,c_2,\dots$.
   U animace s maticí nebo vektorem je vedle obrázku vypsaná matice a čísla vektorů.
 - **Kapitoly mají prefix podle části** (v knize i v `_drafts/`): `mat-NN-…` matematika, `prst-NN-…` pravděpodobnost, `dskr-NN-…` deskriptivní statistika,
   `tst-NN-…` testování hypotéz a inference, `mod-NN-…` modely (regrese, GLM, path analysis). `NN` je pořadí v části,

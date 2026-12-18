@@ -3,7 +3,7 @@
 // souřadnice, součet, násobek, báze, směs rozdělení a kolmý průmět.
 //   import {funkceScenes, funkceDraw} from "../assets/scene-funkce.js"
 
-import {PAL, f2} from "./scenes.js";
+import {PAL, f2, vm} from "./scenes.js";
 
 export const funkceScenes = [
   {title: "Funkce je vektor s mnoha souřadnicemi", cap: "Vektor má několik souřadnic. Funkce má hodnotu v každém bodě, tedy nekonečně mnoho souřadnic.", dur: 9},
@@ -77,7 +77,7 @@ export function funkceDraw(K, scene, t, P) {
     bars(K, v, PAL.blue, 0, P(0, 0.05, 0.3), 1);
     // souřadnice vektoru jako čísla
     const a = P(0, 0.25, 0.45);
-    text("v = (" + v.map((q) => f2(q).replace("-", "−")).join("; ") + ")", L.x0 + L.w / 2, 410, 15, PAL.blue, "center", "normal", a);
+    rich(vm("{v} = (" + v.map((q) => f2(q).replace("-", "−")).join("; ") + ")"), L.x0 + L.w / 2, 410, 15, PAL.blue, "center", a);
     text("6 souřadnic", L.x0 + L.w / 2, 440, 18, PAL.blue, "center", "normal", a);
     // funkce: body se zahušťují, nakonec je to spojitá křivka
     const nd = Math.round(6 + (90 - 6) * Math.pow(P(0, 0.4, 0.9), 2));
@@ -97,7 +97,7 @@ export function funkceDraw(K, scene, t, P) {
     curve(K, fa, 0, 1, PAL.blue, 3);
     curve(K, fb, 0, 1, PAL.mute, 3);
     curve(K, (x) => fa(x) + fb(x), 0, 1, PAL.accent, 3.5, 1, YC, SC, fx, P(1, 0.35, 0.8));
-    text("u + v = (u₁ + v₁, u₂ + v₂, …)", L.x0 + L.w / 2, 440, 16, PAL.fg, "center", "normal", P(1, 0.5, 0.7));
+    rich(vm("{u} + {v} = (u₁ + v₁, u₂ + v₂, …)"), L.x0 + L.w / 2, 440, 16, PAL.fg, "center", P(1, 0.5, 0.7));
     text("(f + g)(x) = f(x) + g(x)", R.x0 + R.w / 2, 440, 16, PAL.fg, "center", "normal", P(1, 0.5, 0.7));
     cap("modrý u, šedý v, oranžový součet", "modrá f, šedá g, oranžový součet", P(1, 0.7, 0.9));
   }
@@ -111,7 +111,7 @@ export function funkceDraw(K, scene, t, P) {
     curve(K, fa, 0, 1, PAL.blue, 3);
     curve(K, (x) => c * fa(x), 0, 1, PAL.accent, 3.5);
     text("c = " + f2(c).replace("-", "−"), 480, 168, 22, PAL.accent, "center", "600");
-    text("c u = (c u₁, c u₂, …)", L.x0 + L.w / 2, 440, 16, PAL.fg, "center", "normal");
+    rich(vm("c {u} = (c u₁, c u₂, …)"), L.x0 + L.w / 2, 440, 16, PAL.fg, "center");
     text("(c f)(x) = c · f(x)", R.x0 + R.w / 2, 440, 16, PAL.fg, "center", "normal");
     cap("modrý u, oranžový c u", "modrá f, oranžová c f", P(2, 0.3, 0.5));
   }
@@ -122,14 +122,14 @@ export function funkceDraw(K, scene, t, P) {
     const A = (a, b) => [O[0] + a * u, O[1] - b * u];
     line(O[0] - 10, O[1], O[0] + 280, O[1], PAL.axis, 1.2); line(O[0], O[1] + 10, O[0], O[1] - 220, PAL.axis, 1.2);
     arrow(A(0, 0), A(1, 0), PAL.blue, 4); arrow(A(0, 0), A(0, 1), PAL.blue, 4);
-    rich(["e", "_1"], A(1, 0)[0] + 6, A(1, 0)[1] + 22, 19, PAL.blue, "left");
-    rich(["e", "_2"], A(0, 1)[0] - 28, A(0, 1)[1] + 6, 19, PAL.blue, "left");
+    rich(["*b", "_1"], A(1, 0)[0] + 6, A(1, 0)[1] + 22, 19, PAL.blue, "left");
+    rich(["*b", "_2"], A(0, 1)[0] - 28, A(0, 1)[1] + 6, 19, PAL.blue, "left");
     const f1 = P(3, 0.1, 0.35), f2_ = P(3, 0.3, 0.55), f3 = P(3, 0.5, 0.75);
     arrow(A(0, 0), A(3, 0), PAL.mute, 3, f1, null, 0.9);
     arrow(A(3, 0), A(3, 2), PAL.mute, 3, f2_, null, 0.9);
     arrow(A(0, 0), A(3, 2), PAL.accent, 4.5, f3);
-    rich(["w"], A(3, 2)[0] + 10, A(3, 2)[1] - 6, 22, PAL.accent, "left", f3);
-    text("w = 3 e₁ + 2 e₂", L.x0 + L.w / 2, 466, 18, PAL.fg, "center", "normal", P(3, 0.7, 0.85));
+    rich(["*w"], A(3, 2)[0] + 10, A(3, 2)[1] - 6, 22, PAL.accent, "left", f3);
+    rich(vm("{w} = 3 {b₁} + 2 {b₂}"), L.x0 + L.w / 2, 466, 18, PAL.fg, "center", P(3, 0.7, 0.85));
     text("souřadnice v bázi: (3; 2)", L.x0 + L.w / 2, 492, 16, PAL.mute, "center", "normal", P(3, 0.75, 0.9));
 
     // vpravo funkce 1 + 2x − 2x² složená z funkcí 1, x, x²
@@ -180,18 +180,18 @@ export function funkceDraw(K, scene, t, P) {
     line(O[0] - 10, O[1], O[0] + 300, O[1], PAL.axis, 1.2); line(O[0], O[1] + 10, O[0], O[1] - 270, PAL.axis, 1.2);
     line(A([-0.6, -0.3])[0], A([-0.6, -0.3])[1], A([5.2, 2.6])[0], A([5.2, 2.6])[1], PAL.blue, 3);
     arrow(A([0, 0]), A(y), PAL.mute, 3.5);
-    rich(["y"], A(y)[0] + 8, A(y)[1] - 6, 21, PAL.mute, "left");
+    rich(["*y"], A(y)[0] + 8, A(y)[1] - 6, 21, PAL.mute, "left");
     const f1 = P(5, 0.1, 0.4);
     arrow(A([0, 0]), A(yh), PAL.accent, 4.5, f1);
     line(A(y)[0], A(y)[1], A(yh)[0], A(yh)[1], PAL.fg, 2.2, [6, 5], P(5, 0.2, 0.5));
     rightAngle(A(yh), [-0.894, 0.447], [-0.447, -0.894], 11, PAL.fg, P(5, 0.45, 0.6));
-    rich(["ŷ"], A(yh)[0] + 10, A(yh)[1] + 20, 21, PAL.accent, "left", f1);
-    rich(["e"], (A(y)[0] + A(yh)[0]) / 2 - 22, (A(y)[1] + A(yh)[1]) / 2, 19, PAL.fg, "left", P(5, 0.3, 0.5));
-    text("přímka = všechny násobky a", O[0] + 120, 468, 15, PAL.blue, "left", "normal", P(5, 0.1, 0.3));
+    rich(["*ŷ"], A(yh)[0] + 10, A(yh)[1] + 20, 21, PAL.accent, "left", f1);
+    rich(["*e"], (A(y)[0] + A(yh)[0]) / 2 - 22, (A(y)[1] + A(yh)[1]) / 2, 19, PAL.fg, "left", P(5, 0.3, 0.5));
+    rich(["~přímka = všechny násobky ", "*a"], O[0] + 120, 468, 15, PAL.blue, "left", P(5, 0.1, 0.3));
     const n2 = (p) => dd(p, p);
-    text("‖y‖² = " + f2(n2(y)) + " = " + f2(n2(yh)) + " + " + f2(n2(e)), L.x0 + L.w / 2, 494, 16, PAL.fg, "center", "normal", P(5, 0.7, 0.9));
+    rich(vm("‖{y}‖² = " + f2(n2(y)) + " = " + f2(n2(yh)) + " + " + f2(n2(e))), L.x0 + L.w / 2, 494, 16, PAL.fg, "center", P(5, 0.7, 0.9));
 
-    // vpravo funkce f(x) = x² a její průmět do funkcí tvaru a + b x
+    // vpravo funkce f(x) = x² a její průmět do funkcí tvaru c₁ + c₂ x
     const yc = 405, sc = 240, X0 = R.x0 + 20, W = R.w - 40, fxx = (x) => X0 + x * W;
     line(R.x0, yc, R.x0 + R.w, yc, PAL.axis, 1.2);
     const f = (x) => x * x, fh = (x) => x - 1 / 6;
@@ -209,6 +209,6 @@ export function funkceDraw(K, scene, t, P) {
     const z = (v) => f2(Math.abs(v) < 5e-4 ? 0 : v);
     text("e = f − f̂ je kolmá na 1 i na x: ⟨e, 1⟩ = " + z(ip1) + ", ⟨e, x⟩ = " + z(ipx), R.x0 + R.w / 2, 480, 14, PAL.fg, "center", "normal", q);
     text("‖f‖² = " + f2(nf) + " = " + f2(nh) + " + " + f2(ne), R.x0 + R.w / 2, 504, 16, PAL.fg, "center", "normal", P(5, 0.75, 0.92));
-    text("průmět do funkcí tvaru a + b x", R.x0 + R.w / 2 - 30, 176, 16, PAL.mute, "center", "normal", P(5, 0.05, 0.25));
+    text("průmět do funkcí tvaru c₁ + c₂ x", R.x0 + R.w / 2 - 30, 176, 16, PAL.mute, "center", "normal", P(5, 0.05, 0.25));
   }
 }

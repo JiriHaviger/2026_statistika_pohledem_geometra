@@ -8,7 +8,7 @@ Dvě pekárny pečou housky o průměrné hmotnosti 60 gramů. V jedné váží 
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
 import {columnWidth} from "../assets/anim.js"
-import {vec} from "../assets/geomtex.js"
+import {vec, vz} from "../assets/geomtex.js"
 import {scenePlayer} from "../assets/scenes.js"
 import {spreadScenes, spreadDraw} from "../assets/scene-dskr.js"
 import {vozidla, cetnosti, tabulkaCetnosti, tabulka, prumer, rozptyl} from "../assets/dskr.js"
@@ -130,8 +130,8 @@ viewof y2_d06 = Inputs.range([0, 10], {step: 0.5, value: 3, label: "y₂"})
   });
   const soucet = cz(Math.abs(e[0] + e[1]) < 1e-9 ? 0 : e[0] + e[1], 2);
   return html`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;min-height:430px">${plot}<div style="font-size:15px;min-width:190px">
-    <div style="display:flex;gap:10px;align-items:center">y = ${vec(y, 1)}</div>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:8px">e = ${vec(e, 2)}</div>
+    <div style="display:flex;gap:10px;align-items:center">${vz("{y}")} = ${vec(y, 1)}</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px">${vz("{e}")} = ${vec(e, 2)}</div>
     <div style="margin-top:10px">ȳ = ${cz(m, 2)}<br>e₁ + e₂ = <b>${soucet}</b><br>‖e‖² = ${cz(q, 2)}<br>σ² = ‖e‖² / 2 = <b>${cz(q / 2, 2)}</b></div></div></div>`;
 }
 ```

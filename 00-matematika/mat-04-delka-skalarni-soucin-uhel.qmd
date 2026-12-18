@@ -34,6 +34,10 @@ $$\cos\theta = \frac{\mathbf a \cdot \mathbf b}{|\mathbf a||\mathbf b|}$$
 
 Kosinus je vždy mezi $-1$ a $1$ (Cauchyova–Schwarzova nerovnost).
 
+## Kolmé vektory
+
+Dva vektory jsou [kolmé]{.highlight-term}, pokud svírají pravý úhel, tedy pokud je jejich skalární součin nulový. 
+
 ::: {.callout-note}
 ## Jak číst ukázku
 Modrý vektor $\mathbf a$ má pevnou délku $3$ a leží na ose. Šedý vektor $\mathbf b$ otáčíte a prodlužujete posuvníky. Oranžový vektor je kolmý průmět $\mathbf b$ na $\mathbf a$ (čárkovaná úsečka ukazuje kolmost): jeho délka je $|\mathbf b|\cos\theta$ a skalární součin je právě délka $\mathbf a$ krát tato délka. Pro úhel $90^\circ$ je průmět nulový (kolmé vektory), pro $0^\circ$ největší a pro $180^\circ$ záporný (vektory mířící proti sobě).
@@ -70,10 +74,10 @@ viewof lb_m04 = Inputs.range([0.5, 4], {step: 0.1, value: 2.5, label: "délka b"
   const pr = [dotp / (la * la) * a[0], 0];   // kolmý průmět b na a
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:17em">${plot}
     ${cisla([
-      {n: "vektor a", v: vec(a, 1), s: 17},
-      {n: "vektor b", v: vec(b, 2), s: 17},
+      {n: "vektor {a}", v: vec(a, 1), s: 17},
+      {n: "vektor {b}", v: vec(b, 2), s: 17},
       {n: "úhel θ a kosinus cos θ", v: cz(th_m04, 0) + " °,  " + cz(Math.cos(th), 2)},
-      {n: "průmět b na a (oranžový vektor)", v: vec(pr, 2), c: C.accent, s: 17},
+      {n: "průmět {b} na {a} (oranžový vektor)", v: vec(pr, 2), c: C.accent, s: 17},
       {n: "skalární součin a · b = |a| · (délka průmětu se znaménkem)", v: cz(dotp, 2), s: 26},
       {n: "vzájemná poloha", v: th_m04 < 90 ? "ostrý úhel" : th_m04 === 90 ? "kolmé vektory" : "tupý úhel", s: 16}
     ], {vyska: "17em", sirka: "15em"})}</div>`;
@@ -125,5 +129,6 @@ kviz([
 ## Klíčové poznatky
 - Délka vektoru je odmocnina ze součtu druhých mocnin souřadnic (Pythagorova věta), v libovolném počtu rozměrů
 - Skalární součin je součet součinů souřadnic a rovná se součinu délek krát kosinus úhlu; kosinus leží mezi −1 a 1
+- Vektory jsou kolmé, když je jejich skalární součin nula
 - Ve statistice je směrodatná odchylka délka vektoru odchylek a korelace kosinus úhlu mezi dvěma takovými vektory
 :::

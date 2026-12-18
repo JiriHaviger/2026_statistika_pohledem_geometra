@@ -57,8 +57,8 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi v
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
     ${cisla([
-      {n: "vektor u", v: vec(u, 1), s: 17},
-      {n: "vektor v", v: vec(v, 2), s: 17},
+      {n: "vektor {u}", v: vec(u, 1), s: 17},
+      {n: "vektor {v}", v: vec(v, 2), s: 17},
       {n: "délky |u| a |v|", v: cz(lu, 2) + " a " + cz(lv, 2)},
       {n: "úhel θ", v: cz(th_m02, 0) + " °"},
       {n: "plocha = |u| · |v| · sin θ", v: cz(lu * lv * Math.sin(th), 2), c: C.accent, s: 26},
@@ -70,7 +70,7 @@ viewof th_m02 = Inputs.range([0, 180], {step: 5, value: 60, label: "úhel mezi v
 
 ## Báze a počet rozměrů
 
-Soubor nezávislých vektorů, jejichž kombinace dají celý prostor, se nazývá [báze]{.highlight-term}. Rovina má bází nekonečně mnoho, ale každá má právě dva vektory. Tomuto počtu se říká [dimenze]{.highlight-term} (počet rozměrů). Přímka má dimenzi jedna, rovina dvě, prostor tři. Podprostor je část prostoru, která je sama lineárním prostorem: v trojrozměrném prostoru jsou to přímky a roviny procházející počátkem.
+Soubor nezávislých vektorů, jejichž kombinace dají celý prostor, se nazývá [báze]{.highlight-term}. Vektory báze značíme $\mathbf b_1,\mathbf b_2,\dots$ a skládáme je jako sloupce do tabulky čísel, [matice báze]{.highlight-term} $\mathbf B$. Každý vektor prostoru jde napsat právě jedním způsobem jako $c_1\mathbf b_1+c_2\mathbf b_2+\dots=\mathbf B\mathbf c$ a čísla $c_1,c_2,\dots$ jsou jeho souřadnice v bázi. Rovina má bází nekonečně mnoho, ale každá má právě dva vektory. Tomuto počtu se říká [dimenze]{.highlight-term} (počet rozměrů). Přímka má dimenzi jedna, rovina dvě, prostor tři. Podprostor je část prostoru, která je sama lineárním prostorem: v trojrozměrném prostoru jsou to přímky a roviny procházející počátkem.
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si

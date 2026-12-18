@@ -3,7 +3,7 @@
 //   import {scenePlayer} from "../assets/scenes.js"
 //   import {anovaNumbersScenes, anovaNumbersDraw, anovaVectorsScenes, anovaVectorsDraw} from "../assets/scene-anova.js"
 
-import {PAL, cl, seg, mix, f2, f2z} from "./scenes.js";
+import {PAL, cl, seg, mix, f2, f2z, vm} from "./scenes.js";
 
 // ---- společná data ----
 const G = [{n: "A", d: [2.0, 3.2, 4.1, 2.8, 3.6, 4.5]}, {n: "B", d: [4.8, 6.0, 7.2, 5.5, 6.6, 5.1]}, {n: "C", d: [6.5, 8.0, 9.1, 7.4, 8.6, 9.8]}];
@@ -152,14 +152,14 @@ export function anovaVectorsDraw(K, scene, t, P0) {
   // tabulka: sloupec je jeden vektor
   function drawTable(Pf, tt, am = 1) {
     const colsDef = [
-      {h: ["y"], c: () => PAL.fg, f: (v) => v, one: 1, a: (i) => scene === 0 ? seg(tt, i / N * 0.4, i / N * 0.4 + 0.15) : 1, hl: scene === 0 ? bump(tt, 0.45, 0.55, 0.8, 0.9) : 0},
-      {h: ["x̄·1"], c: () => PAL.mute, f: () => gm, a: () => Pf(1, 0.1, 0.28), hl: scene === 1 ? bump(tt, 0.1, 0.2, 0.35, 0.45) : 0},
-      {h: ["d"], c: () => PAL.mute, f: (v) => v - gm, a: () => Pf(1, 0.4, 0.6), hl: scene === 1 ? bump(tt, 0.4, 0.5, 0.68, 0.78) : 0,
+      {h: ["*y"], c: () => PAL.fg, f: (v) => v, one: 1, a: (i) => scene === 0 ? seg(tt, i / N * 0.4, i / N * 0.4 + 0.15) : 1, hl: scene === 0 ? bump(tt, 0.45, 0.55, 0.8, 0.9) : 0},
+      {h: vm("x̄·{1}"), c: () => PAL.mute, f: () => gm, a: () => Pf(1, 0.1, 0.28), hl: scene === 1 ? bump(tt, 0.1, 0.2, 0.35, 0.45) : 0},
+      {h: ["*d"], c: () => PAL.mute, f: (v) => v - gm, a: () => Pf(1, 0.4, 0.6), hl: scene === 1 ? bump(tt, 0.4, 0.5, 0.68, 0.78) : 0,
         s1: () => Pf(1, 0.72, 0.82), s2: () => Pf(1, 0.85, 0.95), S1: sumOf((v) => v - gm), S2: SST},
-      {h: ["ŷ"], c: () => PAL.mute, f: (v, g) => g.m, a: () => Pf(2, 0.1, 0.3), hl: scene === 2 ? bump(tt, 0.3, 0.38, 0.52, 0.62) : 0},
-      {h: ["b"], c: () => PAL.blue, f: (v, g) => g.m - gm, a: () => Pf(3, 0.15, 0.3), hl: scene === 3 ? bump(tt, 0.15, 0.2, 0.3, 0.38) : 0,
+      {h: ["*ŷ"], c: () => PAL.mute, f: (v, g) => g.m, a: () => Pf(2, 0.1, 0.3), hl: scene === 2 ? bump(tt, 0.3, 0.38, 0.52, 0.62) : 0},
+      {h: ["*b"], c: () => PAL.blue, f: (v, g) => g.m - gm, a: () => Pf(3, 0.15, 0.3), hl: scene === 3 ? bump(tt, 0.15, 0.2, 0.3, 0.38) : 0,
         s1: () => Pf(3, 0.5, 0.58), s2: () => Pf(3, 0.58, 0.66), S1: sumOf((v, g) => g.m - gm), S2: SSB},
-      {h: ["w"], c: () => PAL.fg, f: (v, g) => v - g.m, a: () => Pf(3, 0.28, 0.4), hl: scene === 3 ? bump(tt, 0.28, 0.33, 0.42, 0.5) : 0,
+      {h: ["*w"], c: () => PAL.fg, f: (v, g) => v - g.m, a: () => Pf(3, 0.28, 0.4), hl: scene === 3 ? bump(tt, 0.28, 0.33, 0.42, 0.5) : 0,
         s1: () => Pf(3, 0.54, 0.62), s2: () => Pf(3, 0.62, 0.7), S1: sumOf((v, g) => v - g.m), S2: SSW}];
     const sy1 = R0 + 17 * RH + 2 * GAP + 22, sy2 = sy1 + 16;
     G.forEach((g, gi) => {
@@ -212,22 +212,22 @@ export function anovaVectorsDraw(K, scene, t, P0) {
     }
     ctx.save(); ctx.fillStyle = PAL.fg; ctx.beginPath(); ctx.arc(pO[0], pO[1], 3.5, 0, 7); ctx.fill(); ctx.restore();
     arrow(pO, pY, PAL.fg, 2.5, Pf(0, 0.45, 0.8), null, scene === 0 ? 1 : 0.8);
-    rich(["y"], pY[0] + 10, pY[1] - 6, 19, PAL.fg, "left", Pf(0, 0.75, 0.9));
+    rich(["*y"], pY[0] + 10, pY[1] - 6, 19, PAL.fg, "left", Pf(0, 0.75, 0.9));
     arrow(pO, pG, PAL.axis, 4.5, Pf(1, 0.1, 0.35));
-    rich(["x̄·1"], (pO[0] + pG[0]) / 2, pO[1] + 24, 17, PAL.mute, "center", Pf(1, 0.3, 0.45) * (scene === 3 ? 1 - seg(tt, 0.4, 0.55) : 1));
+    rich(vm("x̄·{1}"), (pO[0] + pG[0]) / 2, pO[1] + 24, 17, PAL.mute, "center", Pf(1, 0.3, 0.45) * (scene === 3 ? 1 - seg(tt, 0.4, 0.55) : 1));
     const fd = Pf(1, 0.4, 0.65);
     arrow(pG, pY, PAL.mute, 3, fd, scene === 3 ? [6, 5] : null, scene === 3 ? 1 - 0.55 * seg(tt, 0.1, 0.2) : 1);
-    if (scene <= 1) rich(["d"], (pG[0] + pY[0]) / 2 - 14, (pG[1] + pY[1]) / 2, 18, PAL.mute, "left", Pf(1, 0.55, 0.7));
+    if (scene <= 1) rich(["*d"], (pG[0] + pY[0]) / 2 - 14, (pG[1] + pY[1]) / 2, 18, PAL.mute, "left", Pf(1, 0.55, 0.7));
     if (scene === 1) rightAngle(pG, unit(pG, pO), unit(pG, pY), 12, PAL.fg, Pf(1, 0.65, 0.75));
     arrow(pO, pH, PAL.mute, 2.5, Pf(2, 0.3, 0.55), null, 0.85);
-    rich(["ŷ"], pH[0] + 14, pH[1] + 4, 17, PAL.mute, "left", Pf(2, 0.45, 0.6));
+    rich(["*ŷ"], pH[0] + 14, pH[1] + 4, 17, PAL.mute, "left", Pf(2, 0.45, 0.6));
     text("ŷ leží mimo tuto rovinu, vidíme jen jeho stín", 920, 176, 15, PAL.mute, "right", "normal", scene === 2 ? Pf(2, 0.58, 0.7) : 0);
     if (scene === 3) {
       arrow(pG, pH, PAL.blue, 4, Pf(3, 0.15, 0.3));
       arrow(pH, pY, PAL.fg, 4, Pf(3, 0.28, 0.4));
       const m1 = mid(pG, pH), m2 = mid(pH, pY);
-      rich(["b"], m1[0] + 12, m1[1] + 6, 19, PAL.blue, "left", Pf(3, 0.25, 0.35));
-      rich(["w"], m2[0] - 12, m2[1] + 2, 19, PAL.fg, "right", Pf(3, 0.33, 0.43));
+      rich(["*b"], m1[0] + 12, m1[1] + 6, 19, PAL.blue, "left", Pf(3, 0.25, 0.35));
+      rich(["*w"], m2[0] - 12, m2[1] + 2, 19, PAL.fg, "right", Pf(3, 0.33, 0.43));
       text("zatím vidíme jen „stíny“ b a w, leží mimo tuto rovinu", 920, 176, 15, PAL.mute, "right", "normal", Pf(3, 0.3, 0.4) * (1 - seg(tt, 0.46, 0.56)));
       rightAngle(pH, unit(pH, pG), unit(pH, pY), 12, PAL.fg, Pf(3, 0.78, 0.88));
     }
@@ -243,25 +243,25 @@ export function anovaVectorsDraw(K, scene, t, P0) {
   if (scene <= 3) {
     drawTable(P, t, 1); draw3D(P, t);
     if (scene === 0) {
-      rich(["y = (y", "_1", ", y", "_2", ", …, y", "_18", ")"], 480, FY, 24, PAL.fg, "center", P(0, 0.5, 0.7));
-      rich(["y   ", "~naměřené hodnoty, jedna složka na každé měření"], 40, D1, 17, PAL.fg, "left", P(0, 0.1, 0.3));
+      rich(["*y", "~ = (", "y", "_1", "~, ", "y", "_2", "~, …, ", "y", "_18", "~)"], 480, FY, 24, PAL.fg, "center", P(0, 0.5, 0.7));
+      rich(["*y", "~   naměřené hodnoty, jedna složka na každé měření"], 40, D1, 17, PAL.fg, "left", P(0, 0.1, 0.3));
     }
     if (scene === 1) {
-      rich(["d = y − x̄·1"], 480, FY, 24, PAL.fg, "center", P(1, 0.05, 0.15) * (1 - P(1, 0.7, 0.8)));
-      rich(["Σ d", "_i", " = d·1 = 0   ⇒   d ⊥ 1"], 480, FY, 24, PAL.blue, "center", P(1, 0.7, 0.82) * (1 - P(1, 0.86, 0.92)));
-      rich(["SS", "_celk", " = ‖d‖² = Σ d", "_i", "² = " + f2(SST)], 480, FY, 24, PAL.blue, "center", P(1, 0.88, 0.97));
-      rich(["x̄·1   ", "~celkový průměr v každé složce (průmět y na přímku 1)"], 40, D1, 17, PAL.mute, "left", P(1, 0.1, 0.25));
-      rich(["d = y − x̄·1   ", "~odchylky od celkového průměru"], 40, D2, 17, PAL.mute, "left", P(1, 0.4, 0.55));
+      rich(vm("{d} = {y} − x̄·{1}"), 480, FY, 24, PAL.fg, "center", P(1, 0.05, 0.15) * (1 - P(1, 0.7, 0.8)));
+      rich(["Σ ", "d", "_i", "~ = ", "*d", "~·", "*1", "~ = 0   ⇒   ", "*d", "~ ⊥ ", "*1"], 480, FY, 24, PAL.blue, "center", P(1, 0.7, 0.82) * (1 - P(1, 0.86, 0.92)));
+      rich(["SS", "_celk", "~ = ‖", "*d", "~‖² = Σ ", "d", "_i", "~² = " + f2(SST)], 480, FY, 24, PAL.blue, "center", P(1, 0.88, 0.97));
+      rich(vm("x̄·{1}").concat(["~   celkový průměr v každé složce (průmět ", "*y", "~ na přímku ", "*1", "~)"]), 40, D1, 17, PAL.mute, "left", P(1, 0.1, 0.25));
+      rich(vm("{d} = {y} − x̄·{1}").concat(["~   odchylky od celkového průměru"]), 40, D2, 17, PAL.mute, "left", P(1, 0.4, 0.55));
     }
     if (scene === 2) {
-      rich(["ŷ = (x̄", "_A", ", …, x̄", "_B", ", …, x̄", "_C", ")"], 480, FY, 24, PAL.fg, "center", P(2, 0.4, 0.55));
-      rich(["ŷ   ", "~průměr skupiny, do které měření patří"], 40, D1, 17, PAL.mute, "left", P(2, 0.15, 0.3));
+      rich(["*ŷ", "~ = (", "x̄", "_A", "~, …, ", "x̄", "_B", "~, …, ", "x̄", "_C", "~)"], 480, FY, 24, PAL.fg, "center", P(2, 0.4, 0.55));
+      rich(["*ŷ", "~   průměr skupiny, do které měření patří"], 40, D1, 17, PAL.mute, "left", P(2, 0.15, 0.3));
     }
     if (scene === 3) {
-      rich(["d = b + w"], 480, FY, 24, PAL.fg, "center", P(3, 0.3, 0.42) * (1 - P(3, 0.5, 0.58)));
-      rich(["b ⊥ w"], 480, FY, 24, PAL.blue, "center", P(3, 0.85, 0.95));
-      rich(["b = ŷ − x̄·1   ", "~rozdíly průměrů skupin od celkového průměru"], 40, D1, 17, PAL.blue, "left", P(3, 0.15, 0.3));
-      rich(["w = y − ŷ   ", "~odchylky měření od průměru jejich skupiny"], 40, D2, 17, PAL.fg, "left", P(3, 0.28, 0.4));
+      rich(vm("{d} = {b} + {w}"), 480, FY, 24, PAL.fg, "center", P(3, 0.3, 0.42) * (1 - P(3, 0.5, 0.58)));
+      rich(vm("{b} ⊥ {w}"), 480, FY, 24, PAL.blue, "center", P(3, 0.85, 0.95));
+      rich(vm("{b} = {ŷ} − x̄·{1}").concat(["~   rozdíly průměrů skupin od celkového průměru"]), 40, D1, 17, PAL.blue, "left", P(3, 0.15, 0.3));
+      rich(vm("{w} = {y} − {ŷ}").concat(["~   odchylky měření od průměru jejich skupiny"]), 40, D2, 17, PAL.fg, "left", P(3, 0.28, 0.4));
     }
     return;
   }
@@ -283,17 +283,17 @@ export function anovaVectorsDraw(K, scene, t, P0) {
     rightAngle(pH, unit(pH, pG), unit(pH, pY), 12, PAL.fg, Pq(0.3, 0.4));
     const inw = (sq, m) => { const l = Math.hypot(sq.n[0], sq.n[1]); return [m[0] - sq.n[0] / l * 16, m[1] - sq.n[1] / l * 16]; };
     const mb = inw(sb, mid(pG, pH)), mw = inw(sw, mid(pH, pY));
-    rich(["b"], mb[0], mb[1] + 6, 18, PAL.blue, "center", Pq(0.32, 0.42));
-    rich(["w"], mw[0], mw[1] + 6, 18, PAL.fg, "center", Pq(0.32, 0.42));
+    rich(["*b"], mb[0], mb[1] + 6, 18, PAL.blue, "center", Pq(0.32, 0.42));
+    rich(["*w"], mw[0], mw[1] + 6, 18, PAL.fg, "center", Pq(0.32, 0.42));
     const la = Pq(0.58, 0.7);
-    rich(["‖b‖²"], sb.c[0], sb.c[1], 22, PAL.blue, "center", la); text(f2(SSB), sb.c[0], sb.c[1] + 24, 17, PAL.blue, "center", "normal", la);
-    rich(["‖w‖²"], sw.c[0], sw.c[1] - 2, 14, PAL.fg, "center", la); text(f2(SSW), sw.c[0], sw.c[1] + 14, 13, PAL.fg, "center", "normal", la);
-    rich(["‖d‖²"], sd.c[0], sd.c[1], 22, PAL.mute, "center", la); text(f2(SST), sd.c[0], sd.c[1] + 24, 17, PAL.mute, "center", "normal", la);
-    rich(["‖d‖² = ‖b‖² + ‖w‖²"], 480, FY, 24, PAL.blue, "center", Pq(0.45, 0.55));
+    rich(vm("‖{b}‖²"), sb.c[0], sb.c[1], 22, PAL.blue, "center", la); text(f2(SSB), sb.c[0], sb.c[1] + 24, 17, PAL.blue, "center", "normal", la);
+    rich(vm("‖{w}‖²"), sw.c[0], sw.c[1] - 2, 14, PAL.fg, "center", la); text(f2(SSW), sw.c[0], sw.c[1] + 14, 13, PAL.fg, "center", "normal", la);
+    rich(vm("‖{d}‖²"), sd.c[0], sd.c[1], 22, PAL.mute, "center", la); text(f2(SST), sd.c[0], sd.c[1] + 24, 17, PAL.mute, "center", "normal", la);
+    rich(vm("‖{d}‖² = ‖{b}‖² + ‖{w}‖²"), 480, FY, 24, PAL.blue, "center", Pq(0.45, 0.55));
     const X = 660;
-    rich(["SS", "_mezi", " = ‖b‖² = " + f2(SSB)], X, 200, 20, PAL.blue, "left", Pq(0.6, 0.68));
-    rich(["SS", "_uvnitř", " = ‖w‖² = " + f2(SSW)], X, 236, 20, PAL.fg, "left", Pq(0.66, 0.74));
-    rich(["SS", "_celk", " = ‖d‖² = " + f2(SST)], X, 272, 20, PAL.mute, "left", Pq(0.72, 0.8));
+    rich(["SS", "_mezi", "~ = ‖", "*b", "~‖² = " + f2(SSB)], X, 200, 20, PAL.blue, "left", Pq(0.6, 0.68));
+    rich(["SS", "_uvnitř", "~ = ‖", "*w", "~‖² = " + f2(SSW)], X, 236, 20, PAL.fg, "left", Pq(0.66, 0.74));
+    rich(["SS", "_celk", "~ = ‖", "*d", "~‖² = " + f2(SST)], X, 272, 20, PAL.mute, "left", Pq(0.72, 0.8));
     rich([f2(SST) + " = " + f2(SSB) + " + " + f2(SSW)], X, 320, 22, PAL.fg, "left", Pq(0.78, 0.86));
     text("÷ N = 18", X, 356, 17, PAL.mute, "left", "normal", Pq(0.86, 0.92));
     rich(["σ²", "_celk", " = σ²", "_mezi", " + σ²", "_uvnitř"], X, 392, 19, PAL.blue, "left", Pq(0.88, 0.95));
@@ -310,11 +310,11 @@ export function anovaVectorsDraw(K, scene, t, P0) {
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = mix(PAL.axis, tg, c); ctx.fillRect(xs(i), ty, tw, tw); ctx.restore();
     }
     const ca = Pq(0.42, 0.56), by = ty + tw + 12;
-    rich(["x̄·1"], xs(0) + tw / 2, ty - 10, 15, PAL.mute, "center", ca);
+    rich(vm("x̄·{1}"), xs(0) + tw / 2, ty - 10, 15, PAL.mute, "center", ca);
     line(xs(1), by, xs(2) + tw, by, PAL.blue, 2, null, ca);
     line(xs(3), by, xs(17) + tw, by, PAL.fg, 2, null, ca);
-    rich(["b   ", "~mezi, k − 1 = 2"], (xs(1) + xs(2) + tw) / 2, by + 26, 15, PAL.blue, "center", ca);
-    rich(["w   ", "~uvnitř, N − k = 15"], (xs(3) + xs(17) + tw) / 2, by + 26, 15, PAL.fg, "center", ca);
+    rich(["*b", "~   mezi, k − 1 = 2"], (xs(1) + xs(2) + tw) / 2, by + 26, 15, PAL.blue, "center", ca);
+    rich(["*w", "~   uvnitř, N − k = 15"], (xs(3) + xs(17) + tw) / 2, by + 26, 15, PAL.fg, "center", ca);
     rich(["MS", "_mezi", " = SS", "_mezi", " / 2 = " + f2(MSB)], CX, 306, 21, PAL.blue, "center", Pq(0.6, 0.72));
     rich(["MS", "_uvnitř", " = SS", "_uvnitř", " / 15 = " + f2(MSW)], CX, 344, 21, PAL.fg, "center", Pq(0.68, 0.8));
     rich(["F = MS", "_mezi", " / MS", "_uvnitř", " = " + f2(Fst)], CX, 398, 25, PAL.blue, "center", Pq(0.8, 0.92));
@@ -329,11 +329,11 @@ export function anovaVectorsDraw(K, scene, t, P0) {
     text("číselná animace", XL, 152, 15, PAL.mute, "left", "600", Pq(0.05, 0.15));
     text("geometrie", XR, 152, 15, PAL.blue, "left", "600", Pq(0.05, 0.15));
     const rows = [
-      [["x − x̄", "~   odchylky"], ["~složky vektoru ", "d"]],
-      [["Σ (x − x̄) = 0"], ["d ⊥ 1", "~   (kolmé na 1)"]],
-      [["SS = Σ (x − x̄)²"], ["SS = ‖d‖²", "~   (délka na druhou)"]],
-      [["Σ (x − x̄", "_k", ") = 0", "~  v každé skupině"], ["w ⊥ V", "~   (kolmé na podprostor)"]],
-      [["křížový člen = " + f2z(cross)], ["b·w = 0", "~   (pravý úhel)"]]];
+      [["x − x̄", "~   odchylky"], ["~složky vektoru ", "*d"]],
+      [["Σ (x − x̄) = 0"], vm("{d} ⊥ {1}").concat(["~   (kolmé na ", "*1", "~)"])],
+      [["SS = Σ (x − x̄)²"], vm("SS = ‖{d}‖²").concat(["~   (délka na druhou)"])],
+      [["Σ (x − x̄", "_k", ") = 0", "~  v každé skupině"], vm("{w} ⊥ V").concat(["~   (kolmé na podprostor)"])],
+      [["křížový člen = " + f2z(cross)], vm("{b}·{w} = 0").concat(["~   (pravý úhel)"])]];
     rows.forEach((r, i) => {
       const y = 196 + i * 46, a = Pq(0.1 + i * 0.11, 0.2 + i * 0.11);
       line(XL, y - 26, 930, y - 26, PAL.grid, 1, null, a);
@@ -341,7 +341,7 @@ export function anovaVectorsDraw(K, scene, t, P0) {
       rich(r[1], XR, y, 16, PAL.blue, "left", a);
       text("↔", XA - 5, y, 17, PAL.axis, "center", "normal", a);
     });
-    rich(["‖b + w‖² = ‖b‖² + 2 b·w + ‖w‖² = ‖b‖² + ‖w‖²"], 670, 452, 19, PAL.blue, "center", Pq(0.72, 0.86));
+    rich(vm("‖{b} + {w}‖² = ‖{b}‖² + 2 {b}·{w} + ‖{w}‖² = ‖{b}‖² + ‖{w}‖²"), 670, 452, 19, PAL.blue, "center", Pq(0.72, 0.86));
     text("Kolmé vektory mají nulový skalární součin, křížový člen zmizí.", 670, 486, 15, PAL.mute, "center", "normal", Pq(0.86, 0.97));
   }
 }

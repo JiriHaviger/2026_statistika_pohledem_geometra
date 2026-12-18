@@ -147,7 +147,7 @@ z13 = {
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
   return html`${plot}<div style="font-size:14px;min-height:7.6em">
-    Σ = ${mat([[a, k], [k, b]], 2)}<br>
+    <b>Σ</b> = ${mat([[a, k], [k, b]], 2)}<br>
     Vlastní čísla (rozptyly ve směru hlavních os): <b>${cz13(l1)}</b> a <b>${cz13(l2)}</b>, jejich součet ${cz13(tr)} = σ<sub>X</sub>² + σ<sub>Y</sub>².<br>
     Do vzdálenosti 2 leží ${cz13(100 * inside, 1)} % simulovaných bodů (teoreticky 86,5 %).</div>`;
 }
@@ -165,7 +165,7 @@ Podívejme se na některé vlastnosti tohoto rozdělení, které z něj dělají
 Pro společně normální veličiny $(X,Y)$ platí:
 
 1. Každá z veličin sama je normální (okrajová rozdělení jsou normální).
-2. Každá lineární kombinace $aX+bY$ je normální, s průměrem a rozptylem podle pravidel pro lineární kombinace. Pro vektor to je $A\mathbf X\sim N(A\boldsymbol\mu,\,A\boldsymbol\Sigma A^\top)$.
+2. Každá lineární kombinace $aX+bY$ je normální, s průměrem a rozptylem podle pravidel pro lineární kombinace. Pro vektor to je $\mathbf A\mathbf X\sim N(\mathbf A\boldsymbol\mu,\,\mathbf A\boldsymbol\Sigma\mathbf A^\top)$.
 3. Podmíněné rozdělení $Y$ za podmínky $X=x$ je normální s průměrem $\mu_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-\mu_X)$ a rozptylem $\sigma_Y^2(1-\rho^2)$, tedy regresní funkce je přímka.
 4. **Nekorelované jsou nezávislé** ($\rho=0\Rightarrow$ elipsy rovnoběžné s osami, hustota se rozpadne na součin).
 :::

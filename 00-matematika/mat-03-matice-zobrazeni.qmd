@@ -22,7 +22,7 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Čtverce na gumě
 
-Matice $A$ o dvou řádcích a dvou sloupcích přemění vektor $\begin{pmatrix}x\\y\end{pmatrix}$ na vektor $\begin{pmatrix}ax+by\\cx+dy\end{pmatrix}$. Sloupce matice jsou obrazy dvou základních vektorů: první sloupec je to, kam se zobrazí vektor $(1,0)$, druhý sloupec obraz vektoru $(0,1)$. Všechny ostatní body následují: obraz libovolného vektoru je lineární kombinace obrazů základních vektorů. Tak se **násobí matice s vektorem**:
+Matice $\mathbf A$ o dvou řádcích a dvou sloupcích přemění vektor $\begin{pmatrix}x\\y\end{pmatrix}$ na vektor $\begin{pmatrix}ax+by\\cx+dy\end{pmatrix}$. Sloupce matice jsou obrazy dvou základních vektorů: první sloupec je to, kam se zobrazí vektor $(1,0)$, druhý sloupec obraz vektoru $(0,1)$. Všechny ostatní body následují: obraz libovolného vektoru je lineární kombinace obrazů základních vektorů. Tak se **násobí matice s vektorem**:
 
 $$\begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=x\begin{pmatrix}a\\c\end{pmatrix}+y\begin{pmatrix}b\\d\end{pmatrix}.$$
 
@@ -78,7 +78,7 @@ viewof d_m03 = Inputs.range([-2, 2], {step: 0.1, value: 1, label: "d"})
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:17em">${plot}
     ${cisla([
-      {n: "matice A", v: mat([[a, b], [c, d]], 1), s: 18},
+      {n: "matice {A}", v: mat([[a, b], [c, d]], 1), s: 18},
       {n: "kam se zobrazí (1; 0)  (první sloupec)", v: vec([a, c], 1), s: 17, c: C.primary},
       {n: "kam se zobrazí (0; 1)  (druhý sloupec)", v: vec([b, d], 1), s: 17},
       {n: "det A = plocha obrazu čtverce", v: cz(det, 2), c: C.accent, s: 28},
