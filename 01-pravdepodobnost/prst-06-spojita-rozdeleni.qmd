@@ -207,7 +207,7 @@ Plocha nad jediným bodem je nulová, takže $P(X=a)=0$ a nezáleží na tom, je
 
 ::: {.callout-warning}
 ## Pozor: hustota není pravděpodobnost
-Hustota $f(x)$ **není pravděpodobnost**: může být větší než $1$ (u veličiny s malým rozptylem je křivka úzká a vysoká). Pravděpodobností jsou až plochy pod ní. Vyzkoušejte to v ukázce níže na rozdělení *dokončení úkolu 0 až 0,5 h*: hustota je tam $2$ a přesto je plocha pod křivkou pořád jen $1$.
+Hustota $f(x)$ **není pravděpodobnost**: může být větší než $1$ (u veličiny s malým rozptylem je křivka úzká a vysoká). Pravděpodobností jsou až plochy pod ní. Vyzkoušejte to v ukázce níže na rozdělení *dokončení úkolu 0 až 0,5 h*: hustota je tam $2$ a přesto je plocha pod křivkou stále jen $1$.
 :::
 
 ::: {.callout-note}

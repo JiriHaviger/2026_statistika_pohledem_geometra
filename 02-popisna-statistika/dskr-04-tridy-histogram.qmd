@@ -62,15 +62,15 @@ viewof slouc_d04 = Inputs.toggle({label: "sloučit třídy 45–90", value: fals
 
 ## Kolik tříd
 
-Málo tříd tvar zakryje, mnoho tříd ho rozdrobí. Nejznámější výchozí odhad navrhl v roce 1926 americký statistik [Herbert Sturges]{.smallcaps}: počet tříd roste jen s dvojkovým logaritmem počtu pozorování. Pro padesát studentů vyjde $6{,}6$, tedy šest nebo sedm tříd podle zaokrouhlení.
+Málo tříd tvar zakryje, mnoho tříd ho rozdrobí. Nejznámější výchozí odhad navrhl v roce 1926 americký statistik [Herbert Sturges (1882–1958)]{.smallcaps}: počet tříd roste jen s dvojkovým logaritmem počtu pozorování. Pro padesát studentů vyjde $6{,}6$, tedy šest nebo sedm tříd podle zaokrouhlení.
 
 ::: {.column-margin .osobnost}
 ![](../assets/portrety/sturges-histogram.jpg){.light-content}
 
 ![](../assets/portrety/sturges-histogram-dark.jpg){.dark-content}
 
-**Herbert Sturges**
-*americký statistik*
+**Herbert Arthur Sturges**
+*1882 – 1958, USA*
 
 Americký statistik. Své pravidlo pro počet tříd histogramu publikoval v roce 1926 v článku *The Choice of a Class Interval*.
 <small>Portrét není dostupný pod volnou licencí</small>

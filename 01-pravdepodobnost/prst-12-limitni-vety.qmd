@@ -145,7 +145,7 @@ viewof ng12 = Inputs.range([1, 500], {step: 1, value: 2, label: "n (počet souř
 
 ::: {.callout-warning}
 ## Pozor: zákon neříká, že se odchylky „vyrovnají“
-Po deseti líci za sebou není rub „na řadě“: hody jsou nezávislé a pravděpodobnost líce je pořád $\frac12$. Relativní četnost se blíží $\frac12$ proto, že dosavadní odchylka se **rozředí** mnoha dalšími hody, ne proto, že by se vyrovnala. Součet odchylek od očekávání dokonce s $n$ roste (jako $\sigma\sqrt n$), jen roste pomaleji než $n$.
+Po deseti líci za sebou není rub „na řadě“: hody jsou nezávislé a pravděpodobnost líce je stále $\frac12$. Relativní četnost se blíží $\frac12$ proto, že dosavadní odchylka se **rozředí** mnoha dalšími hody, ne proto, že by se vyrovnala. Součet odchylek od očekávání dokonce s $n$ roste (jako $\sigma\sqrt n$), jen roste pomaleji než $n$.
 :::
 
 ## Čebyševova nerovnost
@@ -168,7 +168,7 @@ Ruský matematik. Nerovnost publikoval v roce 1867 (podobný výsledek měl už 
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrá křivka je skutečná pravděpodobnost $P(|X-\mu|\ge k\sigma)$ pro vybrané rozdělení, oranžová křivka je Čebyševova mez $1/k^2$. Mez leží vždy nad skutečností, ale často hodně vysoko: je hrubá, protože musí platit pro všechna rozdělení. Posuvníkem $k$ si porovnáte obě čísla. Zkuste rozdělení postupně a všimněte si, že u normálního je rozdíl největší.
+Modrá křivka je skutečná pravděpodobnost $P(|X-\mu|\ge k\sigma)$ pro vybrané rozdělení, oranžová křivka je Čebyševova mez $1/k^2$. Mez leží vždy nad skutečností, ale často velmi vysoko: je hrubá, protože musí platit pro všechna rozdělení. Posuvníkem $k$ si porovnáte obě čísla. Zkuste rozdělení postupně a všimněte si, že u normálního je rozdíl největší.
 :::
 
 ```{ojs}
@@ -270,7 +270,7 @@ viewof nc8 = Inputs.range([1, 100], {step: 1, value: 1, label: "n (velikost prů
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníku
   return html`${plot}<div style="font-size:14px;min-height:3.4em">n = ${nc8}: největší rozdíl distribučních funkcí
-    D = <b>${cz8(D, 3)}</b>. Sloupce vyšší než osa se oříznou (u mince s malým n jsou jen dva hodně vysoké sloupce).</div>`;
+    D = <b>${cz8(D, 3)}</b>. Sloupce vyšší než osa se oříznou (u mince s malým n jsou jen dva velmi vysoké sloupce).</div>`;
 }
 ```
 
@@ -366,7 +366,7 @@ Normální křivka je symetrická, ale binomické rozdělení s $\pi\neq\frac12$
 
 ## Poissonova limita: vzácné události
 
-Druhý způsob, jak zjednodušit binomické rozdělení, se hodí pro opačný případ: pokusů je hodně, ale úspěch je vzácný. Pro $X\sim\mathrm{Bin}(n,\pi)$ s $n\to\infty$ a $\pi=\lambda/n$ se rozdělení blíží Poissonovu rozdělení s parametrem $\lambda=n\pi$:
+Druhý způsob, jak zjednodušit binomické rozdělení, se hodí pro opačný případ: pokusů je mnoho, ale úspěch je vzácný. Pro $X\sim\mathrm{Bin}(n,\pi)$ s $n\to\infty$ a $\pi=\lambda/n$ se rozdělení blíží Poissonovu rozdělení s parametrem $\lambda=n\pi$:
 
 $$P(X=k)\;\longrightarrow\;\frac{\lambda^k}{k!}\,e^{-\lambda}.$$
 

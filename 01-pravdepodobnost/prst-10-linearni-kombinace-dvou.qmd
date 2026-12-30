@@ -2,7 +2,7 @@
 title: "Lineární kombinace dvou proměnných: součty, rozdíly a váhy"
 ---
 
-Doba cesty do práce je doba jízdy tramvají **plus** doba jízdy metrem. Cena objednávky je $40\cdot X$ korun za $X$ kusů **plus** poštovné. Výsledek dvou měření téže veličiny je jejich **vážený průměr**. Pořád stejná otázka: když známe jednotlivé veličiny, co víme o jejich součtu, o násobku a o váženém průměru? Obecně se ptáme na [lineární kombinaci]{.highlight-term} dvou veličin
+Doba cesty do práce je doba jízdy tramvají **plus** doba jízdy metrem. Cena objednávky je $40\cdot X$ korun za $X$ kusů **plus** poštovné. Výsledek dvou měření téže veličiny je jejich **vážený průměr**. Stále táž otázka: když známe jednotlivé veličiny, co víme o jejich součtu, o násobku a o váženém průměru? Obecně se ptáme na [lineární kombinaci]{.highlight-term} dvou veličin
 
 $$Z = aX + bY,$$
 
@@ -36,7 +36,7 @@ $\mu$ a $\sigma$ jsou pevná čísla rozdělení. Průměr a směrodatná odchyl
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: proč se odchylky umocňují na druhou
-Odchylky od průměru se vzájemně ruší (jejich součet je nula), takže je nelze prostě sečíst. Zrušení by ale odstranila i absolutní hodnota. Druhá mocnina má tři skutečné důvody:
+Odchylky od průměru se vzájemně ruší (jejich součet je nula), takže je nelze jen tak sečíst. Zrušení by ale odstranila i absolutní hodnota. Druhá mocnina má tři skutečné důvody:
 
 1. **Rozptyly se sčítají.** Pro nekorelované veličiny platí $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$ (Bienayméova identita), střední absolutní odchylka nic takového nesplňuje. [Ronald Fisher (1890–1962)]{.smallcaps} právě tímto zdůvodnil zavedení pojmu *rozptyl* (variance) v práci z roku 1918: dvě nezávislé příčiny variability se směrodatnými odchylkami $\sigma_1$ a $\sigma_2$ dávají dohromady odchylku $\sqrt{\sigma_1^2+\sigma_2^2}$, a proto je žádoucí používat jako míru variability druhou mocninu směrodatné odchylky. Odchylky se tedy skládají jako odvěsny pravoúhlého trojúhelníku (Pythagorova věta).
 2. **Nejmenší čtverce.** Součet druhých mocnin odchylek je nejmenší právě v průměru, součet absolutních hodnot v mediánu. [Adrien-Marie Legendre (1752–1833)]{.smallcaps} publikoval metodu nejmenších čtverců v roce 1805 a [Carl Friedrich Gauss (1777–1855)]{.smallcaps} ji v roce 1809 spojil s pravděpodobností a s normálním rozdělením, jehož hustota obsahuje druhou mocninu, $e^{-(x-\mu)^2/(2\sigma^2)}$.

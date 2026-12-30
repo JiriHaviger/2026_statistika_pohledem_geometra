@@ -20,9 +20,9 @@ width = columnWidth(Generators)
 cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 ```
 
-## Co je v této knize vektor
+## Co všechno lze popsat vektorem
 
-Vektor se ve fyzice zobrazuje jako šipka, která ukazuje směr působení síly nebo směr pohybu. V geometrii chápeme vektor jako směr a délku posunutí. V této knize bude pojímán výrazně obecněji: vektor je uspořádaný seznam čísel, například osmnáct naměřených hodnot, a stejně se s ním budou provádět všechny základní operace. Zobrazení šipkou však bude pro svou názornost využíváno ve vizualizacích. Od dalších kapitol se proto používá výhradně slovo **vektor**, a šipka je jeho obrázek.
+Vektor se ve fyzice zobrazuje jako šipka, která ukazuje směr působení síly nebo směr pohybu. V geometrii chápeme vektor jako směr a délku posunutí. Statistika ho pojímá výrazně obecněji: vektor je uspořádaný seznam čísel, například osmnáct naměřených hodnot, a stejně se s ním provádějí všechny základní operace. Zobrazení šipkou se pro svou názornost využívá ve vizualizacích. Od dalších kapitol se proto používá výhradně slovo **vektor**, a šipka je jeho obrázek.
 
 ## Jedna data, dva pohledy
 
@@ -138,7 +138,7 @@ kviz([
 
 ::: {.callout-important}
 ## Klíčové poznatky
-- Vektor je v této knize uspořádaný seznam čísel; šipka je jeho obrázek
+- Vektor je uspořádaný seznam čísel; šipka je jeho obrázek
 - $n$ pozorování je jeden vektor v $n$ rozměrech; délka, úhel a kolmost fungují jako v rovině
 - Datová matice se čte dvěma způsoby: řádky jsou body v prostoru proměnných (bodový graf), sloupce jsou vektory v prostoru pozorování (délky, úhly, průměty)
 - Obrázky ve dvou a třech rozměrech zachycují totéž, co se děje v mnoha rozměrech

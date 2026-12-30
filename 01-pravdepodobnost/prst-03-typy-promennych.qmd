@@ -1,5 +1,5 @@
 ---
-title: "Co vlastně měříme: od kategorií k číslům"
+title: "Co měříme: od kategorií k číslům"
 ---
 
 ```{ojs}

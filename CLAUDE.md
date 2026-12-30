@@ -93,6 +93,8 @@ Starý název „Havi Notes“ se už nepoužívá.
 - Nové texty ukládat do `_drafts/`, do knihy je přesouvá autor.
 - Nespouštět `quarto publish` ani nic, co přepisuje existující soubory, bez výslovného pokynu.
 - Necommitovat bez pokynu. Před větší změnou doporučit commit nebo větev.
+- **Při každém commitu aktualizovat `TO_DO.md`:** v záhlaví „Stav k …“ nastavit dnešní datum a datum posledního commitu, odškrtnout hotové položky
+  a doplnit nové. Dělá se ve stejném commitu.
 - Po změně SCSS, `_quarto.yml` nebo OJS ověřit `quarto render` (bez nových chyb a varování).
 - Nové soubory pojmenovávat ASCII `kebab-case` bez diakritiky a mezer (starší soubory zatím mají smíšené názvy).
 - `00-matematika/` – část „Geometrické základy“, matematický blok (část na začátku knihy, `mat-00-…` až `mat-12-…`): vektory, matice, délka a úhel, kolmost a průměty,

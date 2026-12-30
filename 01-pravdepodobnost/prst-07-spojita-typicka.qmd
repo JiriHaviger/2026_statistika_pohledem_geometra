@@ -244,7 +244,7 @@ viewof k5 = Inputs.range([0.25, 4], {step: 0.05, value: 1, label: "k (počet σ 
     <div style="font-size:13px;color:${C.context};margin-top:4px;min-height:2.8em">Pravidlo 68–95–99,7: ±1σ ${cz5(erf5(1 / Math.SQRT2), 4)} · ±2σ ${cz5(erf5(2 / Math.SQRT2), 4)} · ±3σ ${cz5(erf5(3 / Math.SQRT2), 4)}</div>
     <div style="font-size:14px;margin-top:8px;padding:6px 10px;box-sizing:border-box;min-height:5.5em;border-left:5px solid ${peak > 1 ? C.primary : "transparent"};background:${peak > 1 ? C.contextLight + "59" : "transparent"}">
       ${peak > 1 ? html`<b>Pozor:</b> pro σ = ${cz5(sd5, 1)} je vrchol hustoty ${cz5(peak, 2)}, tedy <b>větší než 1</b>. Hustota není pravděpodobnost,
-      plocha pod celou křivkou je pořád 1 (křivka je jen užší a vyšší).` : html`<span style="color:${C.context}">Vrchol hustoty je ${cz5(peak, 2)}, tedy menší než 1.</span>`}</div>`;
+      plocha pod celou křivkou je stále 1 (křivka je jen užší a vyšší).` : html`<span style="color:${C.context}">Vrchol hustoty je ${cz5(peak, 2)}, tedy menší než 1.</span>`}</div>`;
 }
 ```
 

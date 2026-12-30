@@ -3,7 +3,7 @@ title: "Dvě proměnné: párově i nepárově"
 description: "Rozdíl dvou měření jako vektor a vzdálenost mezi dvěma celými rozděleními."
 ---
 
-Osm studentů psalo stejný test na začátku a na konci semestru. Jak popsat, co se změnilo? A jak popsat rozdíl mezi dvěma seminárními skupinami, v nichž sedí jiní lidé? Obě otázky se ptají na rozdíl dvou proměnných, ale geometricky jsou různé: u prvé jsou data vektory ve společném prostoru, u druhé ne.
+Osm studentů psalo stejný test na začátku a na konci semestru. Jak popsat, co se změnilo? A jak popsat rozdíl mezi dvěma seminárními skupinami, v nichž jsou jiní lidé? Obě otázky se ptají na rozdíl dvou proměnných, ale geometricky jsou různé: u prvé jsou data vektory ve společném prostoru, u druhé ne.
 
 ```{ojs}
 import {C, plotStyle} from "../assets/jhrules.js"
@@ -122,7 +122,7 @@ Totéž se děje u větších souborů. Obě seminární skupiny z předchozího
 }
 ```
 
-Leží-li jedny schody všude pod druhými, má jejich skupina u každé hranice méně slabých výsledků a je celkově lepší. Zde se schody **kříží**: v dolní části má skupina B slabých výsledků víc, v horní má víc výborných. Žádná není prostě lepší a jediné číslo to neřekne.
+Leží-li jedny schody všude pod druhými, má jejich skupina u každé hranice méně slabých výsledků a je celkově lepší. Zde se schody **kříží**: v dolní části má skupina B slabých výsledků víc, v horní má víc výborných. Žádná není jednoznačně lepší a jediné číslo to neřekne.
 
 ::: {.callout-note}
 ## Jak číst ukázku

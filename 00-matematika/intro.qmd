@@ -1,6 +1,6 @@
 ---
 title: "Geometrické základy"
-description: "Vektory, úhly, průměty, matice a vzdálenosti: jazyk, kterým se v knize popisuje statistika."
+description: "Vektory, úhly, průměty, matice a vzdálenosti: jazyk, kterým se popisuje statistika."
 ---
 
 ## Kapitoly

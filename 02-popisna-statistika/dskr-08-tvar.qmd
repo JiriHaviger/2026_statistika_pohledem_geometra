@@ -180,11 +180,11 @@ viewof fi_d08 = Inputs.range([0, 360], {step: 1, value: 136, label: "úhel (°)"
 }
 ```
 
-U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř hodnot má vektor $\mathbf z$ dost volnosti na to, aby se spolu se šikmostí měnila i špičatost. Všechny tvary čtyř hodnot ukazuje [sféra z-skórů](dskr-09-tvar-sfera.qmd).
+U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř hodnot má vektor $\mathbf z$ dostatek volnosti na to, aby se spolu se šikmostí měnila i špičatost. Všechny tvary čtyř hodnot ukazuje [sféra z-skórů](dskr-09-tvar-sfera.qmd).
 
 ## Šikmost a špičatost v jedné Pythagorově větě
 
-Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a zbytek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Z-skóry mají totiž průměr nula a směrodatnou odchylku jedna (to je celý smysl [standardizace](dskr-07-prepocty.qmd)), a rozptyl je průměr druhých mocnin odchylek od průměru. Když je průměr nula, je to prostě průměr druhých mocnin z-skórů, tedy jedna. Totéž říká délka: $\|\mathbf z\|^2=n$. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
+Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a zbytek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Z-skóry mají totiž průměr nula a směrodatnou odchylku jedna (to je celý smysl [standardizace](dskr-07-prepocty.qmd)), a rozptyl je průměr druhých mocnin odchylek od průměru. Když je průměr nula, je to průměr druhých mocnin z-skórů, tedy jedna. Totéž říká délka: $\|\mathbf z\|^2=n$. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
 
 $$\mathbf z^2=\mathbf 1+g_1\,\mathbf z+\mathbf r,\qquad b_2=1+g_1^2+\frac{\|\mathbf r\|^2}{n}$$
 
