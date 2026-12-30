@@ -109,7 +109,7 @@ Hovory přicházejí nezávisle, v průměru jednou za $5$ minut, tedy $\lambda=
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modrá plocha je $F(t)$, zbytek je pravděpodobnost čekání delšího než $t$. Čárkovaná svislá čára je medián, tečkovaná průměr: zkuste průměr prodloužit a sledujte, že medián je vždy menší. V bodě $0$ hustota skočí z $0$ na $\lambda$ (plné kolečko značí hodnotu, která tam platí, prázdné limitu zleva).
+Modrá plocha je $F(t)$, zbývající plocha je pravděpodobnost čekání delšího než $t$. Čárkovaná svislá čára je medián, tečkovaná průměr: zkuste průměr prodloužit a sledujte, že medián je vždy menší. V bodě $0$ hustota skočí z $0$ na $\lambda$ (plné kolečko značí hodnotu, která tam platí, prázdné limitu zleva).
 :::
 
 ```{ojs}
@@ -146,7 +146,7 @@ viewof t5e = Inputs.range([0, 25], {step: 0.25, value: 5, label: "čas t (min)"}
   });
   // výška popisu je pevná, ať stránka neskáče při tažení posuvníků
   return html`${plot}<div style="font-size:14px;min-height:4.4em">Modrá plocha je P(X ≤ t) = F(t) = 1 − e<sup>−t/průměr</sup> = <b>${cz5(cdf(t5e))}</b>,
-    zbytek P(X &gt; t) = <b>${cz5(1 - cdf(t5e))}</b>. Medián je průměr · ln 2 = ${cz5(med, 2)} min, tedy menší než průměr ${cz5(mean5e, 1)} min.</div>`;
+    zbývá P(X &gt; t) = <b>${cz5(1 - cdf(t5e))}</b>. Medián je průměr · ln 2 = ${cz5(med, 2)} min, tedy menší než průměr ${cz5(mean5e, 1)} min.</div>`;
 }
 ```
 

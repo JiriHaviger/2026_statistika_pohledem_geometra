@@ -91,7 +91,7 @@ import {corrScenes, corrDraw} from "../assets/scene-geom.js"
 scenePlayer({scenes: corrScenes, draw: corrDraw, invalidation})
 ```
 
-Vektor $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a zbytek kolmý na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je druhá mocnina kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
+Vektor $Y$ se tedy rozpadne na dvě kolmé složky: průmět do směru $X$ (předpověď, kterou z $X$ vyčteme) a chybu kolmou na $X$ (to, co z $X$ nevyčteme). Protože složky jsou kolmé, platí Pythagorova věta: rozptyl $Y$ je součtem rozptylu předpovědi a rozptylu chyby. Podíl, který zabere předpověď, je druhá mocnina kosinu úhlu, tedy $R^2=\rho^2$. Rozdělení rozptylu na vysvětlenou a nevysvětlenou část je tak jen rozklad vektoru na dvě kolmé složky.
 
 Že je nejlepší předpověď právě kolmý průmět, plyne z toho, že nejkratší cesta z bodu k přímce je kolmá. Metoda nejmenších čtverců, kterou v roce 1805 poprvé publikoval [Adrien-Marie Legendre (1752–1833)]{.smallcaps}, hledá právě takovou přímku, aby **délka chyby byla co nejmenší**.
 
@@ -210,12 +210,12 @@ viewof model10 = Inputs.radio(["průměr (konstanta)", "přímka", "průměr ka�
 
 ::: {.callout-note .priklad}
 ## Příklad: spánek a výkon
-Druhá mocnina délky všech odchylek od průměru je $58$. Konstanta nevysvětluje nic ($0\,\%$), přímka jen $4$ z $58$ ($7\,\%$), průměry skupin $50$ z $58$ ($86\,\%$). Zbytek, $8$, je rozdíl mezi studenty se stejným spánkem. Přímka selhala proto, že skutečná závislost není lineární: výkon nejdřív roste a pak klesá. Geometricky: vektor $Y$ je skoro kolmý na všechny přímky, ale leží blízko většího podprostoru funkcí spánku.
+Druhá mocnina délky všech odchylek od průměru je $58$. Konstanta nevysvětluje nic ($0\,\%$), přímka jen $4$ z $58$ ($7\,\%$), průměry skupin $50$ z $58$ ($86\,\%$). Neobjasněných zůstává $8$, to je rozdíl mezi studenty se stejným spánkem. Přímka selhala proto, že skutečná závislost není lineární: výkon nejdřív roste a pak klesá. Geometricky: vektor $Y$ je skoro kolmý na všechny přímky, ale leží blízko většího podprostoru funkcí spánku.
 :::
 
 ## Rozměr podprostoru: stupně volnosti
 
-Rozklad vektoru na kolmé složky má praktický důsledek. Každému podprostoru patří **počet rozměrů**: konstanty jeden, přímky dva, funkce se čtyřmi hodnotami spánku čtyři. Zbytek, tedy $20$ minus počet rozměrů, je počet rozměrů pro chybu. Tomuto počtu se říká **stupně volnosti**. Právě proto se při odhadu rozptylu dělí počtem pozorování minus počet odhadnutých parametrů (průměr: $n-1$, přímka: $n-2$) a proto má podíl druhých mocnin dvou délek rozdělení $F$ (jak z geometrie vznikají rozdělení $\chi^2$, $t$ a $F$, ukazuje kapitola o odvozených rozděleních).
+Rozklad vektoru na kolmé složky má praktický důsledek. Každému podprostoru patří **počet rozměrů**: konstanty jeden, přímky dva, funkce se čtyřmi hodnotami spánku čtyři. Rozměrů pro chybu zbývá $20$ minus počet rozměrů podprostoru. Tomuto počtu se říká **stupně volnosti**. Právě proto se při odhadu rozptylu dělí počtem pozorování minus počet odhadnutých parametrů (průměr: $n-1$, přímka: $n-2$) a proto má podíl druhých mocnin dvou délek rozdělení $F$ (jak z geometrie vznikají rozdělení $\chi^2$, $t$ a $F$, ukazuje kapitola o odvozených rozděleních).
 
 ::: {.callout-warning}
 ## Pozor: kolmé neznamená nezávislé

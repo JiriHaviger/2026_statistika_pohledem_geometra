@@ -59,11 +59,11 @@ Každý řádek v obrázku je jeden student. Šedý bod je výsledek na začátk
 }
 ```
 
-Rozdíl $\mathbf d=\mathbf y_2-\mathbf y_1$ je jediný vektor o osmi složkách, a s ním už umíme pracovat: jeho průměr $\bar d$ je [kolmý průmět](../00-matematika/mat-06-prumet-do-podprostoru.qmd) na směr jedniček a zbytek $\mathbf e=\mathbf d-\bar d\,\mathbf 1$ jsou odchylky změn od průměrné změny. Průměrná změna říká, o kolik se studenti zlepšili, délka $\|\mathbf e\|$ říká, jak moc se změny liší student od studenta. Osm rozměrů nakreslit nelze, proto si celou věc prohlédneme na prvních dvou studentech.
+Rozdíl $\mathbf d=\mathbf y_2-\mathbf y_1$ je jediný vektor o osmi složkách, a s ním už umíme pracovat: jeho průměr $\bar d$ je [kolmý průmět](../00-matematika/mat-06-prumet-do-podprostoru.qmd) na směr jedniček a vektor odchylek $\mathbf e=\mathbf d-\bar d\,\mathbf 1$ obsahuje odchylky změn od průměrné změny. Průměrná změna říká, o kolik se studenti zlepšili, délka $\|\mathbf e\|$ říká, jak moc se změny liší student od studenta. Osm rozměrů nakreslit nelze, proto si celou věc prohlédneme na prvních dvou studentech.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Jsme v prostoru pozorování: osy jsou první a druhý student, vektory jsou jejich výsledky. Šedý vektor je začátek, tmavý konec, modrý rozdíl a oranžový zbytek po průmětu rozdílu na vektor jedniček. Vpravo jsou stejné vektory jako sloupce čísel. Poslední scéna ukazuje totéž pro všech osm studentů.
+Jsme v prostoru pozorování: osy jsou první a druhý student, vektory jsou jejich výsledky. Šedý vektor je začátek, tmavý konec, modrý rozdíl a oranžový vektor odchylek po průmětu rozdílu na vektor jedniček. Vpravo jsou stejné vektory jako sloupce čísel. Poslední scéna ukazuje totéž pro všech osm studentů.
 :::
 
 ```{ojs}
@@ -99,7 +99,7 @@ Seřadíme-li obě skupiny od nejnižšího výsledku k nejvyššímu, dostaneme
 
 ## Průměr a rozptyl nestačí
 
-Průměr a rozptyl popisují vektor dat jen částečně. Průměr je jeho kolmý průmět na vektor jedniček a rozptyl je délka zbytku, ale zbytek má ještě **směr** a ten není v žádném z těchto čísel. Nejmenší příklad jsou tři studenti: soubory $(2;\,4;\,9)$ a $(1;\,8;\,6)$ mají stejný průmět a stejnou délku odchylek, a přesto jsou jiné.
+Průměr a rozptyl popisují vektor dat jen částečně. Průměr je jeho kolmý průmět na vektor jedniček a rozptyl je délka vektoru odchylek, ale ten má ještě **směr** a ten není v žádném z těchto čísel. Nejmenší příklad jsou tři studenti: soubory $(2;\,4;\,9)$ a $(1;\,8;\,6)$ mají stejný průmět a stejnou délku odchylek, a přesto jsou jiné.
 
 ::: {.callout-note}
 ## Jak číst ukázku

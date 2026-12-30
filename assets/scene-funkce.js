@@ -11,7 +11,7 @@ export const funkceScenes = [
   {title: "Násobek číslem", cap: "Číslo natáhne všechny souřadnice vektoru, a stejně natáhne i funkci.", dur: 8},
   {title: "Báze: skládání z jednodušších dílů", cap: "Vektor se složí ze základních směrů, funkce z jednoduchých funkcí (například 1, x, x²).", dur: 11},
   {title: "Směs rozdělení je lineární kombinace", cap: "Pravděpodobnostní vektor i hustota se dají složit z jednodušších rozdělení s vahami, které dávají součet jedna.", dur: 10},
-  {title: "Kolmý průmět", cap: "Nejbližší bod přímky k vektoru a nejbližší přímka k funkci: zbytek je kolmý, platí Pythagorova věta.", dur: 12}
+  {title: "Kolmý průmět", cap: "Nejbližší bod přímky k vektoru a nejbližší přímka k funkci: vektor projekce je kolmý, platí Pythagorova věta.", dur: 12}
 ];
 
 // levý panel (vektory) a pravý panel (funkce)

@@ -184,15 +184,15 @@ U tří hodnot tak špičatost nic neříká, je vždy $1{,}5$. Teprve od čtyř
 
 ## Šikmost a špičatost v jedné Pythagorově větě
 
-Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a zbytek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Z-skóry mají totiž průměr nula a směrodatnou odchylku jedna (to je celý smysl [standardizace](dskr-07-prepocty.qmd)), a rozptyl je průměr druhých mocnin odchylek od průměru. Když je průměr nula, je to průměr druhých mocnin z-skórů, tedy jedna. Totéž říká délka: $\|\mathbf z\|^2=n$. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
+Vezměme vektor $\mathbf z^2$, jehož složky jsou druhé mocniny z-skórů. Dá se rozložit na tři navzájem kolmé části: násobek vektoru jedniček, násobek vektoru $\mathbf z$ a vektor odchylek $\mathbf r$. Oba násobky vyjdou překvapivě jednoduše. Před vektorem $\mathbf 1$ stojí jednička, protože průměr druhých mocnin z-skórů je vždy jedna. Z-skóry mají totiž průměr nula a směrodatnou odchylku jedna (to je celý smysl [standardizace](dskr-07-prepocty.qmd)), a rozptyl je průměr druhých mocnin odchylek od průměru. Když je průměr nula, je to průměr druhých mocnin z-skórů, tedy jedna. Totéž říká délka: $\|\mathbf z\|^2=n$. Před vektorem $\mathbf z$ stojí **šikmost**: je to souřadnice kolmého průmětu $\mathbf z^2$ do směru $\mathbf z$.
 
 $$\mathbf z^2=\mathbf 1+g_1\,\mathbf z+\mathbf r,\qquad b_2=1+g_1^2+\frac{\|\mathbf r\|^2}{n}$$
 
-Druhá rovnost je Pythagorova věta pro tři kolmé části, vydělená počtem hodnot, protože $\|\mathbf z^2\|^2/n$ je právě špičatost. Plyne z ní hranice, kterou žádná data nepřekročí: **špičatost je nejméně $g_1^2+1$**. Zbytek $\mathbf r$ je nulový jen tehdy, když data nabývají pouze dvou různých hodnot.
+Druhá rovnost je Pythagorova věta pro tři kolmé části, vydělená počtem hodnot, protože $\|\mathbf z^2\|^2/n$ je právě špičatost. Plyne z ní hranice, kterou žádná data nepřekročí: **špičatost je nejméně $g_1^2+1$**. Vektor odchylek $\mathbf r$ je nulový jen tehdy, když data nabývají pouze dvou různých hodnot.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Každý soubor je bod: vodorovně šikmost, svisle špičatost. Do šedé oblasti pod křivkou $g_1^2+1$ se žádný soubor nedostane. U zvoleného souboru jsou svisle nad sebou tři části špičatosti: šedá jednička, modrá $g_1^2$ a oranžový zbytek. Porovnejte soubory se dvěma hodnotami se souměrnými daty.
+Každý soubor je bod: vodorovně šikmost, svisle špičatost. Do šedé oblasti pod křivkou $g_1^2+1$ se žádný soubor nedostane. U zvoleného souboru jsou svisle nad sebou tři části špičatosti: šedá jednička, modrá $g_1^2$ a oranžová část vektoru odchylek. Porovnejte soubory se dvěma hodnotami se souměrnými daty.
 :::
 
 ```{ojs}

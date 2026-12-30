@@ -159,9 +159,9 @@ Zkusíme si do roviny zakreslit co nejvíc rozdělení a narazíme na hranici: p
 
 Teď vezmeme vektor $Z^2$. Druhá mocnina jeho délky je $\operatorname{E}Z^4$, tedy špičatost. Jeho průmět na osu konstanty je skalární součin s konstantou, $\operatorname{E}Z^2=1$, průmět na osu $Z$ je skalární součin se $Z$, $\operatorname{E}Z^3=\gamma_1$, tedy šikmost. Co zbude, je ke konstantě i k $Z$ kolmé. Pythagorova věta pro tři kolmé části pak říká:
 
-$$\beta_2 = 1 + \gamma_1^2 + \text{(délka zbytku)}^2 \;\geq\; 1+\gamma_1^2.$$
+$$\beta_2 = 1 + \gamma_1^2 + \text{(délka vektoru odchylek)}^2 \;\geq\; 1+\gamma_1^2.$$
 
-Rovnost nastane jen tehdy, když zbytek chybí a $Z^2$ leží v rovině konstanty a $Z$. Pak je $Z^2 = 1 + \gamma_1 Z$, což je kvadratická rovnice, a $Z$ může mít nejvýše dvě hodnoty. Na hranici proto leží právě **dvoubodová rozdělení**: vadný a nevadný kus, líc a rub, zápočet ano a ne. Například alternativní rozdělení s pravděpodobností úspěchu $\pi=0{,}2$ má šikmost $1{,}5$ a špičatost $3{,}25 = 1 + 1{,}5^2$. Každé rozdělení s hustotou leží ostře nad hranicí.
+Rovnost nastane jen tehdy, když je vektor odchylek nulový a $Z^2$ leží v rovině konstanty a $Z$. Pak je $Z^2 = 1 + \gamma_1 Z$, což je kvadratická rovnice, a $Z$ může mít nejvýše dvě hodnoty. Na hranici proto leží právě **dvoubodová rozdělení**: vadný a nevadný kus, líc a rub, zápočet ano a ne. Například alternativní rozdělení s pravděpodobností úspěchu $\pi=0{,}2$ má šikmost $1{,}5$ a špičatost $3{,}25 = 1 + 1{,}5^2$. Každé rozdělení s hustotou leží ostře nad hranicí.
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
@@ -195,7 +195,7 @@ Britský statistik, spoluzakladatel časopisu Biometrika. Zavedl soustavu rozdě
 | plná modrá čára | typ III | gama, exponenciální, chí-kvadrát |
 | úzký pás nad ní | typ VI | beta druhého druhu, $F$ rozdělení |
 | čárkovaná čára | typ V | inverzní gama |
-| zbytek nahoře | typ IV | bez běžného jména |
+| zbývající oblast nahoře | typ IV | bez běžného jména |
 | svislá osa nad bodem $(0,3)$ | typ VII | Studentovo $t$ |
 | šedé křivky | mimo systém | lognormální, Weibullovo |
 
@@ -307,7 +307,7 @@ Na mapě je šedá oblast dole nemožná, světle modrý pás je typ I (beta), p
     });
   }
 
-  // Pythagorova věta: Z² = 1·(konstanta) + γ₁·Z + zbytek, tři kolmé části (šikmý průmět prostoru)
+  // Pythagorova věta: Z² = 1·(konstanta) + γ₁·Z + vektor odchylek, tři kolmé části (šikmý průmět prostoru)
   function pyPlot(cur) {
     const g = cur.s, r = Math.sqrt(Math.max(0, cur.b - 1 - g * g));
     const e2 = [0.55, 0.4];                                   // obraz osy Z (do hloubky)
@@ -327,7 +327,7 @@ Na mapě je šedá oblast dole nemožná, světle modrý pás je typ I (beta), p
         Plot.arrow([seg([0, 0], P3)], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: C.accent, strokeWidth: 3}),
         Plot.text([{x: 0.5, y: -0.22}], {x: "x", y: "y", text: () => "1", fill: C.context, fontSize: 15}),
         Math.abs(g) > 0.03 ? Plot.text([{x: (P1[0] + P2[0]) / 2, y: (P1[1] + P2[1]) / 2}], {x: "x", y: "y", text: () => "γ₁", dx: 12, dy: 6, fill: C.primary, fontSize: 15}) : null,
-        r > 0.3 ? Plot.text([{x: P3[0], y: (P2[1] + P3[1]) / 2}], {x: "x", y: "y", text: () => "zbytek", dx: 8, textAnchor: "start", fill: C.primary, fontSize: 13}) : null,
+        r > 0.3 ? Plot.text([{x: P3[0], y: (P2[1] + P3[1]) / 2}], {x: "x", y: "y", text: () => "odchylky", dx: 8, textAnchor: "start", fill: C.primary, fontSize: 13}) : null,
         Plot.text([{x: P3[0] / 2, y: P3[1] / 2}], {x: "x", y: "y", text: () => "Z²", dx: -10, textAnchor: "end", fill: C.accent, fontSize: 17, fontWeight: "bold"})
       ].filter(Boolean)
     });
@@ -370,7 +370,7 @@ Na mapě je šedá oblast dole nemožná, světle modrý pás je typ I (beta), p
     mapBox.replaceChildren(mapPlot(cur));
     pyBox.replaceChildren(pyPlot(cur));
     const r2 = Math.max(0, cur.b - 1 - cur.s * cur.s);
-    pyText.innerHTML = `β₂ = 1 + γ₁² + zbytek²<br><b style="color:${C.accent}">${cz08(cur.b)}</b> = 1 + ${cz08(cur.s * cur.s)} + ${cz08(r2)}`;
+    pyText.innerHTML = `β₂ = 1 + γ₁² + (délka odchylek)²<br><b style="color:${C.accent}">${cz08(cur.b)}</b> = 1 + ${cz08(cur.s * cur.s)} + ${cz08(r2)}`;
     readout.innerHTML = `<b style="color:${C.accent}">šikmost γ₁ = ${cz08(cur.s)}, špičatost β₂ = ${cz08(cur.b)}</b><br>` +
       `<span style="font-size:15px">${zone08(cur.s, cur.b)}${state.n > 1 ? ` · součet ${state.n} nezávislých veličin (kroužek je jedna veličina)` : ""}` +
       `${outside() ? ` · modře skutečná hustota (${outside().name}), oranžově Pearsonův zástupce se stejnou šikmostí a špičatostí` : ""}</span>`;

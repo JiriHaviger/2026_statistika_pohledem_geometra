@@ -44,11 +44,11 @@ Funkce se tedy sčítají, násobí číslem a skládají z jednodušších funk
 
 ## Průmět funkce
 
-Poslední scéna animace ukázala, že se funkce promítá do podprostoru stejně jako vektor: nejbližší funkce podprostoru je kolmý průmět, zbytek je na podprostor kolmý a platí Pythagorova věta. Funkce $x^2$ se tam promítla do funkcí tvaru $c_1+c_2x$, tedy do dvourozměrného podprostoru s bází $1$ a $x$. U kolmých bázových funkcí je počítání nejjednodušší: každý koeficient se spočítá zvlášť jako skalární součin, vydělený druhou mocninou délky bázové funkce. Takové koeficienty tvoří Fourierovu řadu, kde bází jsou sinusovky.
+Poslední scéna animace ukázala, že se funkce promítá do podprostoru stejně jako vektor: nejbližší funkce podprostoru je kolmý průmět, vektor projekce je na podprostor kolmý a platí Pythagorova věta. Funkce $x^2$ se tam promítla do funkcí tvaru $c_1+c_2x$, tedy do dvourozměrného podprostoru s bází $1$ a $x$. U kolmých bázových funkcí je počítání nejjednodušší: každý koeficient se spočítá zvlášť jako skalární součin, vydělený druhou mocninou délky bázové funkce. Takové koeficienty tvoří Fourierovu řadu, kde bází jsou sinusovky.
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: průmět do sinusovek (Fourierova řada)
-Šedá křivka je funkce $f$, modrá křivka je její průmět do podprostoru prvních $m$ sinusovek $\sin x,\sin2x,\dots,\sin mx$ (každá kolmá na ostatní). Posuvníkem zvyšujete $m$: podprostor roste, průmět se přibližuje funkci a vzdálenost (délka zbytku, tedy $L^2$ vzdálenost) klesá. Přepínač vybírá funkci: pro obdélníkovou funkci se konverguje pomalu, pro hladkou parabolu rychle.
+Šedá křivka je funkce $f$, modrá křivka je její průmět do podprostoru prvních $m$ sinusovek $\sin x,\sin2x,\dots,\sin mx$ (každá kolmá na ostatní). Posuvníkem zvyšujete $m$: podprostor roste, průmět se přibližuje funkci a vzdálenost (délka vektoru projekce, tedy $L^2$ vzdálenost) klesá. Přepínač vybírá funkci: pro obdélníkovou funkci se konverguje pomalu, pro hladkou parabolu rychle.
 
 ```{ojs}
 //| classes: rez-slider-2 cols-2
@@ -81,7 +81,7 @@ viewof m_m11 = Inputs.range([1, 15], {step: 1, value: 3, label: "m (počet sinus
   return html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;min-height:19em">${plot}
     ${cisla([
       {n: "rozměr podprostoru (počet sinusovek)", v: String(m), s: 22},
-      {n: "délka zbytku (vzdálenost f od průmětu)", v: cz(err, 3) + " z " + cz(norm, 3), s: 20},
+      {n: "délka vektoru projekce (vzdálenost f od průmětu)", v: cz(err, 3) + " z " + cz(norm, 3), s: 20},
       {n: "zachycená „energie“ funkce", v: cz(100 * (1 - err * err / (norm * norm)), 1) + " %", c: C.accent, s: 28},
       {n: "koeficienty b₁ až b₅", v: coef.slice(0, 5).map((c) => cz(c, 2)).join("; ") + " …", s: 15}
     ], {vyska: "19em", sirka: "13em"})}</div>`;

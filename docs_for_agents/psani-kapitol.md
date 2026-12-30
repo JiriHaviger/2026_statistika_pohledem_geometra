@@ -109,6 +109,20 @@ Dvě až tři věty o tom, čím se proslavil.
 - Pro obecnou souvislost se používá **souvislost** (bez dalšího přívlastku). Míra souvislosti kategorií je $\chi^2$ a Cramérovo $V$, čísel korelace.
 - Test nezávislosti (kategorie, $\chi^2$) a test korelace ($\rho=0$) se v této části knihy nepočítají. Patří do inferenční statistiky.
 
+## Název vektoru $\mathbf e=\mathbf y-\hat{\mathbf y}$ (nikdy „zbytek“)
+
+Slovo **zbytek** se v knize nepoužívá vůbec (v matematice je to zbytek po dělení, a pro vektor $\mathbf e$ se hodí přesnější názvy). Slovo **chyba** (chyba měření, chyba předpovědi modelu oproti realitě) vadit nemá, není to odborný termín. Název podle části knihy:
+
+| Kde | Název | Poznámka |
+|:---|:---|:---|
+| Geometrické základy (`mat-NN`) | **vektor projekce** | spojnice bodu s jeho průmětem; při první zmínce v kapitole vysvětlit; ve větě o statistice se dodá „ve statistice reziduum“ |
+| Popisná statistika (`dskr-NN`) | **vektor odchylek** | odchylky od průměru nebo od průměru skupiny |
+| Regresní modely (`mod-NN`) | **reziduum**, vektor reziduí | součet druhých mocnin reziduí, rozptyl reziduí |
+
+- V pravděpodobnosti (`prst-NN`) se zatím píše **chyba předpovědi** a tam, kde jde o odchylky od průměru, **vektor odchylek**. Rozhodnuto nebylo, držet se toho, co kapitola už má.
+- Platí i pro popisky v animacích, tabulkách, kvízech a komentáře u kódu (název proměnné v kódu se nemění).
+- Ani v jiných významech (nevybrané vrstvy rozkladu, $1-F$, zbývající plocha) se „zbytek“ nepíše: „chyba zjednodušení“, „zbývající plocha“. Výjimkou by mohla být postupná modelace (nejdřív hlavní trend, potom reziduum, třeba regresní stromy), ale té se kniha zatím nevěnuje a je lepší se jí vyhnout.
+
 ## Prostor proměnných a prostor pozorování
 
 Prostor se jmenuje **podle os** (mezinárodní zvyklost). Zavedeno v `mat-00`, v celé knize používat jen tyto dva názvy.
@@ -179,7 +193,7 @@ Překlad používat jednotně. Prostřední sloupec sám o sobě **nestačí**, 
 |:---|:---|:---|
 | veličina nebo proměnná po odečtení průměru | vektor | vektor v prostoru pozorování, vedle něj jeho čísla |
 | střední hodnota $\mu$, průměr $\bar x$ | souřadnice kolmého průmětu na vektor jedniček: $\bar x=\mathbf 1^+\mathbf x$ | kolmice z bodu dat na přímku jedniček, pata zvýrazněná |
-| odečtení průměru (centrování) | zbytek po průmětu na jedničky, matice $I-\tfrac1n\mathbf 1\mathbf 1^\top$ | úsečka od paty k bodu dat, složky jsou odchylky |
+| odečtení průměru (centrování) | vektor odchylek (po průmětu na jedničky), matice $I-\tfrac1n\mathbf 1\mathbf 1^\top$ | úsečka od paty k bodu dat, složky jsou odchylky |
 | průměr, regrese, ANOVA | jeden vzorec $\mathbf B^+\mathbf y$ pro různé matice báze $\mathbf B$ | tentýž vektor $\mathbf y$ a jeho průmět na přímku nebo do roviny |
 | směrodatná odchylka | délka vektoru; v daném směru polovina stínu elipsy | délka úsečky, otáčející se stín elipsy |
 | rozptyl | druhá mocnina délky; kvadratická forma $\mathbf c^\top\boldsymbol\Sigma\mathbf c$ | výška mísy nad směrem $\mathbf c$ |
@@ -188,14 +202,14 @@ Překlad používat jednotně. Prostřední sloupec sám o sobě **nestačí**, 
 | nekorelované veličiny | kolmé vektory | značka pravého úhlu |
 | rozptyl součtu | Pythagorova nebo kosinová věta | trojúhelník ze dvou vektorů a jejich součtu |
 | regrese, podmíněný průměr $\operatorname{E}(Y\mid X)$ | kolmý průmět do podprostoru funkcí $X$ | kolmice z konce $\mathbf y$ do roviny |
-| $R^2$, rozklad rozptylu (ANOVA) | druhá mocnina kosinu, Pythagorova věta | pravoúhlý trojúhelník: celek, vysvětlená část, zbytek |
+| $R^2$, rozklad rozptylu (ANOVA) | druhá mocnina kosinu, Pythagorova věta | pravoúhlý trojúhelník: celek, vysvětlená část, vektor odchylek |
 | stupně volnosti | počet rozměrů podprostoru | přímka, rovina, prostor, ve kterém se vektor smí pohybovat |
 | $\chi^2$, $t$, $F$ | druhá mocnina délky, poměr délek, poměr druhých mocnin délek | vektor náhodné délky, úhel vektoru k podprostoru |
 | kovarianční matice | elipsa, kvadratická forma a metrika | elipsa kolem mraku bodů; otočení do hlavních os a sjednocení měřítka |
 | Mahalanobisova vzdálenost | obyčejná vzdálenost ve standardizovaných souřadnicích | dva stejně vzdálené body, elipsa se změní na kružnici |
 | vlastní vektory a čísla $\boldsymbol\Sigma$ | hlavní osy, rozptyly v jejich směru | osy elipsy, nejvyšší a nejnižší místo okraje mísy |
-| parciální korelace | kosinus úhlu mezi zbytky po průmětu na třetí veličinu | stíny dvou vektorů na rovinu kolmou k třetímu, pohled shora |
-| nejmenší čtverce, maximální věrohodnost u normálních dat | nejkratší vzdálenost, kolmý průmět | posouvání bodu po přímce, délka zbytku se mění |
+| parciální korelace | kosinus úhlu mezi vektory odchylek po průmětu na třetí veličinu | stíny dvou vektorů na rovinu kolmou k třetímu, pohled shora |
+| nejmenší čtverce, maximální věrohodnost u normálních dat | nejkratší vzdálenost, kolmý průmět | posouvání bodu po přímce, délka vektoru odchylek se mění |
 | hustoty, pravděpodobnostní funkce | vektory v prostoru funkcí, různé vzdálenosti | dvě křivky a plocha mezi nimi, bod v trojúhelníku rozdělení |
 | Fisherova informace | metrika na prostoru parametrů | stejný krok parametru, různě velký posun křivky |
 

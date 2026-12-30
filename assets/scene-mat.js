@@ -7,13 +7,15 @@ import {PAL, seg, f2, project3} from "./scenes.js";
 export const projScenes = [
   {title: "Bod a rovina", cap: "Prostor pozorování: dva bázové vektory (sloupce matice) určují rovinu svých kombinací. Bod y leží mimo ni.", dur: 8},
   {title: "Nejbližší bod je patní bod kolmice", cap: "V rovině hledáme bod nejblíž k y. Je to patní bod kolmice vedené z y.", dur: 9},
-  {title: "Kolmice je kolmá na oba sloupce", cap: "Chyba e je kolmá na b₁ i na b₂. Z toho plynou koeficienty c a průmět ŷ je úhlopříčka rovnoběžníku z c₁b₁ a c₂b₂.", dur: 11},
-  {title: "Projekční matice", cap: "Průmět dělá matice P: ŷ = P y. Průmět průmětu je týž bod a chyba je kolmá na rovinu.", dur: 10},
+  {title: "Kolmice je kolmá na oba sloupce", cap: "Vektor projekce e je kolmý na b₁ i na b₂. Z toho plynou koeficienty c a průmět ŷ je úhlopříčka rovnoběžníku z c₁b₁ a c₂b₂.", dur: 11},
+  {title: "Projekční matice", cap: "Průmět dělá matice P: ŷ = P y. Průmět průmětu je týž bod a vektor projekce je kolmý na rovinu.", dur: 10},
   {title: "Totéž v n rozměrech", cap: "Pro 18 měření a 3 sloupce je obrázek stejný, jen rovina má tři rozměry a leží v 18rozměrném prostoru.", dur: 8}
 ];
 
 // sloupce matice B, vektor y; koeficienty z normálních rovnic Bᵀ B c = Bᵀ y (2 × 2 soustava)
-const x1 = [1, 0, 0.4], x2 = [0, 1, 0.3], y = [2, 1.5, 2.2];
+// y = (2; 1,5; 2,2) + 0,5·(−0,4; −0,3; 1): posun po normále roviny prodlouží vektor projekce e (aby nevypadala kolmá na y),
+// průmět ŷ a koeficienty c = (2,30; 1,73) i BᵀB a Bᵀy zůstávají stejné
+const x1 = [1, 0, 0.4], x2 = [0, 1, 0.3], y = [1.8, 1.35, 2.7];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const a11 = dot(x1, x1), a12 = dot(x1, x2), a22 = dot(x2, x2), r1 = dot(x1, y), r2 = dot(x2, y);
 const det = a11 * a22 - a12 * a12;
@@ -32,7 +34,7 @@ const Pm = [0, 1, 2].map((i) => [0, 1, 2].map((j) => {
 export function projDraw(K, scene, t, P) {
   const {text, rich, line, arrow, poly, rightAngle, unit, ctx, matrix} = K;
   const Tg = [1.4, 1.2, 1];
-  // pohled zvolený tak, aby y, ŷ a chyba e nikdy nesplývaly (kontrola přes celé otočení), a rovina nezasahovala do levého panelu
+  // pohled zvolený tak, aby y, ŷ a vektor projekce e nikdy nesplývaly (kontrola přes celé otočení), a rovina nezasahovala do levého panelu
   const cam = {az: 5.3 + 0.35 * (scene < 4 ? t : 1), el: 0.5, k: 100, ox: 700, oy: 300};
   const A = (p) => project3([p[0] - Tg[0], p[1] - Tg[1], p[2] - Tg[2]], cam);
   const comb = (s, tt) => [s * x1[0] + tt * x2[0], s * x1[1] + tt * x2[1], s * x1[2] + tt * x2[2]];
@@ -94,7 +96,7 @@ export function projDraw(K, scene, t, P) {
     rich(["*e"], mE[0] + 14, mE[1], 20, PAL.fg, "left", f);
     if (scene === 1) {
       text("ŷ = nejbližší bod roviny k y", 920, 476, 17, PAL.accent, "right", "normal", P(1, 0.5, 0.75));
-      text("e = y − ŷ je kolmá na rovinu", 920, 500, 17, PAL.fg, "right", "normal", P(1, 0.65, 0.9));
+      text("e = y − ŷ je kolmý na rovinu", 920, 500, 17, PAL.fg, "right", "normal", P(1, 0.65, 0.9));
     }
   }
   if (scene === 2) {
@@ -119,17 +121,17 @@ export function projDraw(K, scene, t, P) {
     rich(["*ŷ", "~ = ", "*P", "~ ", "*y", "~,   ", "*P", "~ = ", "*B", "~ (", "*B", "~ᵀ", "*B", "~)⁻¹ ", "*B", "~ᵀ"], 480, 140, 26, PAL.blue, "center", P(3, 0.05, 0.25));
     text("P P = P: průmět průmětu je týž bod", 480, 176, 17, PAL.fg, "center", "normal", P(3, 0.25, 0.45));
     text("P je symetrická, hodnost 2 = rozměr roviny", 480, 200, 17, PAL.fg, "center", "normal", P(3, 0.4, 0.6));
-    text("e = (I − P) y je kolmá na rovinu", 480, 224, 17, PAL.fg, "center", "normal", P(3, 0.55, 0.75));
+    text("e = (I − P) y je kolmý na rovinu", 480, 224, 17, PAL.fg, "center", "normal", P(3, 0.55, 0.75));
     const a = P(3, 0.7, 0.9);
     rich(["~‖", "*y", "~‖² = " + f2(n2(y)) + " = ‖", "*ŷ", "~‖² + ‖", "*e", "~‖² = " + f2(n2(yh)) + " + " + f2(n2(e))], 920, 476, 17, PAL.fg, "right", a);
-    text("Pythagorova věta pro průmět a chybu", 920, 500, 15, PAL.mute, "right", "normal", a);
+    text("Pythagorova věta pro průmět a vektor projekce", 920, 500, 15, PAL.mute, "right", "normal", a);
   }
   if (scene === 4) {
     text("rovina → podprostor se k rozměry (k bázových vektorů, sloupců matice B)", 480, 150, 20, PAL.fg, "center", "normal", P(4, 0.05, 0.3));
     text("průměr: k = 1 (sloupec jedniček)", 480, 190, 18, PAL.mute, "center", "normal", P(4, 0.25, 0.45));
     text("regrese s přímkou: k = 2 (jedničky a x)", 480, 216, 18, PAL.mute, "center", "normal", P(4, 0.4, 0.6));
     text("ANOVA se třemi skupinami: k = 3 (indikátory skupin)", 480, 242, 18, PAL.mute, "center", "normal", P(4, 0.55, 0.75));
-    text("vždy: nejbližší bod podprostoru, kolmá chyba, Pythagorova věta", 480, 290, 19, PAL.accent, "center", "normal", P(4, 0.75, 0.95));
+    text("vždy: nejbližší bod podprostoru, kolmý vektor projekce, Pythagorova věta", 480, 290, 19, PAL.accent, "center", "normal", P(4, 0.75, 0.95));
   }
 }
 
@@ -143,9 +145,9 @@ export const blokScenes = [
   {title: "Nahradit data jediným číslem: rovnice a báze", cap: "Každé pozorování nahradí totéž číslo. Báze má jediný vektor b₁, sloupec jedniček.", dur: 14},
   {title: "Nahradit data jediným číslem: průmět na přímku báze", cap: "V prostoru pozorování (osy jsou pozorování) je y vektor. Báze b₁ určuje přímku a ŷ je průmět y na ni.", dur: 14},
   {title: "Nahradit data přímkou: rovnice a báze", cap: "Přímka c₁ + c₂x potřebuje dva bázové vektory: jedničky b₁ a hodnoty x b₂. Z rovnice vznikne součet dvou sloupců.", dur: 14},
-  {title: "Nahradit data přímkou: průmět do roviny báze", cap: "Báze b₁, b₂ určuje v prostoru pozorování rovinu. ŷ je průmět dat do ní, e je zbytek.", dur: 14},
+  {title: "Nahradit data přímkou: průmět do roviny báze", cap: "Báze b₁, b₂ určuje v prostoru pozorování rovinu. ŷ je průmět dat do ní, e je vektor projekce.", dur: 14},
   {title: "Nahradit data parabolou: rovnice a báze", cap: "K bázi přibude třetí vektor b₃ s druhými mocninami x. Podprostor má tři rozměry.", dur: 14},
-  {title: "Nahradit data parabolou: průmět do třírozměrné báze", cap: "Podprostor báze b₁, b₂, b₃ je větší než rovina, takže ŷ je data blíž. Zbytek e je pořád kolmý.", dur: 14},
+  {title: "Nahradit data parabolou: průmět do třírozměrné báze", cap: "Podprostor báze b₁, b₂, b₃ je větší než rovina, takže ŷ je data blíž. Vektor projekce e je pořád kolmý.", dur: 14},
   {title: "Nahradit data skupinovými průměry: rovnice a báze", cap: "Každé pozorování patří do jedné skupiny. Báze jsou indikátory skupin b₁, b₂, b₃ (0 nebo 1).", dur: 14},
   {title: "Nahradit data skupinovými průměry: průmět do prostoru skupin", cap: "Báze určuje podprostor skupin. Koeficienty c jsou průměry skupin a ŷ je schodovitý.", dur: 14}
 ];

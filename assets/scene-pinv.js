@@ -8,9 +8,9 @@ import {PAL, f2, project3, vm} from "./scenes.js";
 export const pinvScenes = [
   {title: "Data jako jeden bod", cap: "Tři pozorování 2, 4 a 9 jsou jeden vektor y. Každá osa patří jednomu pozorování.", dur: 8},
   {title: "Průměr je průmět na jedničky", cap: "Kolmý průmět y na přímku jedniček je (5; 5; 5). Průměr je jeho souřadnice: 1⁺y = 5.", dur: 10},
-  {title: "Centrování je zbytek", cap: "Zbytek y − 5·1 = (−3; −1; 4) jsou odchylky od průměru. Dělá je centrovací matice I − P.", dur: 11},
+  {title: "Centrování je vektor projekce", cap: "Vektor projekce y − 5·1 = (−3; −1; 4) obsahuje odchylky od průměru. Dělá je centrovací matice I − P.", dur: 11},
   {title: "Regrese je průmět do roviny", cap: "Jedničky a x = (1; 2; 3) určují rovinu všech přímek. Průmět do ní dá přímku, c = B⁺y.", dur: 12},
-  {title: "Jeden vzorec", cap: "Mění se jen matice báze B. Vždy c = B⁺y, průmět ŷ = B B⁺y a zbytek e = y − ŷ.", dur: 10}
+  {title: "Jeden vzorec", cap: "Mění se jen matice báze B. Vždy c = B⁺y, průmět ŷ = B B⁺y a vektor projekce e = y − ŷ.", dur: 10}
 ];
 
 // ---------- výpočty (nic se nepíše napevno, vše z dat) ----------
@@ -80,7 +80,7 @@ export function pinvDraw(K, scene, t, P) {
   dotAt(pY, PAL.mute, 6, scene === 0 ? P(0, 0.5, 0.7) : fade);
   rich(["*y"], pY[0] + 12, pY[1] - 8, 22, PAL.mute, "left", scene === 0 ? P(0, 0.5, 0.7) : fade);
 
-  // průmět na jedničky a zbytek (centrování)
+  // průmět na jedničky a vektor projekce (centrování)
   if (scene === 1 || scene === 2) {
     const f = scene === 1 ? P(1, 0.3, 0.6) : 1;
     const pB = A(yBar);

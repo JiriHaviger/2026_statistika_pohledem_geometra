@@ -22,7 +22,7 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Matice jako součet jednoduchých vrstev
 
-Každou matici $\mathbf M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcový vektor krát řádkový vektor krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší zbytek, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
+Každou matici $\mathbf M$ lze napsat jako součet **vrstev**, kde každá vrstva je jednoduchá: sloupcový vektor krát řádkový vektor krát číslo. Říká se tomu [singulární rozklad]{.highlight-term} (SVD) a čísla $\sigma_1\ge\sigma_2\ge\dots$ se nazývají [singulární čísla]{.highlight-term}: udávají „sílu“ každé vrstvy. První vrstva zachytí hlavní strukturu, druhá největší z toho, co zbývá, a tak dál. Pokud necháme jen první $k$ vrstev, vznikne nejlepší aproximace hodnosti $k$ (Eckartova–Youngova věta): žádná jiná matice se stejně jednoduchou stavbou není původní blíž.
 
 Vrstvy je nejlépe vidět na malé tabulce. Tabulka $6\times6$ níže je obrázek obličeje (modrá je $1$, světlá $0$): oči, ústa a obrys. Singulární rozklad ji rozdělí na tři vrstvy. Každá vrstva je **sloupec krát řádek krát číslo**: sloupec $\mathbf u_i$ říká, kterých řádků se vrstva týká, řádek $\mathbf v_i^\top$ kterých sloupců a číslo $\sigma_i$ je její síla. V maticovém zápisu
 
@@ -154,7 +154,7 @@ mrizka_m09 = (M, w, {h = w, cisla = false, max = 1} = {}) => {
       <div>${titul("původní obrázek")}${mk(smile_m09)}</div><div>${titul("prvních " + k + " vrstev")}${mk(approx)}</div></div>
     ${cisla([
       {n: "podíl energie prvních " + k + " vrstev", v: cz(100 * cum, 1) + " %", c: C.accent, s: 30},
-      {n: "délka zbytku", v: cz(err, 2), s: 24},
+      {n: "chyba zjednodušení", v: cz(err, 2), s: 24},
       {n: "singulární čísla σ₁ až σ₆", v: S.slice(0, 6).map((s) => cz(s, 2)).join("; ") + " …", s: 15}
     ], {vyska: "12em", sirka: "13em"})}</div>
     ${pruh}<div style="font-size:12px;color:${C.context};margin-top:4px">vrstvy 1 až 8 (zeslabené se nepoužily)</div></div>`;
@@ -163,7 +163,7 @@ mrizka_m09 = (M, w, {h = w, cisla = false, max = 1} = {}) => {
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Singulární rozklad rozdělí matici na vrstvy seřazené podle síly $\sigma_1\ge\sigma_2\ge\dots$. Prvních $k$ vrstev je nejlepší zjednodušení hodnosti $k$ a délka zbytku vyjde z ostatních singulárních čísel. Podíl energie $k$ vrstev je $\sum_{i\le k}\sigma_i^2$ ku součtu všech.
+Singulární rozklad rozdělí matici na vrstvy seřazené podle síly $\sigma_1\ge\sigma_2\ge\dots$. Prvních $k$ vrstev je nejlepší zjednodušení hodnosti $k$ a délka chyby zjednodušení vyjde z ostatních singulárních čísel. Podíl energie $k$ vrstev je $\sum_{i\le k}\sigma_i^2$ ku součtu všech.
 :::
 
 ::: {.callout-note .priklad}

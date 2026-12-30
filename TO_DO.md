@@ -86,6 +86,7 @@ Při zapojení každé kapitoly:
 - [x] Geometrický oddíl s ukázkou přidán do `prst-01`, `02`, `03`, `06`, `07` a zmínka v `01-pravdepodobnost/intro.qmd` (audit B3, 15. 12. 2026).
 - [x] Audit kapitol: doplněny rezervy výšky (`rez-…`) u samostatných ukázek v `prst-01` až `prst-05` (15. 12. 2026), soubor s auditem smazán.
 - [x] Jazyková revize (30. 12. 2026): zrušeno „v této knize“ a hovorové obraty („vlastně“, „prostě“, „pořád“, „hodně“ aj.) v `00-matematika/`, `01-pravdepodobnost/` a `02-popisna-statistika/`. Nechány „jak moc“ a „skočí“ (rozhodnout případně později).
+- [x] Terminologie vektoru $\mathbf e$ (30. 12. 2026): „zbytek“ zrušen v celé knize; v matematice vektor projekce, v popisné statistice vektor odchylek, v regresi reziduum, „chyba“ smí zůstat (pravidlo v `psani-kapitol.md`). `mat-06`: soustava zarovnaných rovnic s komentáři, vektor $\mathbf y$ v animaci prodloužen, `\text{}` v MathJaxu písmem stránky (`assets/mathjax-config.html`). **Zkontrolovat v prohlížeči** (soustava rovnic v `mat-06`, animace `mat-06`, nové popisky ve všech ukázkách).
 - [x] Sturges v `dskr-04`: roky 1882–1958 doplněny do textu i karty v okraji (30. 12. 2026).
 - [ ] Ukázky, kde jsou posuvníky a graf v jedné buňce, rezervu výšky nemají. Rezerva by se použila i na prázdné výstupy, řešením je rozdělit buňku na posuvníky a graf. Jsou to čtyři buňky: `prst-04` (bod `t` u CDF kostky), `prst-05` (binomické `n`, `π`; geometrické `π`; hypergeometrické `N`, `M`, `n`). V `prst-03` už je vše v pořádku.
 - [x] Smazat staré HTML náhledy v `_drafts/` (15. 12. 2026).

@@ -9,7 +9,7 @@ export const paroveScenes = [
   {title: "Dvě měření jsou dva vektory", cap: "Prostor pozorování: osy jsou studenti, výsledky na začátku jsou vektor y₁, na konci y₂.", dur: 9},
   {title: "Rozdíl je vektor", cap: "Rozdíl d = y₂ − y₁ vede od konce prvního vektoru ke konci druhého. Přeneseme ho do počátku.", dur: 11},
   {title: "Průměrná změna je průmět", cap: "Kolmý průmět d na vektor 1 je d̄ · 1: změna, kterou by měl každý student při stejném zlepšení.", dur: 11},
-  {title: "Odchylky změn a rozptyl", cap: "Zbytek e říká, jak se změny liší student od studenta. Rozptyl změn je ‖e‖² / n.", dur: 12},
+  {title: "Odchylky změn a rozptyl", cap: "Vektor odchylek e říká, jak se změny liší student od studenta. Rozptyl změn je ‖e‖² / n.", dur: 12},
   {title: "Všech osm studentů", cap: "U osmi studentů je prostor osmirozměrný, ale vše platí stejně. Vektory jsou sloupce tabulky.", dur: 12}
 ];
 
@@ -60,7 +60,7 @@ export function paroveDraw(K, scene, t, P) {
       const dTip = move > 0.97 ? A(D) : to;
       if (draw > 0.9) rich(["*d"], (from[0] + dTip[0]) / 2 - 8, (from[1] + dTip[1]) / 2 - 12, 26, PAL.blue, "right", fade);
     }
-    // průmět d na přímku jedniček a zbytek
+    // průmět d na přímku jedniček a vektor odchylek
     if (scene >= 2) {
       const m = A([M, M]), d = A(D), p = P(2, 0.15, 0.5), q = P(2, 0.55, 0.85);
       arrow(O, m, PAL.mute, 4.5, p, null, fade); dot(m[0], m[1], PAL.mute, p * fade, 5);

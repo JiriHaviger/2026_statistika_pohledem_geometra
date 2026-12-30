@@ -61,11 +61,11 @@ pinv10 = (A) => {
 
 Šest studentů napsalo test. Jejich body tvoří vektor $\mathbf y$ v prostoru o šesti rozměrech, každá souřadnice patří jednomu studentovi. Model říká, jaké předpovědi připouštíme: všechny lineární kombinace sloupců jedné matice $\mathbf B$, které se v regresi říká [matice plánu]{.highlight-term}. Sloupec jedniček připouští jen předpověď „všichni stejně“. Přidaný sloupec hodin přípravy $x$ připouští všechny přímky. Tři sloupce, které označují seminář studenta, připouštějí libovolný průměr každého semináře.
 
-Ze všech přípustných předpovědí chceme tu nejbližší k datům. Nejbližší bod podprostoru je kolmý průmět $\hat{\mathbf y}$: zbytek $\mathbf e=\mathbf y-\hat{\mathbf y}$ je kolmý na každý sloupec matice $\mathbf B$. Tato podmínka dává normální rovnice $\mathbf B^\top \mathbf B\,\mathbf c=\mathbf B^\top\mathbf y$ pro koeficienty $\mathbf c$ a z nich jediné řešení, pokud jsou sloupce lineárně nezávislé. Podrobně je průmět do podprostoru vysvětlen v kapitole o [nejbližším bodě v rovině](../00-matematika/mat-06-prumet-do-podprostoru.qmd).
+Ze všech přípustných předpovědí chceme tu nejbližší k datům. Nejbližší bod podprostoru je kolmý průmět $\hat{\mathbf y}$: vektor projekce $\mathbf e=\mathbf y-\hat{\mathbf y}$ je kolmý na každý sloupec matice $\mathbf B$. Tato podmínka dává normální rovnice $\mathbf B^\top \mathbf B\,\mathbf c=\mathbf B^\top\mathbf y$ pro koeficienty $\mathbf c$ a z nich jediné řešení, pokud jsou sloupce lineárně nezávislé. Podrobně je průmět do podprostoru vysvětlen v kapitole o [nejbližším bodě v rovině](../00-matematika/mat-06-prumet-do-podprostoru.qmd).
 
 ## Pseudoinverze: tři matice jednoho průmětu
 
-Řešení normálních rovnic zapíšeme jedinou maticí. [Pseudoinverze]{.highlight-term} matice $\mathbf B$ s nezávislými sloupci je $\mathbf B^+=(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$. Z ní vyjdou koeficienty, průmět i zbytek:
+Řešení normálních rovnic zapíšeme jedinou maticí. [Pseudoinverze]{.highlight-term} matice $\mathbf B$ s nezávislými sloupci je $\mathbf B^+=(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$. Z ní vyjdou koeficienty, průmět i vektor projekce:
 
 $$\mathbf c=\mathbf B^+\mathbf y,\qquad \hat{\mathbf y}=\mathbf B\,\mathbf B^+\mathbf y,\qquad \mathbf e=\left(\mathbf I-\mathbf B\,\mathbf B^+\right)\mathbf y.$$
 
@@ -73,7 +73,7 @@ $$\mathbf c=\mathbf B^+\mathbf y,\qquad \hat{\mathbf y}=\mathbf B\,\mathbf B^+\m
 |:---|:---|:---|
 | $\mathbf B^+$ | $k\times n$ | koeficienty $\mathbf c$: souřadnice průmětu vzhledem ke sloupcům $\mathbf B$ |
 | $\mathbf P=\mathbf B\,\mathbf B^+$ | $n\times n$ | průmět $\hat{\mathbf y}$: předpovědi v prostoru dat (projekční matice) |
-| $\mathbf I-\mathbf P$ | $n\times n$ | zbytek $\mathbf e$, kolmý na všechny sloupce $\mathbf B$ |
+| $\mathbf I-\mathbf P$ | $n\times n$ | vektor projekce $\mathbf e$, kolmý na všechny sloupce $\mathbf B$ |
 
 Název připomíná, že $\mathbf B^+$ se chová jako inverze: $\mathbf B^+\mathbf B=\mathbf I$, takže z předpovědí $\mathbf B\mathbf c$ vrátí koeficienty $\mathbf c$. Součin v opačném pořadí, $\mathbf B\,\mathbf B^+$, ale jednotkový není: je to průmět. Obecnou pseudoinverzi, která existuje pro každou matici, popsal [Eliakim Hastings Moore (1862–1932)]{.smallcaps} v roce 1920 a nezávisle na něm [Roger Penrose (nar. 1931)]{.smallcaps} v roce 1955. Proto se jí říká Moore–Penroseova.
 
@@ -83,18 +83,18 @@ Nejjednodušší model má jediný sloupec jedniček, $\mathbf B=\mathbf 1$. Pak
 
 $$\mathbf 1^+=\tfrac1n\,\mathbf 1^\top,\qquad \mathbf 1^+\mathbf y=\bar y.$$
 
-Průměr je tedy **souřadnice kolmého průmětu dat na vektor jedniček**. Průmět sám je vektor, ve kterém má každé pozorování hodnotu průměru, a jeho projekční matice $\mathbf P=\tfrac1n\mathbf 1\mathbf 1^\top$ má všechny prvky rovny $\tfrac1n$. Zbytek jsou odchylky od průměru. Dělá je [centrovací matice]{.highlight-term} $\mathbf I-\tfrac1n\mathbf 1\mathbf 1^\top$: na diagonále má $1-\tfrac1n$, mimo ni $-\tfrac1n$. Odchylky jsou kolmé na jedničky, a proto mají součet nula.
+Průměr je tedy **souřadnice kolmého průmětu dat na vektor jedniček**. Průmět sám je vektor, ve kterém má každé pozorování hodnotu průměru, a jeho projekční matice $\mathbf P=\tfrac1n\mathbf 1\mathbf 1^\top$ má všechny prvky rovny $\tfrac1n$. Vektor projekce obsahuje odchylky od průměru. Dělá je [centrovací matice]{.highlight-term} $\mathbf I-\tfrac1n\mathbf 1\mathbf 1^\top$: na diagonále má $1-\tfrac1n$, mimo ni $-\tfrac1n$. Odchylky jsou kolmé na jedničky, a proto mají součet nula.
 
 ::: {.callout-note .priklad}
 ## Příklad: tři pozorování
-Data $\mathbf y=(2;4;9)$. Pseudoinverze $\mathbf 1^+=(\tfrac13;\tfrac13;\tfrac13)$ dá $\mathbf 1^+\mathbf y=5$, průmět je $(5;5;5)$, zbytek $(-3;-1;4)$. Pythagorova věta: $2^2+4^2+9^2=101=75+26$, kde $75=3\cdot5^2$ patří průměru a $26$ odchylkám. Vydělením počtem pozorování vyjde rozptyl $26/3$: rozptyl je druhá mocnina délky zbytku po průmětu na jedničky, vydělená $n$.
+Data $\mathbf y=(2;4;9)$. Pseudoinverze $\mathbf 1^+=(\tfrac13;\tfrac13;\tfrac13)$ dá $\mathbf 1^+\mathbf y=5$, průmět je $(5;5;5)$, vektor projekce $(-3;-1;4)$. Pythagorova věta: $2^2+4^2+9^2=101=75+26$, kde $75=3\cdot5^2$ patří průměru a $26$ odchylkám. Vydělením počtem pozorování vyjde rozptyl $26/3$: rozptyl je druhá mocnina délky vektoru projekce při průmětu na jedničky, vydělená $n$.
 :::
 
 Celý příběh na těchto třech číslech ukazuje animace. Tři pozorování jsou bod v prostoru o třech rozměrech, takže se dá nakreslit, co se v šesti nebo tisíci rozměrech jen počítá.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Šedý vektor $\mathbf y$ jsou data, modrá čárkovaná přímka jsou všechny vektory se stejnými hodnotami. Oranžový bod je průmět: nejdřív na jedničky (průměr), potom do roviny jedniček a hodin $x$ (přímka). Vlevo jsou matice, se kterými se počítá. Všimněte si, že zbytek po průmětu na jedničky jsou odchylky od průměru a že stejný vzorec $\mathbf B^+\mathbf y$ dává jednou průměr a podruhé koeficienty přímky.
+Šedý vektor $\mathbf y$ jsou data, modrá čárkovaná přímka jsou všechny vektory se stejnými hodnotami. Oranžový bod je průmět: nejdřív na jedničky (průměr), potom do roviny jedniček a hodin $x$ (přímka). Vlevo jsou matice, se kterými se počítá. Všimněte si, že vektor projekce při průmětu na jedničky obsahuje odchylky od průměru a že stejný vzorec $\mathbf B^+\mathbf y$ dává jednou průměr a podruhé koeficienty přímky.
 :::
 
 ```{ojs}
@@ -135,9 +135,9 @@ Obsahuje-li podprostor vektor jedniček (u všech tří modelů ano), dá se ode
 
 $$\|\mathbf y-\bar y\mathbf 1\|^2=\|\hat{\mathbf y}-\bar y\mathbf 1\|^2+\|\mathbf y-\hat{\mathbf y}\|^2.$$
 
-Kolik rozměrů má podprostor, prozradí stopa projekční matice (součet prvků na diagonále). Je rovna hodnosti matice $\mathbf B$ a je to [počet stupňů volnosti](prst-14-chi-t-f.qmd) modelu. Na zbytek zbývá $n$ minus tento počet.
+Kolik rozměrů má podprostor, prozradí stopa projekční matice (součet prvků na diagonále). Je rovna hodnosti matice $\mathbf B$ a je to [počet stupňů volnosti](prst-14-chi-t-f.qmd) modelu. Na vektor projekce zbývá $n$ minus tento počet rozměrů.
 
-| Model (sloupce $\mathbf B$) | Rozměr podprostoru | Vysvětleno | Zbytek | Rozměr zbytku |
+| Model (sloupce $\mathbf B$) | Rozměr podprostoru | Vysvětleno | Vektor projekce | Rozměr vektoru projekce |
 |:---|---:|---:|---:|---:|
 | jedničky (průměr) | $1$ | $0$ | $82$ | $5$ |
 | jedničky a $x$ (přímka) | $2$ | $70$ | $12$ | $4$ |
@@ -147,7 +147,7 @@ Větší podprostor vysvětlí vždy aspoň tolik co menší, který v něm lež
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modré body jsou body studentů, oranžově je předpověď modelu: vodorovná čára (průměr), přímka nebo průměry seminářů. Šedé svislé úsečky jsou zbytky. Pod grafem jsou matice $\mathbf B$ a $\mathbf B^+$, koeficienty $\mathbf c=\mathbf B^+\mathbf y$ a rozklad součtu druhých mocnin. Táhněte body nahoru a dolů: koeficienty se přepočítají, rozměry podprostoru zůstanou. Zkuste tlačítko „jedničky + semináře“: sloupců jsou čtyři, ale rozměr podprostoru je tři.
+Modré body jsou body studentů, oranžově je předpověď modelu: vodorovná čára (průměr), přímka nebo průměry seminářů. Šedé svislé úsečky jsou složky vektoru projekce. Pod grafem jsou matice $\mathbf B$ a $\mathbf B^+$, koeficienty $\mathbf c=\mathbf B^+\mathbf y$ a rozklad součtu druhých mocnin. Táhněte body nahoru a dolů: koeficienty se přepočítají, rozměry podprostoru zůstanou. Zkuste tlačítko „jedničky + semináře“: sloupců jsou čtyři, ale rozměr podprostoru je tři.
 :::
 
 ```{ojs}
@@ -237,8 +237,8 @@ Modré body jsou body studentů, oranžově je předpověď modelu: vodorovná �
       labelled(vz("{c} = {B}⁺{y} ="), vec(res.b, 2))
     );
     readout.innerHTML =
-      `celkem ${cz10(res.sst, 1)} = vysvětleno <b style="color:${C.accent}">${cz10(res.ssm, 1)}</b> + zbytek ${cz10(res.sse, 1)}<br>` +
-      `<span style="font-size:15px">rozměr podprostoru (stopa P) = <b>${res.r}</b>, rozměr zbytku = ${n - res.r}` +
+      `celkem ${cz10(res.sst, 1)} = vysvětleno <b style="color:${C.accent}">${cz10(res.ssm, 1)}</b> + ‖e‖² ${cz10(res.sse, 1)}<br>` +
+      `<span style="font-size:15px">rozměr podprostoru (stopa P) = <b>${res.r}</b>, rozměr vektoru projekce = ${n - res.r}` +
       `${state.model.key === "both" ? " · sloupce jsou závislé (1 = s₁ + s₂ + s₃), pseudoinverze vybrala nejkratší b" : ""}</span>`;
     buttons.forEach((bt, i) => {
       const on = MODELS[i] === state.model;
@@ -278,18 +278,18 @@ Modré body jsou body studentů, oranžově je předpověď modelu: vodorovná �
 
 ## Závislé sloupce: kdy je potřeba skutečná pseudoinverze
 
-V analýze rozptylu se často píše model „průměr plus efekt skupiny“: sloupec jedniček a k němu indikátory všech skupin. Sloupce jsou pak závislé, protože součet indikátorů je právě sloupec jedniček. Matice $\mathbf B^\top \mathbf B$ nemá inverzi a vzorec $(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$ selže. Podprostor se přitom nezměnil: jedničky v něm už byly. Průmět i zbytek proto zůstanou stejné, jen koeficienty přestanou být jednoznačné. Stejné předpovědi dá $\mathbf c=(0;2;9;10)$ i $(2;0;7;8)$ i nekonečně mnoho dalších.
+V analýze rozptylu se často píše model „průměr plus efekt skupiny“: sloupec jedniček a k němu indikátory všech skupin. Sloupce jsou pak závislé, protože součet indikátorů je právě sloupec jedniček. Matice $\mathbf B^\top \mathbf B$ nemá inverzi a vzorec $(\mathbf B^\top \mathbf B)^{-1}\mathbf B^\top$ selže. Podprostor se přitom nezměnil: jedničky v něm už byly. Průmět i vektor projekce proto zůstanou stejné, jen koeficienty přestanou být jednoznačné. Stejné předpovědi dá $\mathbf c=(0;2;9;10)$ i $(2;0;7;8)$ i nekonečně mnoho dalších.
 
 Moore–Penroseova pseudoinverze z nich vybere **nejkratší** vektor koeficientů. Geometricky je to opět průmět: všechna řešení leží na přímce v prostoru koeficientů a nejkratší je patní bod kolmice z počátku. Spočítá se ze [singulárního rozkladu](../00-matematika/mat-09-svd-nizka-hodnost.qmd) $\mathbf B=\mathbf U\boldsymbol\Sigma \mathbf V^\top$ jako $\mathbf B^+=\mathbf V\boldsymbol\Sigma^+\mathbf U^\top$, kde $\boldsymbol\Sigma^+$ převrátí nenulová singulární čísla a nulová ponechá. Pro šest studentů vyjde absolutní člen $5{,}25$ a efekty seminářů $-3{,}25$, $3{,}75$ a $4{,}75$. Průměry seminářů jsou opět $2$, $9$ a $10$.
 
 ::: {.callout-warning}
 ## Pozor: stupně volnosti jsou hodnost, ne počet sloupců
-Model „jedničky + tři semináře“ má čtyři sloupce, ale podprostor jen o třech rozměrech. Stupně volnosti modelu jsou tři (stopa projekční matice, hodnost $\mathbf B$), na zbytek zbývají $n-3$. Kdo by počítal sloupce, odečetl by o jeden stupeň volnosti víc.
+Model „jedničky + tři semináře“ má čtyři sloupce, ale podprostor jen o třech rozměrech. Stupně volnosti modelu jsou tři (stopa projekční matice, hodnost $\mathbf B$), na vektor projekce zbývají $n-3$. Kdo by počítal sloupce, odečetl by o jeden stupeň volnosti víc.
 :::
 
 ::: {.callout-note collapse="true"}
 ## Pro zájemce: střední hodnota rozdělení jako průmět
-U rozdělení s hodnotami $\mathbf x$ a pravděpodobnostmi $\mathbf p$ se skalární součin váží pravděpodobnostmi: $\langle\mathbf u,\mathbf v\rangle=\sum p_i u_i v_i=\mathbf u^\top \mathbf D\mathbf v$, kde $\mathbf D$ má pravděpodobnosti na diagonále. Pseudoinverze vektoru jedniček v této metrice je $(\mathbf 1^\top \mathbf D\mathbf 1)^{-1}\mathbf 1^\top \mathbf D=\mathbf p^\top$, protože pravděpodobnosti mají součet $1$. Střední hodnota je tedy $\mu=\mathbf p^\top\mathbf x$, souřadnice průmětu na konstantu ve vážené metrice. Rozptyl je druhá mocnina délky zbytku $\mathbf x-\mu\mathbf 1$ ve stejné metrice. Pro data mají všechny váhy hodnotu $\tfrac1n$ a vyjde obyčejný průměr. Rovné $\operatorname{E}$ ze statistické literatury je přesně tento operátor: $\operatorname{E}X=\mathbf p^\top\mathbf x$.
+U rozdělení s hodnotami $\mathbf x$ a pravděpodobnostmi $\mathbf p$ se skalární součin váží pravděpodobnostmi: $\langle\mathbf u,\mathbf v\rangle=\sum p_i u_i v_i=\mathbf u^\top \mathbf D\mathbf v$, kde $\mathbf D$ má pravděpodobnosti na diagonále. Pseudoinverze vektoru jedniček v této metrice je $(\mathbf 1^\top \mathbf D\mathbf 1)^{-1}\mathbf 1^\top \mathbf D=\mathbf p^\top$, protože pravděpodobnosti mají součet $1$. Střední hodnota je tedy $\mu=\mathbf p^\top\mathbf x$, souřadnice průmětu na konstantu ve vážené metrice. Rozptyl je druhá mocnina délky vektoru projekce $\mathbf x-\mu\mathbf 1$ ve stejné metrice. Pro data mají všechny váhy hodnotu $\tfrac1n$ a vyjde obyčejný průměr. Rovné $\operatorname{E}$ ze statistické literatury je přesně tento operátor: $\operatorname{E}X=\mathbf p^\top\mathbf x$.
 :::
 
 ::: {.callout-tip}
@@ -306,7 +306,7 @@ import numpy as np
 B = np.column_stack([np.ones(6), x])      # průměr: jen np.ones(6); semináře: indikátory
 c = np.linalg.pinv(B) @ y                 # koeficienty, funguje i pro závislé sloupce
 P = B @ np.linalg.pinv(B)                 # projekční matice, np.trace(P) = rozměr podprostoru
-e = y - P @ y                             # zbytek
+e = y - P @ y                             # vektor projekce
 ```
 :::
 
@@ -321,13 +321,13 @@ import {kviz} from "../assets/kviz.js"
 kviz([
   {zadani: "Čtyři zákazníci kavárny utratili 3, 5, 6 a 10 eur. Matice B má jediný sloupec jedniček."},
   {q: "Kolik je B⁺y?", options: ["24", "6", "1/4"], correct: 1, why: "B⁺ = (1/4, 1/4, 1/4, 1/4), takže B⁺y = 24/4 = 6, průměr."},
-  {q: "Co udělá s útratami centrovací matice I − (1/n)·11ᵀ?", options: ["vydělí je průměrem", "odečte od nich průměr", "seřadí je"], correct: 1, why: "Zbytek po průmětu na jedničky jsou odchylky od průměru: (−3, −1, 0, 4)."},
+  {q: "Co udělá s útratami centrovací matice I − (1/n)·11ᵀ?", options: ["vydělí je průměrem", "odečte od nich průměr", "seřadí je"], correct: 1, why: "Vektor projekce při průmětu na jedničky obsahuje odchylky od průměru: (−3, −1, 0, 4)."},
   {zadani: "Pojišťovna má škody ze tří poboček. Matice B má tři sloupce indikátorů poboček (1, pokud škoda patří pobočce)."},
   {q: "Co jsou koeficienty B⁺y?", options: ["průměrné škody poboček", "součty škod poboček", "počty škod"], correct: 0, why: "BᵀB je diagonální s počty škod, B⁺ sečte škody pobočky a vydělí počtem."},
   {q: "Analytik přidá k indikátorům ještě sloupec jedniček. Co se stane?", options: ["předpovědi se zlepší", "předpovědi zůstanou, koeficienty už nejsou jednoznačné", "nic se nedá spočítat"], correct: 1, why: "Jedničky jsou součet indikátorů, podprostor se nezmění. Pseudoinverze vybere nejkratší koeficienty."},
   {q: "Kolik stupňů volnosti má model s jedničkami a třemi indikátory?", options: ["4", "3", "2"], correct: 1, why: "Rozhoduje hodnost (rozměr podprostoru), ne počet sloupců."},
   {zadani: "Lékař sleduje u 10 pacientů dávku léku x a pokles tlaku y a prokládá přímku (sloupce jedniček a x)."},
-  {q: "Kolik rozměrů má podprostor a kolik zbytek?", options: ["2 a 8", "1 a 9", "2 a 10"], correct: 0, why: "Dva nezávislé sloupce dají rovinu, na zbytek zbývá 10 − 2 = 8 rozměrů."},
+  {q: "Kolik rozměrů má podprostor a kolik vektor projekce?", options: ["2 a 8", "1 a 9", "2 a 10"], correct: 0, why: "Dva nezávislé sloupce dají rovinu, na vektor projekce zbývá 10 − 2 = 8 rozměrů."},
   {q: "Celkový součet druhých mocnin odchylek je 82, přímka vysvětlí 70. Kolik je reziduální součet?", options: ["12", "152", "70/82"], correct: 0, why: "Pythagorova věta: 82 = 70 + 12."}
 ])
 ```
@@ -336,8 +336,8 @@ kviz([
 ::: {.callout-important}
 ## Klíčové poznatky
 - Data jsou vektor, model je podprostor daný sloupci matice $\mathbf B$, nejlepší předpověď je kolmý průmět.
-- Pseudoinverze $\mathbf B^+$ dá koeficienty, $\mathbf B \mathbf B^+$ průmět a $\mathbf I-\mathbf B \mathbf B^+$ zbytek. Je to jeden vzorec pro průměr, regresi i analýzu rozptylu.
-- Průměr je souřadnice průmětu na vektor jedniček, odchylky od průměru jsou zbytek a dělá je centrovací matice.
+- Pseudoinverze $\mathbf B^+$ dá koeficienty, $\mathbf B \mathbf B^+$ průmět a $\mathbf I-\mathbf B \mathbf B^+$ vektor projekce. Je to jeden vzorec pro průměr, regresi i analýzu rozptylu.
+- Průměr je souřadnice průmětu na vektor jedniček, odchylky od průměru tvoří vektor projekce a dělá je centrovací matice.
 - Pythagorova věta rozkládá celkový součet druhých mocnin na vysvětlený a reziduální.
 - Rozměr podprostoru (stopa projekční matice, hodnost $\mathbf B$) je počet stupňů volnosti modelu.
 - Při závislých sloupcích zůstává průmět jednoznačný, Moore–Penroseova pseudoinverze vybere nejkratší koeficienty.

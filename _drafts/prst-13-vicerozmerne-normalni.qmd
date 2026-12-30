@@ -312,6 +312,6 @@ kviz([
 - Kovarianční matice shrnuje všechny rozptyly a kovariance; je symetrická a nezáporně definitní. Jejím obrázkem je elipsa: polovina stínu elipsy v daném směru je směrodatná odchylka v tomto směru
 - Kovarianční matice určuje, jak se měří vzdálenost: Mahalanobisova vzdálenost je obyčejná vzdálenost po otočení do hlavních os a sjednocení měřítka
 - Společně normální veličiny mají elipsy stejné hustoty, normální okrajová i podmíněná rozdělení a lineární regresní funkci; nekorelované jsou nezávislé
-- Parciální korelace odstraňuje lineární vliv třetí veličiny (geometricky kosinus úhlu mezi zbytky po kolmém průmětu); korelace sama neurčí příčinu
+- Parciální korelace odstraňuje lineární vliv třetí veličiny (geometricky kosinus úhlu mezi vektory odchylek po kolmém průmětu); korelace sama neurčí příčinu
 - Vlastní čísla kovarianční matice jsou rozptyly ve směru hlavních os
 :::

@@ -31,7 +31,7 @@ dopravci_d10 = [
 
 ## Dvě skupiny
 
-Dvanáct zásilek, šest od dopravce A a šest od dopravce B, je v prostoru pozorování (osy jsou zásilky) jeden vektor $\mathbf y$ o dvanácti složkách. Nahradíme-li každou dobu průměrem jejího dopravce, dostaneme jeho průmět na **dva** směry: na vektor s jedničkami u zásilek dopravce A (jinde nuly) a na vektor s jedničkami u zásilek dopravce B. Oba směry jsou kolmé a společně určují podprostor o dvou rozměrech, v němž leží také přímka jedniček, tedy průměr všech dvanácti zásilek. Zbytek $\mathbf e=\mathbf y-\hat{\mathbf y}$ je odchylka zásilky od průměru jejího dopravce a leží v zbývajících deseti rozměrech.
+Dvanáct zásilek, šest od dopravce A a šest od dopravce B, je v prostoru pozorování (osy jsou zásilky) jeden vektor $\mathbf y$ o dvanácti složkách. Nahradíme-li každou dobu průměrem jejího dopravce, dostaneme jeho průmět na **dva** směry: na vektor s jedničkami u zásilek dopravce A (jinde nuly) a na vektor s jedničkami u zásilek dopravce B. Oba směry jsou kolmé a společně určují podprostor o dvou rozměrech, v němž leží také přímka jedniček, tedy průměr všech dvanácti zásilek. Vektor odchylek $\mathbf e=\mathbf y-\hat{\mathbf y}$ obsahuje odchylky zásilek od průměru jejich dopravce a leží v zbývajících deseti rozměrech.
 
 ```{ojs}
 //| classes: rez-200
@@ -95,7 +95,7 @@ Rozklad si lze nejdřív prohlédnout na tak malém souboru, že je vidět celý
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Šest zásilek, dvě od každého dopravce. Tlačítky volíte, jak jsou rozdělené do skupin. Modré jedničky ukazují zařazení, vpravo je průměr skupiny a zbytek. Pod tabulkou se druhá mocnina délky odchylek od společného průměru rozkládá na část uvnitř skupin a mezi nimi: porovnejte jednu skupinu, tři dopravce a šest samostatných zásilek.
+Šest zásilek, dvě od každého dopravce. Tlačítky volíte, jak jsou rozdělené do skupin. Modré jedničky ukazují zařazení, vpravo je průměr skupiny a odchylka od něj. Pod tabulkou se druhá mocnina délky odchylek od společného průměru rozkládá na část uvnitř skupin a mezi nimi: porovnejte jednu skupinu, tři dopravce a šest samostatných zásilek.
 :::
 
 ```{ojs}
@@ -117,7 +117,7 @@ viewof deleni_d10 = {
   const m = prumer(x), q = (a) => d3.sum(a, (v) => v * v);
   const tab = prislusnost({
     popisky: "dny x", hodnoty: x.map((v) => cz(v, 1)), ktera, skupiny,
-    dalsi: [{nadpis: "průměr skupiny", hodnoty: prumery.map((v) => cz(v, 2))}, {nadpis: "zbytek", hodnoty: x.map((v, i) => cz(v - prumery[i], 2))}]
+    dalsi: [{nadpis: "průměr skupiny", hodnoty: prumery.map((v) => cz(v, 2))}, {nadpis: "odchylka", hodnoty: x.map((v, i) => cz(v - prumery[i], 2))}]
   });
   const uvnitr = q(x.map((v, i) => v - prumery[i])), mezi = q(prumery.map((v) => v - m));
   return html`<div style="overflow-x:auto">${tab}</div><div style="font-size:15px;min-height:3.2em">složek: 6, volných čísel: <b>${skupiny.length}</b><br>celkem ${cz(q(x.map((v) => v - m)), 2)} = uvnitř ${cz(uvnitr, 2)} + mezi ${cz(mezi, 2)}</div>`;
@@ -146,7 +146,7 @@ Stejná tabulka příslušnosti pro všech osmnáct zásilek vypadá takto.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Modré jedničky ukazují, kdo zásilku vezl, dole jsou počty zásilek. Sloupec průměrů dopravce je průmět dat, zbytek je to, co dopravce nevysvětlí, a poslední sloupec rozdíl průměru dopravce od celkového průměru. Porovnejte pod tabulkou, že se druhé mocniny délek obou posledních sloupců sečtou na celek.
+Modré jedničky ukazují, kdo zásilku vezl, dole jsou počty zásilek. Sloupec průměrů dopravce je průmět dat, vektor odchylek je to, co dopravce nevysvětlí, a poslední sloupec rozdíl průměru dopravce od celkového průměru. Porovnejte pod tabulkou, že se druhé mocniny délek obou posledních sloupců sečtou na celek.
 :::
 
 ```{ojs}
@@ -158,9 +158,9 @@ Modré jedničky ukazují, kdo zásilku vezl, dole jsou počty zásilek. Sloupec
   const q = (a) => d3.sum(a, (v) => v * v);
   const tab = prislusnost({
     popisky: "dny x", hodnoty: x.map((v) => cz(v, 1)), ktera, skupiny: dopravci_d10.map((g) => g.n),
-    dalsi: [{nadpis: "průměr dopravce", hodnoty: pm.map((v) => cz(v, 2))}, {nadpis: "zbytek", hodnoty: zbytek.map((v) => cz(v, 2))}, {nadpis: "rozdíl od celku", hodnoty: mezi.map((v) => cz(v, 2))}]
+    dalsi: [{nadpis: "průměr dopravce", hodnoty: pm.map((v) => cz(v, 2))}, {nadpis: "odchylka", hodnoty: zbytek.map((v) => cz(v, 2))}, {nadpis: "rozdíl od celku", hodnoty: mezi.map((v) => cz(v, 2))}]
   });
-  return html`<div style="overflow-x:auto">${tab}</div><div style="font-size:15px;min-height:2em">‖e‖²: ${cz(q(x.map((v) => v - m)), 1)} = zbytek ${cz(q(zbytek), 1)} + rozdíl od celku ${cz(q(mezi), 1)}</div>`;
+  return html`<div style="overflow-x:auto">${tab}</div><div style="font-size:15px;min-height:2em">‖e‖²: ${cz(q(x.map((v) => v - m)), 1)} = uvnitř skupin ${cz(q(zbytek), 1)} + rozdíl od celku ${cz(q(mezi), 1)}</div>`;
 }
 ```
 
@@ -253,5 +253,5 @@ kviz([
 | $\eta^2$ | podíl rozptylu vysvětlený příslušností ke skupině |
 | geometricky | průmět do podprostoru skupin (jeden směr na skupinu), dvě kolmé složky a Pythagorova věta |
 | dvě skupiny | složka mezi skupinami má jediný volný rozměr, rozdíl průměrů |
-| počet rozměrů | mezi skupinami o jeden méně než skupin, uvnitř zbytek |
+| počet rozměrů | mezi skupinami o jeden méně než skupin, uvnitř skupin všechny ostatní |
 :::

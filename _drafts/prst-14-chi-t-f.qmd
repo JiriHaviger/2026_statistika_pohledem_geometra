@@ -192,7 +192,7 @@ Rozdělení $F$ je poměr druhých mocnin dvou délek, každé vydělené počte
 
 ## Geometricky: délky a rotace
 
-Všechna tři rozdělení mají geometrický původ. Vektor $k$ nezávislých standardních normálních veličin je náhodný bod v $k$ rozměrech, jehož rozdělení je **stejné ve všech směrech** (je to koule, ne elipsoid). Rozdělení $\chi^2_k$ je druhá mocnina jeho délky. Studentovo $t$ je délka složky v jednom směru porovnaná s typickou délkou složek ve zbývajících směrech, a $F$ je poměr druhých mocnin délek ve dvou kolmých podprostorech, každé vydělené rozměrem podprostoru. Počet stupňů volnosti je tedy opravdu **počet rozměrů**. Důležitý je i důsledek rotační symetrie: otočíme-li osy souřadnic, zůstane rozdělení stejné a složky zůstávají nezávislé. Proto jsou délka průmětu na jeden směr a délka zbytku (kolmého na něj) nezávislé, což je jádro věty o výběru z normálního rozdělení níže.
+Všechna tři rozdělení mají geometrický původ. Vektor $k$ nezávislých standardních normálních veličin je náhodný bod v $k$ rozměrech, jehož rozdělení je **stejné ve všech směrech** (je to koule, ne elipsoid). Rozdělení $\chi^2_k$ je druhá mocnina jeho délky. Studentovo $t$ je délka složky v jednom směru porovnaná s typickou délkou složek ve zbývajících směrech, a $F$ je poměr druhých mocnin délek ve dvou kolmých podprostorech, každé vydělené rozměrem podprostoru. Počet stupňů volnosti je tedy opravdu **počet rozměrů**. Důležitý je i důsledek rotační symetrie: otočíme-li osy souřadnic, zůstane rozdělení stejné a složky zůstávají nezávislé. Proto jsou délka průmětu na jeden směr a délka vektoru odchylek (kolmého na něj) nezávislé, což je jádro věty o výběru z normálního rozdělení níže.
 
 ::: {.callout-note}
 ## Jak číst ukázku
@@ -332,6 +332,6 @@ kviz([
 - $\chi^2_k$ je druhá mocnina délky vektoru $k$ nezávislých standardních normálních veličin (průměr $k$, rozptyl $2k$); počet stupňů volnosti je počet rozměrů
 - Studentovo $t$ je symetrické s těžšími chvosty než normální rozdělení; s rostoucím počtem stupňů volnosti se mu blíží
 - $F$ je poměr druhých mocnin dvou délek (vydělených rozměry); $F_{1,\nu}=t_\nu^2$; používá se pro poměr rozptylů
-- Rotační symetrie normálního rozdělení: průmět na směr průměru a zbytek jsou nezávislé, proto jsou $\bar X$ a $S^2$ nezávislé a $\frac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1}$
+- Rotační symetrie normálního rozdělení: průmět na směr průměru a vektor odchylek jsou nezávislé, proto jsou $\bar X$ a $S^2$ nezávislé a $\frac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1}$
 - Pro menší výběry je kritická hodnota $t$ větší než $1{,}96$: nejistota odhadu $\sigma$ se platí širším intervalem
 :::

@@ -3,7 +3,7 @@
 //   skupiny – tři zásilky a dva dopravci: kolmý průmět do roviny vektorů uvnitř skupin stálých a Pythagorova věta
 //   simplex – vektor četností v prostoru a jeho posun po paprsku do roviny relativních četností
 //   ecdf – od deseti hodnot ke schodovité distribuční funkci a zpět ke kvantilu
-//   mean – průměr jako kolmý průmět na přímku stejných hodnot, rozptyl jako délka zbytku
+//   mean – průměr jako kolmý průmět na přímku stejných hodnot, rozptyl jako délka vektoru odchylek
 //   spread – rozptyl v Pythagorově větě a vektor odchylek v podprostoru kolmém k vektoru jedniček
 //   shape – z-skóry tří hodnot na kružnici, šikmost jako funkce úhlu
 //   stejne – dva soubory se stejným průmětem a délkou odchylek, ale jiným tvarem (odchylky na kružnici)
@@ -760,7 +760,7 @@ export function zastupceDraw(K, scene, t, P) {
 // 2e) stejný průmět a stejná délka odchylek, jiný tvar: dvě trojice, odchylky na kružnici
 // =====================================================================================
 export const stejneScenes = [
-  {title: "První soubor a jeho průmět", cap: "Tři studenti mají (2; 4; 9) bodů. Průmět na vektor 1 je ȳ · 1 = (5; 5; 5), zbytek je e.", dur: 9},
+  {title: "První soubor a jeho průmět", cap: "Tři studenti mají (2; 4; 9) bodů. Průmět na vektor 1 je ȳ · 1 = (5; 5; 5), vektor odchylek je e.", dur: 9},
   {title: "Druhý soubor, tentýž průmět", cap: "Soubor (1; 8; 6) se promítá na stejný bod: průměr je opět 5.", dur: 9},
   {title: "Odchylky stejně dlouhé", cap: "Konce obou vektorů e leží na kružnici kolem průmětu: ‖e‖² = 26, rozptyl 26 / 3 u obou.", dur: 10},
   {title: "Otáčení po kružnici", cap: "Při otáčení se průměr ani rozptyl nemění. Mění se jen směr e, a s ním tvar souboru.", dur: 16},

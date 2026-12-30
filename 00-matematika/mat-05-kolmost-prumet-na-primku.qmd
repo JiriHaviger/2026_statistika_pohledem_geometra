@@ -24,11 +24,11 @@ cz = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−")
 
 ## Nejbližší bod na přímce
 
-Mějme přímku s pevným směrem $\mathbf a$ a vektor $\mathbf y$ mimo ni. [Kolmý průmět]{.highlight-term} $\mathbf y$ na přímku je bod přímky nejblíž k $\mathbf y$ a dostane se jediným dělením: násobek $\mathbf a$ s koeficientem **skalární součin $\mathbf a\cdot\mathbf y$ děleno druhou mocninou délky $\mathbf a$**. Zbytek, $\mathbf y$ minus průmět, je kolmý na přímku. Vektor $\mathbf y$ se tak rozpadla na dvě kolmé složky, a platí pro ně Pythagorova věta.
+Mějme přímku s pevným směrem $\mathbf a$ a vektor $\mathbf y$ mimo ni. [Kolmý průmět]{.highlight-term} $\mathbf y$ na přímku je bod přímky nejblíž k $\mathbf y$ a dostane se jediným dělením: násobek $\mathbf a$ s koeficientem **skalární součin $\mathbf a\cdot\mathbf y$ děleno druhou mocninou délky $\mathbf a$**. Vektor projekce, $\mathbf y$ minus průmět, je kolmý na přímku. Vektor $\mathbf y$ se tak rozpadla na dvě kolmé složky, a platí pro ně Pythagorova věta.
 
 ::: {.callout-note}
 ## Jak číst ukázku
-Šedý vektor je bod $\mathbf y$, modrá přímka má směr nastavený úhlem. Oranžová úsečka je kolmý průmět $\mathbf y$ na přímku (nejbližší bod), čárkovaná úsečka je zbytek $\mathbf e$, který je k přímce kolmý. Vpravo od grafu je Pythagorova věta v číslech. Otáčejte přímkou: průmět je nejdelší, když přímka míří k bodu, a zmizí, když je kolmá na $\mathbf y$.
+Šedý vektor je bod $\mathbf y$, modrá přímka má směr nastavený úhlem. Oranžová úsečka je kolmý průmět $\mathbf y$ na přímku (nejbližší bod), čárkovaná úsečka je vektor projekce $\mathbf e$, který je k přímce kolmý. Vpravo od grafu je Pythagorova věta v číslech. Otáčejte přímkou: průmět je nejdelší, když přímka míří k bodu, a zmizí, když je kolmá na $\mathbf y$.
 :::
 
 ```{ojs}
@@ -63,7 +63,7 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
     ${cisla([
       {n: "bod {y} (šedý vektor)", v: vec(y, 1), s: 17},
       {n: "průmět na přímku (oranžový)", v: vec(p, 2), c: C.accent, s: 17},
-      {n: "zbytek {e} = {y} − průmět (kolmý k přímce)", v: vec(e, 2), s: 17},
+      {n: "vektor projekce {e} = {y} − průmět (kolmý k přímce)", v: vec(e, 2), s: 17},
       {n: "|y|² = |průmět|² + |e|²", v: cz(n2(y), 2) + " = " + cz(n2(p), 2) + " + " + cz(n2(e), 2), s: 18},
       {n: "kolmost: e · směr přímky", v: cz(e[0] * u[0] + e[1] * u[1], 3), s: 18}
     ], {vyska: "19em", sirka: "15em"})}</div>`;
@@ -72,12 +72,12 @@ viewof ph_m05 = Inputs.range([0, 175], {step: 5, value: 20, label: "směr přím
 
 ::: {.callout-note .zapamatuj}
 ## Zapamatujte si
-Kolmý průmět vektoru $\mathbf y$ na přímku se směrem $\mathbf a$ je násobek $\mathbf a$ s koeficientem $\dfrac{\mathbf a\cdot\mathbf y}{\mathbf a\cdot\mathbf a}$. Je to nejbližší bod přímky k $\mathbf y$, zbytek je k přímce kolmý a pro obě složky platí Pythagorova věta.
+Kolmý průmět vektoru $\mathbf y$ na přímku se směrem $\mathbf a$ je násobek $\mathbf a$ s koeficientem $\dfrac{\mathbf a\cdot\mathbf y}{\mathbf a\cdot\mathbf a}$. Je to nejbližší bod přímky k $\mathbf y$, vektor projekce je k přímce kolmý a pro obě složky platí Pythagorova věta.
 :::
 
 ::: {.callout-note .priklad}
 ## Příklad: průměr jako průmět na přímku stejných hodnot
-Jsme v prostoru pozorování, kde každá osa patří jednomu pozorování. Tři pozorování $(2;4;9)$ a přímka stejných hodnot, směr $\mathbf a=(1;1;1)$. Skalární součin $\mathbf a\cdot\mathbf y=15$, druhá mocnina délky $\mathbf a\cdot\mathbf a=3$, koeficient $15/3=5$. Průmět je $5\cdot(1;1;1)=(5;5;5)$: **na každé souřadnici průměr**. Zbytek $(-3;-1;4)$ jsou odchylky od průměru, jejich součet je nula (kolmost na $\mathbf a$). Z toho plyne rozklad $2^2+4^2+9^2=101=75+26$: součet druhých mocnin původních hodnot je součtem druhé mocniny délky průměrné části ($3\cdot5^2$) a druhé mocniny délky odchylek. Z toho jednou větou plyne, že rozptyl je druhá mocnina délky odchylek.
+Jsme v prostoru pozorování, kde každá osa patří jednomu pozorování. Tři pozorování $(2;4;9)$ a přímka stejných hodnot, směr $\mathbf a=(1;1;1)$. Skalární součin $\mathbf a\cdot\mathbf y=15$, druhá mocnina délky $\mathbf a\cdot\mathbf a=3$, koeficient $15/3=5$. Průmět je $5\cdot(1;1;1)=(5;5;5)$: **na každé souřadnici průměr**. Vektor projekce $(-3;-1;4)$ obsahuje odchylky od průměru, jejich součet je nula (kolmost na $\mathbf a$). Z toho plyne rozklad $2^2+4^2+9^2=101=75+26$: součet druhých mocnin původních hodnot je součtem druhé mocniny délky průměrné části ($3\cdot5^2$) a druhé mocniny délky odchylek. Z toho jednou větou plyne, že rozptyl je druhá mocnina délky odchylek.
 :::
 
 ::: {.callout-note collapse="true"}
@@ -110,8 +110,8 @@ kviz([
   {"q": "Vektory (2; 1) a (−1; 2) jsou", "options": ["kolmé", "rovnoběžné", "stejně dlouhé, ale ne kolmé"], "correct": 0, "why": "Skalární součin je 2·(−1) + 1·2 = 0, tedy kolmé."},
   {"zadani": "Vektor y = (3; 4) se promítá na přímku se směrem a = (1; 0)."},
   {"q": "Průmět y na přímku je", "options": ["(3; 0)", "(0; 4)", "(3; 4)"], "correct": 0, "why": "(a·y)/(a·a) · a = 3/1 · (1; 0) = (3; 0)."},
-  {"q": "Zbytek y − průmět je", "options": ["(0; 4)", "(3; 0)", "(−3; 4)"], "correct": 0, "why": "(3; 4) − (3; 0) = (0; 4), kolmé na (1; 0)."},
-  {"q": "Druhé mocniny délek průmětu a zbytku se sečtou na", "options": ["25", "7", "49"], "correct": 0, "why": "9 + 16 = 25 = |y|². Pythagorova věta."}
+  {"q": "Vektor projekce (y − průmět) je", "options": ["(0; 4)", "(3; 0)", "(−3; 4)"], "correct": 0, "why": "(3; 4) − (3; 0) = (0; 4), kolmé na (1; 0)."},
+  {"q": "Druhé mocniny délek průmětu a vektoru projekce se sečtou na", "options": ["25", "7", "49"], "correct": 0, "why": "9 + 16 = 25 = |y|². Pythagorova věta."}
 ])
 ```
 :::
@@ -120,5 +120,5 @@ kviz([
 ## Klíčové poznatky
 - pro kolmé vektory platí Pythagorova věta
 - Kolmý průmět na přímku je nejbližší bod přímky: násobek směru s koeficientem (skalární součin děleno druhou mocninou délky)
-- Průměr je průmět na přímku stejných hodnot a odchylky od průměru jsou kolmé zbytky
+- Průměr je průmět na přímku stejných hodnot a odchylky od průměru tvoří kolmý vektor projekce
 :::
